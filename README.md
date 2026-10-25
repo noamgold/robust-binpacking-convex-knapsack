@@ -65,6 +65,7 @@ src/
 	section5_experiments.py  Section 5 re-run with three Gurobi 2PCK formulations
 	section5_validation.py   checks of that re-run
 	section5_report.py       LaTeX report of that re-run
+	section5_results.py      LaTeX document with all tables of that re-run
 data/
 	30/, 60/, 90/    Song et al. benchmark instance families
 	README.md         Canonical repository documentation
@@ -83,7 +84,9 @@ Tables 1-3 of the paper with three Gurobi formulations of the two-piece convex
 knapsack problem (`sos2_gurobi`, `bigm_gurobi`,
 `bigm_gurobi_three_constraints` in `src/sos2.py`), a comparison with the
 published tables, and a report with all definitions and proofs:
-[`results/section5/report/section5_report.pdf`](results/section5/report/section5_report.pdf).
+[`results/section5/report/section5_report.pdf`](results/section5/report/section5_report.pdf). All tables, per
+formulation and next to the published values, are in
+[`results/section5/report/section5_results.pdf`](results/section5/report/section5_results.pdf).
 
 ## 3. Dependencies and Solvers
 
