@@ -1,0 +1,46 @@
+[
+ {
+  "n": 250,
+  "R": 10000,
+  "i": 28,
+  "setting": "default",
+  "elapsed": 17.221649885177612,
+  "cpu": 546.750319451,
+  "objective": 1146723.0,
+  "nodes": 1631230.0,
+  "threads_param": 0
+ },
+ {
+  "n": 250,
+  "R": 10000,
+  "i": 28,
+  "setting": "Threads=1",
+  "elapsed": 79.34461617469788,
+  "cpu": 79.33674490099997,
+  "objective": 1146723.0,
+  "nodes": 579450.0,
+  "threads_param": 1
+ },
+ {
+  "n": 500,
+  "R": 10000,
+  "i": 24,
+  "setting": "default",
+  "elapsed": 19.740158796310425,
+  "cpu": 630.052580306,
+  "objective": 1946264.0,
+  "nodes": 3126927.0,
+  "threads_param": 0
+ },
+ {
+  "n": 500,
+  "R": 10000,
+  "i": 24,
+  "setting": "Threads=1",
+  "elapsed": 282.1166191101074,
+  "cpu": 282.09654911999996,
+  "objective": 1946264.0,
+  "nodes": 2705998.0,
+  "threads_param": 1
+ }
+]

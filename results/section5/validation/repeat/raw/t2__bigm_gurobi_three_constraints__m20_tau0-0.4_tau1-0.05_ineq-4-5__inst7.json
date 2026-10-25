@@ -1,0 +1,59 @@
+{
+ "table": 2,
+ "inst": 7,
+ "threads": 32,
+ "m": 20,
+ "tau0": 0.4,
+ "tau1": 0.05,
+ "ineq": "(4),(5)",
+ "amax": 20,
+ "alg": "bigm_gurobi_three_constraints",
+ "task_id": "t2__bigm_gurobi_three_constraints__m20_tau0-0.4_tau1-0.05_ineq-4-5__inst7",
+ "host": "optisparse",
+ "pid": 1397166,
+ "started": "2026-10-25T08:08:01",
+ "load_start": [
+  5.17236328125,
+  2.65380859375,
+  1.28125
+ ],
+ "data_file": "data/30/30_(1,20)_7.txt",
+ "items": 20,
+ "bins": 12,
+ "V": 41,
+ "Omega": 11,
+ "symbreak": true,
+ "validineq": true,
+ "timeL": false,
+ "runTime": 51.404555797576904,
+ "masterTime": 39.28155565261841,
+ "numBins": 6.0,
+ "iterations": 97,
+ "theta": 0.3292682926829164,
+ "obj": 6.329268292682916,
+ "master_threads": 32,
+ "master_solves": 98,
+ "master_nodes_total": 292.0,
+ "master_nodes_max": 63.0,
+ "sep_nodes_total": 75.0,
+ "sep_nodes_max": 1.0,
+ "sep_nonoptimal": 0,
+ "sep_threads": [
+  32
+ ],
+ "sep_mipgap": [
+  0.0
+ ],
+ "sep_calls": 98,
+ "sep_time_total": 0.3963603973388672,
+ "sep_time_max": 0.04309821128845215,
+ "sep_max_shortfall": 5.551115123125783e-17,
+ "sep_shortfall_calls": 0,
+ "status": "ok",
+ "finished": "2026-10-25T08:08:53",
+ "load_end": [
+  6.14404296875,
+  3.39306640625,
+  1.6171875
+ ]
+}

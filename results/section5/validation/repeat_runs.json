@@ -1,0 +1,92 @@
+[
+ {
+  "task_id": "t2__sos2_gurobi__m20_tau0-0.4_tau1-0.05_ineq-4-5__inst7",
+  "identical": true,
+  "original_time": 17.294991493225098,
+  "repeat_time": 14.241407871246338,
+  "iterations": [
+   54,
+   54
+  ],
+  "master_nodes_total": [
+   55.0,
+   55.0
+  ],
+  "sep_nodes_total": [
+   58.0,
+   58.0
+  ],
+  "obj": [
+   6.32926829268292,
+   6.32926829268292
+  ],
+  "theta": [
+   0.3292682926829195,
+   0.3292682926829195
+  ],
+  "numBins": [
+   6.0,
+   6.0
+  ]
+ },
+ {
+  "task_id": "t2__bigm_gurobi__m20_tau0-0.4_tau1-0.05_ineq-4-5__inst7",
+  "identical": true,
+  "original_time": 61.14895749092102,
+  "repeat_time": 51.619940519332886,
+  "iterations": [
+   97,
+   97
+  ],
+  "master_nodes_total": [
+   292.0,
+   292.0
+  ],
+  "sep_nodes_total": [
+   75.0,
+   75.0
+  ],
+  "obj": [
+   6.329268292682916,
+   6.329268292682916
+  ],
+  "theta": [
+   0.3292682926829164,
+   0.3292682926829164
+  ],
+  "numBins": [
+   6.0,
+   6.0
+  ]
+ },
+ {
+  "task_id": "t2__bigm_gurobi_three_constraints__m20_tau0-0.4_tau1-0.05_ineq-4-5__inst7",
+  "identical": true,
+  "original_time": 60.70419979095459,
+  "repeat_time": 51.404555797576904,
+  "iterations": [
+   97,
+   97
+  ],
+  "master_nodes_total": [
+   292.0,
+   292.0
+  ],
+  "sep_nodes_total": [
+   75.0,
+   75.0
+  ],
+  "obj": [
+   6.329268292682916,
+   6.329268292682916
+  ],
+  "theta": [
+   0.3292682926829164,
+   0.3292682926829164
+  ],
+  "numBins": [
+   6.0,
+   6.0
+  ]
+ }
+]

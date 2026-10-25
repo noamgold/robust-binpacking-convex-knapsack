@@ -1,0 +1,1154 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage[section]{placeins}
+\usepackage{underscore}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\newtheorem{remark}[lemma]{Remark}
+
+\title{Three Gurobi Formulations of the Two-Piece Convex Knapsack Separation Problem:\\
+A Re-run of the Computational Study of Goldberg, Poss and Marmor (2026)}
+\author{Daniel Rokach}
+\date{October 25, 2026}
+
+\begin{document}
+\maketitle
+
+
+\begin{abstract}
+We re-run the computational study of Section~5 of Goldberg, Poss and Marmor~\cite{GPM2026} with three
+mixed-integer formulations of the two-piece convex knapsack problem (2PCK), all solved by Gurobi: the SOS2
+formulation~(16) of the paper and two big-M formulations developed in this project. We state the formulations
+precisely and prove that all three are exact. Table~1 compares the formulations on the paper's 270 random 2PCK
+instances; Tables~2 and~3 use each of them as the separation oracle of Algorithm~1 for robust extensible bin packing
+(REBP) on the instances of Song et al.~\cite{SKL2018}. On the 2PCK instances both big-M formulations solve every
+instance in at most 0.88~s, whereas the SOS2 formulation reaches the 1800~s limit on 52 of the 270
+instances. Inside Algorithm~1, however, the separation problems are small (12 functions) and take only
+0.05\% of the running time; the running time is determined by the master problem. The formulation affects it
+only through which of several optimal scenarios it returns: run by run, (F1) is not significantly slower than (F2)
+or (F3) (exact sign test, (F1) vs (F2): $p=0.15$; (F1) vs (F3): $p=0.60$), although summed over all 300 instances it took 84.4~h against
+75.4~h and 78.6~h. A comparison with the published tables shows that the paper's SOS times in Table~1 were measured
+with Gurobi's default number of threads rather than with one thread, and that the published Tables~2 and~3 are not
+reproduced by the repository's code, whose last version by the authors lets Algorithm~1 stop early.
+
+\end{abstract}
+
+
+\section{Introduction}
+Goldberg, Poss and Marmor~\cite{GPM2026} study robust extensible bin packing (REBP): items with uncertain durations are
+assigned to bins (shifts) of nominal capacity $V$, a bin may be filled beyond $V$ at a cost per unit of overtime, and
+the deviations of the durations are chosen adversarially from a budgeted uncertainty set. They solve REBP by
+row-and-column generation (Algorithm~1). For an integral assignment, the separation problem of Algorithm~1 is a
+two-piece convex knapsack problem (2PCK), which the paper solves by dynamic programming and, for comparison, by an
+SOS2 formulation in Gurobi.
+
+This report asks whether a better mixed-integer formulation of the 2PCK changes this picture. We compare three
+formulations, all solved by Gurobi: the SOS2 formulation~(16) of the paper (implemented as \texttt{sos2\_gurobi}),
+a big-M formulation (\texttt{bigm\_gurobi}), and the big-M formulation with three additional constraint families
+(\texttt{bigm\_gurobi\_three\_constraints}). We re-run the experimental design of Section~5 of the paper with each
+formulation: the 2PCK on its own (Table~1) and Algorithm~1 with the formulation as separation oracle (Tables~2
+and~3).
+
+Section~\ref{sec:notation} fixes the notation. Section~\ref{sec:problem} recalls REBP and Algorithm~1,
+Section~\ref{sec:separation} derives the 2PCK solved in every iteration, and Section~\ref{sec:formulations} states the
+three formulations and proves that they are exact. Section~\ref{sec:setup} describes the experiments,
+Section~\ref{sec:validation} the checks of the implementation and of the results, and Section~\ref{sec:results} the
+results. Section~\ref{sec:paper} compares them with the published tables and with reference runs of the paper's code,
+and Section~\ref{sec:issues} lists all deviations from the paper and the problems found.
+
+
+\section{Notation and conventions}\label{sec:notation}
+\begin{itemize}
+  \item $\mathbb{N}=\{1,2,\dots\}$, $\mathbb{Z}_+=\{0,1,2,\dots\}$, $\mathbb{R}_+=[0,\infty)$, and $[k]=\{1,\dots,k\}$
+        for $k\in\mathbb{N}$.
+  \item $(t)_+=\max\{t,0\}$ for $t\in\mathbb{R}$; $\lceil t\rceil$ and $\lfloor t\rfloor$ round up and down to an
+        integer; $|S|$ is the number of elements of a finite set $S$.
+  \item Indices: $i\in[m]$ always denotes an item and $j\in[n]$ a bin. In the separation problem every bin $j$
+        gives one function, so $j$ also indexes the functions (items) of the 2PCK.
+  \item Variables are local to the model in which they are defined. In particular, the binaries $z_j$ of the big-M
+        formulations (one index) are unrelated to the assignment variables $z_{ij}$ of the master problem (two
+        indices).
+  \item \emph{Relative gap} of a mixed-integer program, as defined by Gurobi: if $z^{\mathrm{inc}}$ is the objective
+        value of the best feasible solution found and $z^{\mathrm{bd}}$ the best proven bound, the gap is
+        $|z^{\mathrm{bd}}-z^{\mathrm{inc}}|/|z^{\mathrm{inc}}|$. ``Solving to relative gap $\tau$'' means that Gurobi
+        stops as soon as the gap is at most $\tau$ (parameter \texttt{MIPGap}).
+  \item References to the paper~\cite{GPM2026} use its own numbers, e.g.\ Proposition~1, Observation~1,
+        Algorithm~1, equation~(16) and Tables~1--3. Results of this report are numbered by section, e.g.\
+        Lemma~\ref{lem:reduction}, so they cannot be confused with those of the paper. The version of the paper used is
+        the manuscript dated August 10, 2026.
+  \item Table~\ref{tab:notation} relates the notation of this report to the notation of the paper, to the notation in
+        which the big-M formulations were specified in this project, and to the names in the code.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Notation of this report, of the paper (as far as it is used here), of the specification of the big-M
+formulations in this project, and of the code. ``--'' means that the symbol does not occur there.}
+\label{tab:notation}
+\begin{tabular}{llll}
+\toprule
+This report & Paper & Big-M specification & Code \\
+\midrule
+item $i\in[m]$; bin $j\in[n]$ & $i$; $j$ & -- & \texttt{i}; \texttt{j} \\
+$\bar a_i$, $\hat a_i$, $V$, $\Omega$, $c_j$ & same & -- & \texttt{a\_bar}, \texttt{a\_hat}, \texttt{V}, \texttt{Omega}, \texttt{c} \\
+$y_j$, $z_{ij}$, $\theta$, $\alpha_j(a)$ & same & -- & \texttt{y}, \texttt{z}, \texttt{theta}, \texttt{alpha} (master) \\
+$U_\Omega$, $\widetilde U_\Omega$, $B_j$, $\eta^*$ & same & -- & -- \\
+$\tau_0$, $\tau_1$ & same & -- & \texttt{TAU0}, \texttt{TAU1} \\
+2PCK function $j\in[n]$ & $j$ & $i$ & row \texttt{j} of \texttt{p}, \texttt{b} \\
+$\gamma_j$, $\beta_j$, $u_j$, $p_j(x)=(\gamma_j+\beta_jx)_+$ & (2PCK), (3) & $\beta_i$, $u_i$ & \texttt{slope}, \texttt{b[j,2]} \\
+kink $b_j$ & $x_{j2}$; $\bar x_j$ (5.1) & $b_i$ & \texttt{b[j,1]}, \texttt{brk} \\
+$\bar p_j=p_j(u_j)$ & $\bar p_j\equiv p_j(u_j)$ & -- & \texttt{p[j,2]} \\
+$\kappa_j=(\gamma_j)_+$ & -- & -- & \texttt{constant} \\
+$P^*$ & $P^*$ & -- & \texttt{objVal} \\
+$x_{jk}$, $t_{jk}$ ($k=1,2,3$) & same, in (16) & -- & \texttt{b[j,k-1]}, \texttt{t[j,k-1]} \\
+$x_j$, $\hat x_j$, $z_j$ & -- & $x_i$, $\hat x_i$, $z_i$ & \texttt{x}, \texttt{xh}, \texttt{z} \\
+$M_j=b_j$, $\widehat M_j=u_j-b_j$ & -- & $M_i=b_i$, $\widehat M_i=u_i-b_i$ & \texttt{M}, \texttt{M\_hat} \\
+$\pi_j$, $\sigma_j$ & -- & $\pi_i$, $y_i$ & \texttt{pi}, \texttt{y} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Robust extensible bin packing and Algorithm 1}\label{sec:problem}
+\begin{definition}[REBP instance]
+An instance consists of $m\in\mathbb{N}$ items with nominal durations $\bar a\in\mathbb{Z}_+^m$ and maximal deviations
+$\hat a\in\mathbb{Z}_+^m$, $n\in\mathbb{N}$ bins of capacity $V\in\mathbb{N}$ with overtime costs $c\in(0,\infty)^n$
+per unit, and a budget $\Omega\in\mathbb{Z}_+$. The uncertainty set is
+\begin{equation*}
+  U_\Omega=\Bigl\{a\in\mathbb{R}^m:\ 0\le a_i\le\hat a_i\ \ (i\in[m]),\ \ \sum_{i=1}^m a_i\le\Omega\Bigr\}.
+\end{equation*}
+\end{definition}
+
+\noindent An \emph{assignment} is a pair $(y,z)$ with $y\in\{0,1\}^n$ ($y_j=1$ if bin $j$ is open) and
+$z\in\{0,1\}^{m\times n}$ ($z_{ij}=1$ if item $i$ is in bin $j$) such that
+\begin{equation*}
+  \sum_{j=1}^n z_{ij}=1\quad(i\in[m]),\qquad z_{ij}\le y_j\quad(i\in[m],\ j\in[n]).
+\end{equation*}
+Let $X$ be the set of assignments. The overtime cost of $(y,z)\in X$ in scenario $a\in U_\Omega$ is
+\begin{equation*}
+  g(y,z;a)=\sum_{j=1}^n c_j\Bigl(\sum_{i=1}^m(\bar a_i+a_i)z_{ij}-Vy_j\Bigr)_+ ,
+\end{equation*}
+and REBP is the problem
+\begin{equation*}
+  \min_{(y,z)\in X}\ \Bigl\{\sum_{j=1}^n y_j+\max_{a\in U_\Omega} g(y,z;a)\Bigr\}.
+\end{equation*}
+
+\paragraph{Master problem.} For a finite set $\widetilde U_\Omega\subset U_\Omega$ of scenarios, the master problem
+$\mathrm{MP}(\widetilde U_\Omega)$ (formulation~(1) of the paper) is
+\begin{align*}
+  \min\ & \sum_{j=1}^n y_j+\theta \\
+  \text{s.t. } & (y,z)\in X,\qquad \theta\in\mathbb{R}_+,\qquad \alpha_j(a)\in\mathbb{R}_+\ \ (j\in[n],\ a\in\widetilde U_\Omega),\\
+  & \sum_{i=1}^m(\bar a_i+a_i)z_{ij}\le Vy_j+\alpha_j(a) \qquad (j\in[n],\ a\in\widetilde U_\Omega), \\
+  & \sum_{j=1}^n c_j\alpha_j(a)\le\theta \qquad (a\in\widetilde U_\Omega).
+\end{align*}
+For a fixed $(y,z)\in X$ the smallest feasible $\theta$ is $\max_{a\in\widetilde U_\Omega}g(y,z;a)$, so
+$\mathrm{MP}(\widetilde U_\Omega)$ is REBP with $U_\Omega$ replaced by $\widetilde U_\Omega$.
+
+\paragraph{Valid inequalities.} If $c_1=\dots=c_n=c$, the paper adds
+\begin{alignat*}{2}
+  &\text{(4)}\qquad && y_j\ge y_{j+1}\qquad (j\in[n-1]),\\
+  &\text{(5)}\qquad && (1-y_{j+1})\,c\Bigl(\sum_{i=1}^m\bar a_i+\Omega-jV\Bigr)\le\theta
+                       \qquad \Bigl(j\in[n-1],\ \sum_{i=1}^m\bar a_i+\Omega-jV>0\Bigr).
+\end{alignat*}
+
+\paragraph{Algorithm~1} (as implemented in \texttt{rebpp.solve\_instance}). Parameters: gaps $\tau_0>\tau_1>0$, the
+tolerance $\varepsilon=10^{-3}$ and a time limit $T$.
+\begin{enumerate}
+  \item Set $\widetilde U_\Omega=\{0\}$, $\tau=\tau_0$ and $s=0$.
+  \item Solve $\mathrm{MP}(\widetilde U_\Omega)$ with Gurobi to relative gap $\tau$, giving Gurobi the assignment of the
+        previous iteration as a hint (\texttt{VarHintVal}); let $(y^*,z^*,\theta^*)$ be the returned solution.
+  \item Solve the separation problem: compute $\eta^*=\max_{a\in U_\Omega}g(y^*,z^*;a)$ and a maximiser $a^*$
+        (Section~\ref{sec:separation}).
+  \item If $\eta^*\le\theta^*+\varepsilon$ and $\tau=\tau_1$, stop. If $\eta^*\le\theta^*+\varepsilon$ and
+        $\tau=\tau_0$, set $\tau=\tau_1$.
+  \item Set $\widetilde U_\Omega=\widetilde U_\Omega\cup\{a^*\}$ and $s=s+1$, and go to step~2.
+\end{enumerate}
+The algorithm also stops when the time limit $T$ is reached. The number of \emph{iterations} of a run is the final
+value of $s$, the number of scenarios added.
+
+\noindent The code differs from Algorithm~1 as printed in the paper in two details, which both versions of the
+code (the authors' last commit \texttt{48d3cea} and the current one) share: the test $\eta^*>\theta^*$ of line~6 is
+$\eta^*>\theta^*+\varepsilon$, and in the iteration in which $\tau$ is switched from $\tau_0$ to $\tau_1$ the
+scenario $a^*$ is still added to $\widetilde U_\Omega$ (step~5). Such a scenario is not violated by more than
+$\varepsilon$, so it only enlarges the master problem; it is counted in $s$.
+
+
+\section{The separation problem}\label{sec:separation}
+\begin{definition}[2PCK]\label{def:2pck}
+As in the paper, an instance of the two-piece convex knapsack problem (2PCK) consists of $n\in\mathbb{N}$,
+$\Omega\in\mathbb{R}_+$ and, for every $j\in[n]$, numbers $\gamma_j\le0$, $\beta_j>0$ and $u_j\ge0$. Its profit
+functions and optimal value are
+\begin{gather}
+  p_j(x)=(\gamma_j+\beta_jx)_+\qquad(x\in[0,u_j],\ j\in[n]),\notag\\
+  P^*=\max\Bigl\{\sum_{j=1}^n p_j(x_j):\ \sum_{j=1}^n x_j\le\Omega,\ \ 0\le x_j\le u_j\ \ (j\in[n])\Bigr\}.
+  \label{eq:2pck}
+\end{gather}
+We call
+\begin{equation*}
+  b_j=\min\Bigl\{-\frac{\gamma_j}{\beta_j},\,u_j\Bigr\}\qquad(j\in[n])
+\end{equation*}
+the \emph{kink}, $u_j$ the \emph{upper limit} and $\beta_j$ the \emph{slope} of function $j$, and set, as in the
+paper, $\bar p_j=p_j(u_j)$, and $J=\{j\in[n]:\ \bar p_j>0\}$.
+\end{definition}
+
+\noindent The paper assumes $\gamma_j\le0$ ``without loss of generality'' because positive values ``can be treated
+as constants''; Lemma~\ref{lem:reduction} makes this explicit. The feasible set of~\eqref{eq:2pck} is non-empty and
+compact and the objective is continuous, so $P^*$ is attained. The kink is the breakpoint $x_{j2}$ of the paper's
+formulation~(16), and $\bar x_j$ in its Section~5.1. For $x\in[0,u_j]$,
+\begin{equation}\label{eq:kink}
+  p_j(x)=\beta_j\,(x-b_j)_+,\qquad\text{hence}\qquad \bar p_j=\beta_j(u_j-b_j)\quad\text{and}\quad
+  J=\{j:\ u_j>b_j\}:
+\end{equation}
+if $-\gamma_j/\beta_j\le u_j$, then $b_j=-\gamma_j/\beta_j$ and $\gamma_j+\beta_jx=\beta_j(x-b_j)$; otherwise
+$b_j=u_j$ and both sides of~\eqref{eq:kink} vanish on $[0,u_j]$. So $p_j$ is $0$ on $[0,b_j]$ and increases with
+slope $\beta_j$ on $[b_j,u_j]$. The code stores function $j$ by its breakpoints $(0,b_j,u_j)$ and the values
+$(0,0,\bar p_j)$ of $p_j$ at these breakpoints.
+
+\begin{lemma}[Separation is a 2PCK; Observation~1 of the paper]\label{lem:reduction}
+Let $(y^*,z^*)\in X$ and, for $j\in[n]$, let $B_j=\{i\in[m]:z^*_{ij}=1\}$ and, as in~(3) of the paper,
+\begin{equation*}
+  \bar A_j=\sum_{i\in B_j}\bar a_i,\qquad \gamma_j=c_j(\bar A_j-V),\qquad \beta_j=c_j,\qquad
+  u_j=\sum_{i\in B_j}\hat a_i .
+\end{equation*}
+Then $\eta^*$, the optimal value of (SEP) in Proposition~1 of the paper, is
+\begin{equation}\label{eq:sep2pck}
+  \eta^*=\max_{a\in U_\Omega}g(y^*,z^*;a)=\max\Bigl\{\sum_{j=1}^n(\gamma_j+\beta_jx_j)_+:\
+  \sum_{j=1}^nx_j\le\Omega,\ \ 0\le x_j\le u_j\ (j\in[n])\Bigr\}.
+\end{equation}
+Moreover, with $\kappa_j=(\gamma_j)_+$ and $\gamma'_j=\min\{\gamma_j,0\}$, we have $\eta^*=\sum_{j=1}^n\kappa_j+P^*$,
+where $P^*$ is the optimal value of the 2PCK instance $(n,\Omega,\gamma',\beta,u)$, whose kinks are
+$b_j=\min\{(V-\bar A_j)_+,\,u_j\}$.
+\end{lemma}
+\begin{proof}
+\emph{Step 0.} For an open bin ($y^*_j=1$), $c_j\bigl(\sum_i(\bar a_i+a_i)z^*_{ij}-Vy^*_j\bigr)_+=
+(\gamma_j+\beta_j\sum_{i\in B_j}a_i)_+$. For a closed bin, $B_j=\emptyset$ because $z^*_{ij}\le y^*_j$, so its term
+in $g$ is $0$, and $\bar A_j=u_j=0$, so $(\gamma_j+\beta_j\cdot0)_+=(-c_jV)_+=0$ as well. Hence
+$g(y^*,z^*;a)=\sum_j(\gamma_j+\beta_j\sum_{i\in B_j}a_i)_+$ for every $a\in U_\Omega$.
+
+\emph{Step 1.} For $a\in U_\Omega$ let $x_j=\sum_{i\in B_j}a_i$. Then $0\le x_j\le u_j$ and, because every item lies
+in exactly one set $B_j$, $\sum_jx_j=\sum_ia_i\le\Omega$. Conversely, let $x$ satisfy $\sum_jx_j\le\Omega$ and
+$0\le x_j\le u_j$. For every $j$, list $B_j=\{i_1,\dots,i_r\}$ and set
+$a_{i_k}=\min\{\hat a_{i_k},\,x_j-\sum_{l<k}a_{i_l}\}$ for $k=1,\dots,r$. Then $0\le a_i\le\hat a_i$ and, since
+$x_j\le u_j$, $\sum_{i\in B_j}a_i=x_j$; hence $\sum_ia_i=\sum_jx_j\le\Omega$ and $a\in U_\Omega$. Together with
+Step~0 this proves~\eqref{eq:sep2pck}.
+
+\emph{Step 2.} For $x\ge0$, $(\gamma_j+\beta_jx)_+=\kappa_j+(\gamma'_j+\beta_jx)_+$: if $\gamma_j\ge0$, both sides
+equal $\gamma_j+\beta_jx$ (as $\kappa_j=\gamma_j$, $\gamma'_j=0$); if $\gamma_j<0$, then $\kappa_j=0$ and
+$\gamma'_j=\gamma_j$. Summing over $j$ in~\eqref{eq:sep2pck} gives $\eta^*=\sum_j\kappa_j+P^*$. Finally,
+$-\gamma'_j/\beta_j=(V-\bar A_j)_+$ because $\beta_j=c_j>0$.
+\end{proof}
+
+\noindent The constant $\kappa_j$ is the overtime cost of bin $j$ in the nominal scenario. In the experiments
+$c_j=c$ for all $j$, so all slopes of a separation instance are equal: $\beta_j=c$. From here on, $p_j$ denotes the
+profit function~\eqref{eq:2pck} of a 2PCK instance with $\gamma_j\le0$, so~\eqref{eq:kink} applies.
+
+\begin{lemma}[At most one partially filled function; cf.\ Observation~2 of the paper]\label{lem:pivot}
+Every 2PCK instance has an optimal solution $x^*$ such that $x^*_j=0$ for all $j\notin J$, $x^*_j\in\{0,u_j\}$ for
+all $j\in J$ except at most one index $f$, and $b_f<x^*_f<u_f$ for this index.
+\end{lemma}
+\begin{proof}
+Let $x$ be optimal. Set $x'_j=0$ if $x_j\le b_j$ or $j\notin J$, and $x'_j=x_j$ otherwise. Then $x'\le x$ is
+feasible and has the same objective value, because $p_j(x_j)=0$ when $x_j\le b_j$ or $j\notin J$. Let
+$A=\{j:x'_j>b_j\}\subseteq J$ and $W=\Omega-\sum_{j\in A}b_j$; then $W\ge\sum_{j\in A}(x'_j-b_j)\ge0$. Consider the
+continuous knapsack problem
+\begin{equation*}
+  \max\Bigl\{\sum_{j\in A}\beta_jw_j:\ \sum_{j\in A}w_j\le W,\ \ 0\le w_j\le u_j-b_j\ (j\in A)\Bigr\}.
+\end{equation*}
+The point $w_j=x'_j-b_j$ is feasible for it. The greedy solution $w^{\mathrm g}$ (fill the $w_j$ to their upper bounds
+in order of non-increasing $\beta_j$ until $W$ is used up) is optimal, and at most one of its components satisfies
+$0<w^{\mathrm g}_j<u_j-b_j$. Define $x^*_j=b_j+w^{\mathrm g}_j$ if $j\in A$ and $w^{\mathrm g}_j>0$, and $x^*_j=0$
+otherwise. Then $\sum_jx^*_j\le\sum_{j\in A}b_j+W=\Omega$, so $x^*$ is feasible, and its objective value is
+$\sum_{j\in A}\beta_jw^{\mathrm g}_j\ge\sum_{j\in A}\beta_j(x'_j-b_j)=P^*$. Hence $x^*$ is optimal and has the
+stated form.
+\end{proof}
+
+\paragraph{From a 2PCK solution to a scenario.} Each formulation reports its solution as a set $F\subseteq J$ of
+completely filled functions ($x_j=u_j$) and at most one partially filled function $f$; for a solution as in
+Lemma~\ref{lem:pivot} these determine $x^*$. Algorithm~1 then builds $a^*$ as the repository does: $a^*_i=\hat a_i$
+for $i\in\bigcup_{j\in F}B_j$; the remaining budget $r=\Omega-\sum_{j\in F}u_j$ is assigned greedily to the items of
+$B_f$ (in index order, $a^*_i=\min\{\hat a_i,\text{remaining budget}\}$); and $a^*_i=0$ for all other items. Then
+$\sum_{i\in B_j}a^*_i=x^*_j$ for $j\ne f$ and $\sum_{i\in B_f}a^*_i=\min\{u_f,r\}\ge x^*_f$, so, because the functions
+$x\mapsto(\gamma_j+\beta_jx)_+$ are non-decreasing, Step~0 of the proof of Lemma~\ref{lem:reduction} gives
+$g(y^*,z^*;a^*)\ge\sum_j(\gamma_j+\beta_jx^*_j)_+=\sum_j\kappa_j+P^*=\eta^*$, i.e.\ $a^*$ is a maximiser. A solver
+need not return a solution of the form of Lemma~\ref{lem:pivot}; therefore the experiment evaluates
+$g(y^*,z^*;a^*)$ in every separation call and compares it with $\eta^*$ (Section~\ref{sec:validation}).
+
+
+\section{Three exact formulations of the 2PCK}\label{sec:formulations}
+Throughout this section $(n,\Omega,\gamma,\beta,u)$ is a 2PCK instance with kinks $b_j$, and $p_j$, $\bar p_j$ and $J$
+are as in Definition~\ref{def:2pck}; for $j\in J$
+\begin{equation*}
+  M_j=b_j,\qquad \widehat M_j=u_j-b_j\ (>0).
+\end{equation*}
+Functions $j\notin J$ have $p_j\equiv0$; by Lemma~\ref{lem:pivot} we may fix $x_j=0$ for them, and the big-M
+formulations contain variables only for $j\in J$. (In Algorithm~1 the code also stores such functions with
+breakpoints $(0,0,0)$, i.e.\ with $u_j$ replaced by $0$, which by the same lemma does not change $P^*$.) A
+formulation is \emph{exact} if its optimal value equals $P^*$ and every optimal solution yields an optimal 2PCK
+solution.
+
+\subsection{(F1) SOS2 formulation \texttt{sos2\_gurobi}}
+Formulation~(16) of the paper uses, for every $j\in[n]$, weights $t_{j1},t_{j2},t_{j3}\ge0$ and the breakpoints
+\begin{equation*}
+  x_{j1}=0,\qquad x_{j2}=\min\{(-\gamma_j/\beta_j)_+,\,u_j\},\qquad x_{j3}=u_j:
+\end{equation*}
+\begin{alignat*}{3}
+  &\text{(16a)}\qquad && \max_t\ && \sum_{j\in[n]}(\gamma_j+\beta_jx_{j1})_+t_{j1}+(\gamma_j+\beta_jx_{j2})_+t_{j2}
+                                    +(\gamma_j+\beta_jx_{j3})t_{j3}\\
+  &\text{(16b)} && \text{s.t. } && \sum_{j\in[n]}x_{j2}t_{j2}+u_jt_{j3}\le\Omega\\
+  &\text{(16c)} && && t_{j1}+t_{j2}+t_{j3}=1\qquad (j\in[n])\\
+  &\text{(16d)} && && (t_{j1},t_{j2},t_{j3})\ \text{is SOS-2}\qquad (j\in[n]),
+\end{alignat*}
+where SOS-2 means that at most two of the three entries are non-zero and these are consecutive. For $\gamma_j\le0$,
+$x_{j2}=b_j$, and the objective coefficients are $p_j(x_{j1})=0$, $p_j(x_{j2})=0$ and $\gamma_j+\beta_ju_j$; by
+\eqref{eq:kink} the last one equals $\bar p_j$ if $j\in J$ and is at most $0=\bar p_j$ otherwise. The code uses the
+values $(p_j(x_{j1}),p_j(x_{j2}),p_j(x_{j3}))=(0,0,\bar p_j)$, so the implemented formulation (F1) is
+\begin{align*}
+  \max\ & \sum_{j=1}^n\bar p_j\,t_{j3}\\
+  \text{s.t. } & \sum_{j=1}^n\bigl(b_j\,t_{j2}+u_j\,t_{j3}\bigr)\le\Omega,\qquad\text{(16c), (16d)},\qquad t\ge0.
+\end{align*}
+It coincides with (16) except for the coefficient of $t_{j3}$, $j\notin J$. This does not change the optimal value:
+for $j\notin J$, $x_{j2}=x_{j3}=u_j$, so moving the weight of $t_{j3}$ to $t_{j2}$ keeps (16b)--(16d) and does not
+decrease the objective of either formulation. Size: $3n$ continuous variables, $n+1$ linear constraints and $n$ SOS2
+constraints, which Gurobi enforces by branching.
+
+\begin{proposition}\label{prop:sos2}
+(F1) is exact, with $x_j=b_jt_{j2}+u_jt_{j3}$.
+\end{proposition}
+\begin{proof}
+Let $t_j=(t_{j1},t_{j2},t_{j3})$ be SOS2 with sum $1$. If $t_{j3}=0$, then $x_j=b_jt_{j2}\in[0,b_j]$ and the
+objective term is $0=p_j(x_j)$. Otherwise $t_{j1}=0$, $t_{j2}+t_{j3}=1$, $x_j\in[b_j,u_j]$, and if $u_j>b_j$ the
+term is $\bar p_jt_{j3}=\bar p_j\frac{x_j-b_j}{u_j-b_j}=\beta_j(x_j-b_j)=p_j(x_j)$ (if $u_j=b_j$ both are $0$).
+Conversely, $x_j\in[0,b_j]$ is represented by $t_j=(1-\frac{x_j}{b_j},\frac{x_j}{b_j},0)$ (or $t_j=(1,0,0)$ if
+$b_j=0$) and $x_j\in(b_j,u_j]$ by $t_j=(0,\frac{u_j-x_j}{u_j-b_j},\frac{x_j-b_j}{u_j-b_j})$. So the feasible
+solutions of (F1) correspond to the feasible $x$ of~\eqref{eq:2pck} with equal objective values.
+\end{proof}
+
+\subsection{(F2) Big-M formulation \texttt{bigm\_gurobi}}
+This is the big-M formulation as specified in this project, there written with the index $i$ for the functions. For
+$j\in J$, $x_j$ is the budget spent on the flat piece $[0,b_j]$, $\hat x_j$ the budget spent on the increasing
+piece $[b_j,u_j]$, and $z_j$ a binary variable:
+\begin{align*}
+  \max\ & \sum_{j\in J}\beta_j\,\hat x_j\\
+  \text{s.t. } & \sum_{j\in J}\bigl(x_j+\hat x_j\bigr)\le\Omega,\\
+  & b_j-x_j\le M_j\,z_j \qquad (j\in J),\\
+  & \hat x_j\le\widehat M_j\,(1-z_j) \qquad (j\in J),\\
+  & 0\le x_j\le b_j,\qquad 0\le\hat x_j\le u_j-b_j,\qquad z_j\in\{0,1\}\qquad (j\in J),
+\end{align*}
+with $M_j=b_j$ and $\widehat M_j=u_j-b_j$. Size: $2|J|$ continuous and $|J|$ binary variables and $2|J|+1$
+constraints.
+
+\begin{proposition}\label{prop:bigm}
+(F2) is exact, with $x_j+\hat x_j$ the budget given to function $j\in J$.
+\end{proposition}
+\begin{proof}
+Let $(x,\hat x,z)$ be feasible and $w_j=x_j+\hat x_j$ for $j\in J$, $w_j=0$ for $j\notin J$. If $z_j=0$, the
+constraints give $x_j\ge b_j$, hence $x_j=b_j$, and $\hat x_j\in[0,u_j-b_j]$; so $w_j\in[b_j,u_j]$ and
+$\beta_j\hat x_j=\beta_j(w_j-b_j)=p_j(w_j)$. If $z_j=1$, they give $\hat x_j=0$; so $w_j=x_j\in[0,b_j]$ and
+$\beta_j\hat x_j=0=p_j(w_j)$. Hence $w$ is feasible for~\eqref{eq:2pck} with the same objective value.
+Conversely, let $w$ be feasible for~\eqref{eq:2pck} with $w_j=0$ for $j\notin J$ (by Lemma~\ref{lem:pivot} this
+loses no optimal value). For $j\in J$ set $z_j=0$, $x_j=b_j$, $\hat x_j=w_j-b_j$ if $w_j\ge b_j$, and $z_j=1$,
+$x_j=w_j$, $\hat x_j=0$ otherwise. All constraints hold and the objective value is $\sum_jp_j(w_j)$.
+\end{proof}
+
+\noindent The constants $M_j=b_j$ and $\widehat M_j=u_j-b_j$ are the upper bounds of $x_j$ and $\hat x_j$, the
+smallest values for which the two big-M constraints are inactive when $z_j=1$ and $z_j=0$, respectively.
+
+\subsection{(F3) Big-M formulation with three additional constraints \texttt{bigm\_gurobi\_three\_constraints}}
+(F2) together with binary variables $\pi_j,\sigma_j\in\{0,1\}$ for $j\in J$ and the constraints
+\begin{alignat*}{2}
+  &\text{(C1)}\qquad && u_j-b_j-\hat x_j\le(u_j-b_j)\,\pi_j \qquad (j\in J),\\
+  &\text{(C2)}\qquad && \sum_{j\in J}\bigl(\pi_j+z_j\bigr)\le 2\Bigl(|J|-\sum_{j\in J}\sigma_j\Bigr)+1,\\
+  &\text{(C3)}\qquad && x_j\le b_j\,\sigma_j \qquad (j\in J).
+\end{alignat*}
+Size: $2|J|$ continuous and $3|J|$ binary variables and $4|J|+2$ constraints.
+
+\paragraph{Relation to the specification.} In this project the three constraints were specified as
+$u_i-b_i-\hat x_i\le(u_i-b_i)\pi_i$, $\sum_i(\pi_i+z_i)\le2(n-\sum_iy_i)+1$ and $x_i\le b_iy_i$ with binaries
+$\pi_i,y_i$. (C1)--(C3) are these constraints with two changes of notation and one of scope: the index is $j$; the
+binary $y_i$ (called \texttt{y} in the code) is written $\sigma_j$, because $y_j$ denotes the bin variables of the
+master problem; and, as in the code, variables exist only for $j\in J$, so the number of functions in~(C2) is $|J|$
+(in Table~1, $J=[n]$ and $|J|=n$). The version with variables for all $j\in[n]$ and $n$ in~(C2) is exact as well:
+the proof of Proposition~\ref{prop:bigm3} below applies unchanged if every $j\notin J$ is set like an empty function
+($\sigma_j=0$, $z_j=\pi_j=1$, $x_j=\hat x_j=0$).
+
+\paragraph{Meaning.} (C1) forces $\pi_j=1$ unless function $j$ is completely filled ($\hat x_j=u_j-b_j$). (C3)
+forces $x_j=0$ if $\sigma_j=0$; then, for $b_j>0$, the big-M constraints give $z_j=1$ and $\hat x_j=0$, and (C1)
+gives $\pi_j=1$. If $b_j>0$ for all $j\in J$, every $j$ with $\sigma_j=0$ therefore contributes exactly $2$ to the
+left-hand side of (C2), and (C2) becomes $\sum_{j\in J:\sigma_j=1}(\pi_j+z_j)\le1$: among the functions with
+$\sigma_j=1$, at most one is not completely filled. This is the structure of Lemma~\ref{lem:pivot}.
+
+\begin{proposition}\label{prop:bigm3}
+(F3) is exact.
+\end{proposition}
+\begin{proof}
+(F3) adds variables and constraints to (F2), so by Proposition~\ref{prop:bigm} every feasible solution of (F3)
+yields a feasible 2PCK solution with the same objective value, and the optimal value of (F3) is at most $P^*$. Let
+$x^*$ be an optimal 2PCK solution as in Lemma~\ref{lem:pivot}, and define for $j\in J$:
+\begin{itemize}
+  \item if $x^*_j=0$: $\sigma_j=0$, $z_j=1$, $\pi_j=1$, $x_j=\hat x_j=0$;
+  \item if $x^*_j=u_j$: $\sigma_j=1$, $z_j=0$, $\pi_j=0$, $x_j=b_j$, $\hat x_j=u_j-b_j$;
+  \item if $b_j<x^*_j<u_j$ (at most one $j$): $\sigma_j=1$, $z_j=0$, $\pi_j=1$, $x_j=b_j$, $\hat x_j=x^*_j-b_j$.
+\end{itemize}
+The constraints of (F2), (C1) and (C3) hold in each case. In (C2), with $N_0=|\{j\in J:x^*_j=0\}|$, the left-hand
+side is $2N_0$ plus $1$ if the third case occurs, and the right-hand side is $2N_0+1$. The objective value is
+$\sum_{j\in J}\beta_j\hat x_j=\sum_jp_j(x^*_j)=P^*$.
+\end{proof}
+
+\paragraph{Reported solution.} \texttt{bigm\_gurobi} and \texttt{bigm\_gurobi\_three\_constraints} report
+$F=\{j\in J:z_j=0,\ \hat x_j\ge u_j-b_j-10^{-6}\}$ and $f$ an index with $z_j=0$ and
+$10^{-6}<\hat x_j<u_j-b_j-10^{-6}$. \texttt{sos2\_gurobi} reports $j\in J$ as partially filled if $t_{j1}$ or
+$t_{j2}$ lies in $(10^{-6},1-10^{-6})$, and otherwise as completely filled if $t_{j3}>10^{-6}$.
+
+
+\section{Experimental setup}\label{sec:setup}
+\subsection{Hardware and software}
+All runs were made on the server \texttt{optisparse}: AMD EPYC 9655P 96-Core Processor (96 physical cores, 192 hardware threads),
+754~GB RAM, Ubuntu 24.04.4 LTS. Software: Python 3.12.3, Gurobi 13.0.3 (academic license), Pyomo 6.10.1
+(\texttt{gurobi\_direct} for the 2PCK models, \texttt{gurobi\_persistent} for the master problem), NumPy 2.5.3,
+Numba 0.67.0, pandas 3.0.5. The runs reported here were made between 2026-10-22 12:07:16 and 2026-10-25 05:21:38 (UTC).
+
+\subsection{Table 1: the 2PCK on random instances}
+The instances are generated as in the paper's experiment script (\texttt{sos2.py}). The NumPy generator is seeded
+with $0$; for $n\in\{100,250,500\}$, $R\in\{10^2,10^3,10^4\}$ and $i\in[30]$, and for $j\in[n]$,
+\begin{equation*}
+  \bar p_j=\lceil R\,r_j\rceil,\qquad u_j=\bar p_j+\frac{R}{10},\qquad b_j=u_j-1,\qquad \beta_j=\bar p_j,\qquad
+  \Omega=\Bigl\lceil\frac{5+3i}{101}\sum_{j=1}^n u_j\Bigr\rceil,
+\end{equation*}
+where the $r_j$ are consecutive draws of the generator, uniform on $[0,1)$. Since $u_j-b_j=1$, the slope is
+$\beta_j=\bar p_j$ (the paper writes $\bar x_j$ for $b_j$). The draws of the paper's $n=50$ rows are generated first
+and discarded, so the instances are those of the paper's script; their SHA-256 hashes equal those of earlier runs of
+this project. In all 270 instances $\bar p_j\ge1$, so $J=[n]$. Section~5.1 of the paper describes the same
+construction without the rounding (Section~\ref{sec:issues}).
+
+Each run is a separate process. Gurobi uses one thread (\texttt{Threads=1}), as stated in Section~5.1 of the paper
+(but see Section~\ref{sec:paper}), a time limit of 1800~s and otherwise
+default parameters (in particular \texttt{MIPGap}$=10^{-4}$). The Gurobi environment is started before the timed
+solve. The measured time $t_r$ of run $r$ is the wall-clock time of the solve call of Pyomo, which includes passing
+the model to Gurobi, as in the paper's script. Up to 48 runs were executed in parallel.
+
+\subsection{Tables 2 and 3: Algorithm 1}
+The data are the instances of Song et al.~\cite{SKL2018} with $a_{\max}=20$ (Table~2) or $a_{\max}=100$ (Table~3):
+for every $m\in\{30,60,90\}$ ten files, each giving $\bar a\in\mathbb{N}^m$; for $m=20$ the first 20 values of the
+$m=30$ files are used. As in the benchmark script \texttt{rbptest\_grb.py}, $\bar a$ is sorted and
+\begin{gather*}
+  \hat a_i=\lceil0.4\,\bar a_i\rceil\ \ (i\in[m]),\qquad \Omega=\Bigl\lceil0.1\sum_{i=1}^m\hat a_i\Bigr\rceil,\qquad
+  V=\Bigl\lfloor\frac18\sum_{i=1}^m(\bar a_i+\hat a_i)\Bigr\rfloor,\\
+  n=\Bigl\lceil\frac{2(\sum_{i=1}^m\bar a_i+\Omega)}{V}\Bigr\rceil,\qquad c_j=\frac{1.5}{V}\ \ (j\in[n]).
+\end{gather*}
+For all 80 data sets this gives $n=12$, so every separation problem is a 2PCK with $n=12$ functions.
+
+Algorithm~1 is run with $\varepsilon=10^{-3}$, a time limit of $T=7200$~s per run, and Gurobi \texttt{Threads=32} for
+the master problem. The tested formulation replaces the dynamic program as separation oracle; it is solved with
+\texttt{Threads=32} and \texttt{MIPGap=0}, so that $\eta^*$ is exact, as with the dynamic program. The separation
+problem passed to the formulation is the 2PCK instance of Lemma~\ref{lem:reduction}, and $\sum_j\kappa_j$ is added
+to its optimal value. In Table~3 the column ``Ineq.'' gives the valid inequalities used: ``None'' (neither),
+``(4)'', or ``(4),(5)''. Table~2 uses (4),(5), the default of the code. Each table row consists of 10 runs, one per
+data file.
+
+Three runs of Algorithm~1 were executed in parallel, and the three formulations of one data file were queued
+together, so that they ran under the same conditions. From 2026-10-24 14:00 UTC (during the first $m=90$ row of
+Table~2) up to 6 runs were allowed in parallel, but a run beyond the third was only started when the
+machine (all users) used fewer than 56 of its 192 hardware threads; 144 runs started this way. Each run
+records the number of parallel runs and the machine load at its start.
+
+\subsection{Reported statistics}
+For a table row, let $I$ be its set of runs ($|I|=30$ in Table~1, $|I|=10$ in Tables~2 and~3), $t_r$ the measured
+time of run $r\in I$ (in Tables~2 and~3 the wall-clock time of \texttt{rebpp.solve\_instance}), and
+$I_{\mathrm{lim}}\subseteq I$ the runs stopped by the time limit $T$. A Table~1 run is in $I_{\mathrm{lim}}$ if
+$t_r>T-1$ (the rule of \texttt{sos2.py}); a run of Algorithm~1 is in $I_{\mathrm{lim}}$ if a master problem reached
+the time limit or the loop ended after $T$ (the rule of \texttt{rbptest\_grb.py}). The columns are
+\begin{gather*}
+  \text{Avg}=\frac{1}{|I\setminus I_{\mathrm{lim}}|}\sum_{r\in I\setminus I_{\mathrm{lim}}}t_r,\qquad
+  \text{Max}=\max_{r\in I\setminus I_{\mathrm{lim}}}t_r,\\
+  \text{Avg w/l}=\text{Avg w/lim}=\frac{1}{|I|}\sum_{r\in I}t_r,\qquad
+  \text{Limit}=|I_{\mathrm{lim}}|,
+\end{gather*}
+where Avg and Max are shown as ``--'' if $I_{\mathrm{lim}}=I$. With $s_r$ the number of iterations and $\nu_r$ the
+number of branch-and-bound nodes of run $r$, Iterations Avg and Max are $\frac1{|I|}\sum_{r\in I}s_r$ and
+$\max_{r\in I}s_r$, and Nodes Avg and Max are defined in the same way with $\nu_r$. In Table~1, $\nu_r$ is Gurobi's
+\texttt{NodeCount} of the solve; in Tables~2 and~3 it is the sum of \texttt{NodeCount} over all separation calls of
+run $r$.
+
+\paragraph{Paired comparison.} An \emph{instance} of Algorithm~1 is a pair (table row, data file); each of the
+$300$ instances was solved with each formulation. For two formulations A and B and a quantity $q$ (iterations
+or time), let $N$ be the number of instances with $q^A\ne q^B$ and $K$ the number with $q^A>q^B$. The two-sided
+exact sign test gives $p=\Pr\bigl(|X-N/2|\ge|K-N/2|\bigr)$ for $X\sim\mathrm{Bin}(N,\frac12)$; a small $p$ means that
+A is systematically larger (or smaller) than B. We also report the median and the geometric mean of the time ratios
+$t^A/t^B$ over the instances.
+
+
+\section{Validation}\label{sec:validation}
+\begin{itemize}
+  \item \textbf{Implemented models.} For 89 2PCK instances (the first instance of each Table~1 row and 80 separation instances obtained from random assignments of the Table~2 and~3 data, using the same code path as the experiment), the Gurobi model built by each of the three functions was compared with (F1), (F2) and (F3) written directly from the formulas of Section~\ref{sec:formulations}: variables, bounds, variable types, objective coefficients, constraint rows and SOS2 sets coincide in 267 of 267 cases. For the 80 separation instances, the 2PCK instance passed to the formulations and the constant $\sum_j\kappa_j$ coincide with Lemma~\ref{lem:reduction} (0 differences), and $\eta^*$ differs from an exact computation (brute force for at most 16 functions, otherwise the paper's $\Omega$-DP) by at most 4.6e-07.
+  \item \textbf{Instances.} All 270 Table~1 instances match the SHA-256 hashes and budgets of earlier runs; their
+        exact optimal values were computed with the paper's $\Omega$-DP.
+  \item \textbf{Table 1 solutions.} Every reported solution was recomputed from the original data: 0 of
+        810 failed the feasibility check. The largest relative difference between a returned objective value and
+        the exact value was 9.95e-05, within Gurobi's default gap of $10^{-4}$. Gurobi used
+        \texttt{Threads}=1 in every run.
+  \item \textbf{Separation in Algorithm 1.} Over 92{,}282 separation calls, 0 did not end with
+        status optimal. In every call the scenario $a^*$ built from the reported solution was evaluated:
+        $\eta^*-g(y^*,z^*;a^*)\le$ 1.7e-06. The master problem used \texttt{Threads}=32 and the
+        separation \texttt{Threads}=32.
+  \item \textbf{Exactness of $\eta^*$.} In 123 separation calls (one run of Algorithm~1 per formulation in each of two settings), $\eta^*$ of every formulation equalled both SOS2 on the unmodified data and a brute-force enumeration (0 mismatches). The repository's dynamic-program wrapper was too low in 10 calls (largest difference 0.0954).
+  \item \textbf{Repeatability.} One Table~2 instance was solved again with each formulation after the experiment: 3 of 3 repeats gave identical iterations, master and separation node counts and objective, and the running time changed by at most 18\%.
+\end{itemize}
+
+
+\section{Results}\label{sec:results}
+\subsection{Table 1: the 2PCK on its own}
+Table~\ref{tab:t1} compares the three formulations. Both big-M formulations solve every instance within
+0.88~s; Gurobi needs at most 122 nodes for (F2) and 716 for (F3). (F1) explores up to
+22{,}050{,}515 nodes and reaches the time limit on 52 of the 270 instances. Measured by Avg w/l, (F2) is
+549--18{,}615 times faster than (F1) in the nine rows, and (F3) 289--10{,}623 times. The additional constraints do
+not help on these instances: (F3) takes 1.4--4.0 times as long as (F2).
+
+% ==========================================
+% TABLE 1 COMPARISON
+% ==========================================
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Comparison of \texttt{sos2\_gurobi}, \texttt{bigm\_gurobi}, and \texttt{bigm\_gurobi\_three\_constraints} on the separation problem (2PCK) with $R = 10^2, 10^3, 10^4$ (1800 sec.\ time limit). Nodes: Gurobi branch-and-bound nodes.}
+\label{tab:t1}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ll rrrrrr rrrrrr rrrrrr}
+\toprule
+$n$ & $R$ & \multicolumn{6}{c}{\texttt{sos2\_gurobi}} & \multicolumn{6}{c}{\texttt{bigm\_gurobi}} & \multicolumn{6}{c}{\texttt{bigm\_gurobi\_three\_constraints}} \\
+\cmidrule(lr){3-8} \cmidrule(lr){9-14} \cmidrule(lr){15-20}
+ & & \multicolumn{4}{c}{Time (s)} & \multicolumn{2}{c}{Nodes} & \multicolumn{4}{c}{Time (s)} & \multicolumn{2}{c}{Nodes} & \multicolumn{4}{c}{Time (s)} & \multicolumn{2}{c}{Nodes} \\
+\cmidrule(lr){3-6} \cmidrule(lr){7-8} \cmidrule(lr){9-12} \cmidrule(lr){13-14} \cmidrule(lr){15-18} \cmidrule(lr){19-20}
+ & & Avg & Max & Avg w/l & Limit & Avg & Max & Avg & Max & Avg w/l & Limit & Avg & Max & Avg & Max & Avg w/l & Limit & Avg & Max \\
+\midrule
+\multirow{3}{*}{100} & $10^2$ & 6.33 & 110.76 & 6.33 & 0 & 34863 & 552432 & 0.01 & 0.02 & 0.01 & 0 & 1 & 1 & 0.02 & 0.03 & 0.02 & 0 & 1 & 1 \\
+ & $10^3$ & 81.07 & 1753.32 & 195.66 & 2 & 525774 & 5506409 & 0.02 & 0.05 & 0.02 & 0 & 10 & 117 & 0.02 & 0.05 & 0.02 & 0 & 1 & 1 \\
+ & $10^4$ & 14.41 & 322.94 & 192.97 & 3 & 619226 & 9069311 & 0.02 & 0.04 & 0.02 & 0 & 5 & 122 & 0.03 & 0.09 & 0.03 & 0 & 48 & 614 \\
+\midrule
+\multirow{3}{*}{250} & $10^2$ & 83.97 & 1062.46 & 312.77 & 4 & 1014337 & 7638817 & 0.03 & 0.05 & 0.03 & 0 & 1 & 1 & 0.05 & 0.07 & 0.05 & 0 & 1 & 1 \\
+ & $10^3$ & 36.36 & 728.41 & 506.67 & 8 & 2282250 & 13368680 & 0.03 & 0.04 & 0.03 & 0 & 1 & 1 & 0.05 & 0.14 & 0.05 & 0 & 21 & 608 \\
+ & $10^4$ & 5.59 & 92.88 & 484.11 & 8 & 1607684 & 19107303 & 0.03 & 0.06 & 0.03 & 0 & 3 & 55 & 0.06 & 0.39 & 0.06 & 0 & 40 & 611 \\
+\midrule
+\multirow{3}{*}{500} & $10^2$ & 25.28 & 375.21 & 439.39 & 7 & 923951 & 4984773 & 0.05 & 0.08 & 0.05 & 0 & 1 & 1 & 0.09 & 0.15 & 0.09 & 0 & 70 & 716 \\
+ & $10^3$ & 9.52 & 104.97 & 486.98 & 8 & 2057332 & 11709644 & 0.04 & 0.06 & 0.04 & 0 & 1 & 1 & 0.10 & 0.26 & 0.10 & 0 & 80 & 673 \\
+ & $10^4$ & 23.15 & 322.04 & 733.90 & 12 & 3536395 & 22050515 & 0.05 & 0.08 & 0.05 & 0 & 1 & 1 & 0.19 & 0.88 & 0.19 & 0 & 114 & 575 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Tables 2 and 3: Algorithm 1}
+Tables~\ref{tab:compare2} and~\ref{tab:compare3} show the three formulations side by side; the complete tables in the
+layout of the paper are in Appendix~\ref{app:tables}. The separation problems have $n=12$ functions, every
+formulation solves them in about 5~ms on average, and separation accounts for 0.05\% of the running
+time (Table~\ref{tab:breakdown}). The formulation therefore affects the running time of Algorithm~1 only through
+the scenario it returns. Because all slopes of a separation instance are equal ($\beta_j=c$), the separation problem
+often has several optimal solutions; the formulations may then return different optimal scenarios, and Algorithm~1
+follows a different path, with a different number of iterations. In the 10 expensive rows (Avg w/lim
+above 10 minutes for every formulation) the slowest formulation needs at most 2.39 times the time of the
+fastest, and in the 20 cheap rows the ratio reaches 11.39.
+
+Table~\ref{tab:paired} compares the formulations instance by instance (same table row and data file). No
+formulation needs systematically fewer iterations: the sign tests on the iterations give $p\ge$ 0.16.
+(F1) is slower than (F2) on 163 and than (F3) on 155 of the 300 instances (sign tests $p=0.15$ and $p=0.60$), and the median time ratios are 1.03 and 1.00. Summed over all 300 instances, (F1) took 84.4~h and reached the time limit
+20 times, (F2) 75.4~h and 13 times, and (F3) 78.6~h and 15 times (Table~\ref{tab:budget}).
+The largest single contribution to the difference between (F1) and (F2) is the row $m=90$, $\tau_0=0.4$, $\tau_1=0.05$ of Table~2, where (F1) took 3.8~h more in total.
+
+The rows with $\tau_1=0.01$ are by far the most expensive: the master problem is solved to a gap of 1\% in every
+iteration, and the logs show $\theta^*$ increasing in small steps over more than a hundred iterations.
+In Table~3 the valid inequalities matter far more than the separation formulation: for $m=20$, $\tau_1=0.01$, the Avg w/lim averaged over the three formulations is 5{,}052~s without inequalities (7 of the 30 runs at the time limit), 1{,}662~s with (4) (none of the 30 runs at the time limit) and 1{,}221~s with (4),(5) (none of the 30 runs at the time limit).
+
+Table~\ref{tab:breakdown} also shows that for $m=90$ a large share of the time is spent outside the Gurobi calls.
+A profile of 180~s of Algorithm~1 on one $m=90$ instance (119 iterations) attributes 46\% of the time to copying the Pyomo master model in every iteration (\texttt{deepcopy}; the copy is only used by a disabled debugging block), 30\% to rebuilding the Gurobi model from Pyomo in every iteration (\texttt{set\_instance}) and only 22\% to Gurobi's solve. This overhead is the same for all three formulations.
+
+\begin{table}[htbp]
+\centering
+\caption{Algorithm~1 with the three separation formulations side by side, and the published values of Table~2 of the paper, which uses the $\Omega$-DP as separation ($a_{\max}=20$): Avg w/lim in seconds, average number of iterations, and number of runs stopped by the time limit (out of 10).}
+\label{tab:compare2}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lll rrr rrr rrr rrr}
+\toprule
+$m$ & $\tau_0$ & $\tau_1$ & \multicolumn{3}{c}{Paper ($\Omega$-DP)} & \multicolumn{3}{c}{(F1) SOS2} & \multicolumn{3}{c}{(F2) Big-M} & \multicolumn{3}{c}{(F3) Big-M+3} \\
+\cmidrule(lr){4-6} \cmidrule(lr){7-9} \cmidrule(lr){10-12} \cmidrule(lr){13-15}
+ & & & Avg w/lim & It. & Lim. & Avg w/lim & It. & Lim. & Avg w/lim & It. & Lim. & Avg w/lim & It. & Lim. \\
+\midrule
+\multirow{3}{*}{20} & 0.1 & 0.01 & 1791.30 & 91.6 & 1 & 2410.20 & 165.7 & 0 & 2456.17 & 172.2 & 1 & 2393.33 & 169.2 & 0 \\
+ & 0.2 & 0.01 & 1656.10 & 87.9 & 1 & 2198.50 & 158.6 & 1 & 2389.46 & 166.8 & 0 & 2664.76 & 170.7 & 1 \\
+ & 0.4 & 0.01 & 1796.60 & 96.8 & 1 & 2618.02 & 168.8 & 1 & 2364.46 & 163.9 & 1 & 2538.48 & 165.7 & 1 \\
+\midrule
+\multirow{3}{*}{20} & 0.1 & 0.05 & 11.58 & 22.1 & 0 & 9.14 & 32.0 & 0 & 2.87 & 21.2 & 0 & 3.18 & 22.7 & 0 \\
+ & 0.2 & 0.05 & 9.87 & 21.0 & 0 & 36.56 & 38.0 & 0 & 3.21 & 20.9 & 0 & 5.49 & 23.3 & 0 \\
+ & 0.4 & 0.05 & 11.75 & 24.2 & 0 & 8.36 & 29.1 & 0 & 8.94 & 26.6 & 0 & 8.49 & 25.9 & 0 \\
+\midrule
+\multirow{3}{*}{30} & 0.1 & 0.05 & 25.35 & 34.6 & 0 & 126.84 & 84.0 & 0 & 98.15 & 59.5 & 0 & 43.15 & 55.7 & 0 \\
+ & 0.2 & 0.05 & 22.69 & 34.8 & 0 & 72.54 & 67.8 & 0 & 23.05 & 48.0 & 0 & 70.63 & 60.2 & 0 \\
+ & 0.4 & 0.05 & 16.32 & 37.5 & 0 & 121.29 & 79.0 & 0 & 32.74 & 49.2 & 0 & 39.77 & 49.8 & 0 \\
+\midrule
+\multirow{3}{*}{60} & 0.1 & 0.05 & 255.69 & 59.3 & 0 & 21.87 & 62.1 & 0 & 21.70 & 61.6 & 0 & 30.05 & 68.7 & 0 \\
+ & 0.2 & 0.05 & 162.72 & 57.3 & 0 & 18.43 & 57.9 & 0 & 32.78 & 75.7 & 0 & 37.03 & 78.4 & 0 \\
+ & 0.4 & 0.05 & 1433.96 & 232.1 & 0 & 20.37 & 56.7 & 0 & 24.76 & 57.8 & 0 & 19.80 & 58.7 & 0 \\
+\midrule
+\multirow{3}{*}{90} & 0.1 & 0.05 & 451.02 & 77.5 & 0 & 2212.34 & 390.7 & 1 & 1628.21 & 318.4 & 0 & 1619.26 & 313.3 & 0 \\
+ & 0.2 & 0.05 & 898.81 & 98.0 & 0 & 3098.61 & 427.1 & 3 & 2841.48 & 409.9 & 2 & 2922.89 & 422.6 & 2 \\
+ & 0.4 & 0.05 & 2073.79 & 139.3 & 1 & 2347.79 & 281.9 & 3 & 984.36 & 183.8 & 1 & 1150.18 & 206.2 & 1 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Algorithm~1 with the three separation formulations side by side, and the published values of Table~3 of the paper, which uses the $\Omega$-DP as separation ($a_{\max}=100$, $\tau_0=0.2$): Avg w/lim in seconds, average number of iterations, and number of runs stopped by the time limit (out of 10).}
+\label{tab:compare3}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lll rrr rrr rrr rrr}
+\toprule
+$m$ & $\tau_1$ & Ineq. & \multicolumn{3}{c}{Paper ($\Omega$-DP)} & \multicolumn{3}{c}{(F1) SOS2} & \multicolumn{3}{c}{(F2) Big-M} & \multicolumn{3}{c}{(F3) Big-M+3} \\
+\cmidrule(lr){4-6} \cmidrule(lr){7-9} \cmidrule(lr){10-12} \cmidrule(lr){13-15}
+ & & & Avg w/lim & It. & Lim. & Avg w/lim & It. & Lim. & Avg w/lim & It. & Lim. & Avg w/lim & It. & Lim. \\
+\midrule
+\multirow{3}{*}{20} & 0.01 & None & 4691.30 & 148.1 & 2 & 5232.91 & 155.4 & 3 & 4698.37 & 155.2 & 1 & 5224.41 & 155.5 & 3 \\
+ & 0.01 & (4) & 1389.70 & 154.3 & 0 & 1662.03 & 159.8 & 0 & 1536.66 & 156.7 & 0 & 1786.14 & 157.3 & 0 \\
+ & 0.01 & (4),(5) & 840.10 & 135.5 & 0 & 1231.14 & 156.7 & 0 & 1253.41 & 155.1 & 0 & 1177.75 & 150.2 & 0 \\
+\midrule
+\multirow{3}{*}{20} & 0.05 & None & 17.57 & 29.2 & 0 & 16.18 & 27.2 & 0 & 10.30 & 24.7 & 0 & 14.99 & 25.4 & 0 \\
+ & 0.05 & (4) & 2.77 & 20.1 & 0 & 2.61 & 20.1 & 0 & 3.43 & 22.7 & 0 & 2.82 & 20.9 & 0 \\
+ & 0.05 & (4),(5) & 1.68 & 16.8 & 0 & 1.47 & 17.0 & 0 & 2.52 & 21.0 & 0 & 2.34 & 21.3 & 0 \\
+\midrule
+\multirow{3}{*}{30} & 0.05 & None & 19.56 & 33.7 & 0 & 17.01 & 32.1 & 0 & 15.59 & 31.6 & 0 & 14.28 & 30.1 & 0 \\
+ & 0.05 & (4) & 9.73 & 31.7 & 0 & 9.18 & 30.4 & 0 & 8.63 & 30.6 & 0 & 5.86 & 26.6 & 0 \\
+ & 0.05 & (4),(5) & 3.89 & 27.5 & 0 & 5.19 & 30.7 & 0 & 4.15 & 28.6 & 0 & 4.81 & 29.7 & 0 \\
+\midrule
+\multirow{3}{*}{60} & 0.05 & None & 264.52 & 66.1 & 0 & 420.64 & 70.1 & 0 & 227.52 & 65.0 & 0 & 244.67 & 66.1 & 0 \\
+ & 0.05 & (4) & 108.52 & 60.0 & 0 & 113.81 & 60.5 & 0 & 154.99 & 67.1 & 0 & 80.46 & 51.8 & 0 \\
+ & 0.05 & (4),(5) & 39.03 & 69.1 & 0 & 52.25 & 64.1 & 0 & 52.59 & 68.0 & 0 & 32.98 & 60.9 & 0 \\
+\midrule
+\multirow{3}{*}{90} & 0.05 & None & 5614.55 & 132.1 & 7 & 5777.76 & 125.3 & 8 & 5917.67 & 134.1 & 7 & 5649.13 & 127.6 & 7 \\
+ & 0.05 & (4) & 349.05 & 69.3 & 0 & 340.39 & 70.8 & 0 & 191.85 & 53.3 & 0 & 378.17 & 71.8 & 0 \\
+ & 0.05 & (4),(5) & 103.56 & 79.5 & 0 & 175.66 & 102.7 & 0 & 144.71 & 94.2 & 0 & 126.53 & 90.6 & 0 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Paired comparison of the formulations over the 300 instances of Tables~2 and~3 (each instance solved with both formulations). Iterations: number of instances where A needs more / fewer / the same number of iterations than B, and the sign test $p$. Time: number of instances where A is slower than B, the sign test $p$, and the median and geometric mean of $t^A/t^B$.}
+\label{tab:paired}
+\begin{tabular}{l rrrr rrrr}
+\toprule
+ & \multicolumn{4}{c}{Iterations} & \multicolumn{4}{c}{Time} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-9}
+A vs B & More & Fewer & Equal & $p$ & Slower & $p$ & Median & Geo.\ mean \\
+\midrule
+(F1) vs (F2) & 152 & 131 & 17 & 0.23 & 163 & 0.15 & 1.03 & 1.19 \\
+(F1) vs (F3) & 155 & 130 & 15 & 0.16 & 155 & 0.60 & 1.00 & 1.15 \\
+(F2) vs (F3) & 108 & 102 & 90 & 0.73 & 131 & 0.03 & 1.00 & 0.97 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Where the running time of Algorithm~1 goes, over all finished runs of the three formulations. Master: Gurobi solve calls of the master problem; separation: calls of the tested 2PCK formulation; other: model updates and bookkeeping in \texttt{rebpp.solve\_instance}.}
+\label{tab:breakdown}
+\begin{tabular}{ll rr rrr}
+\toprule
+Table & $m$ & Runs & Avg it. & Master (\%) & Separation (\%) & Other (\%) \\
+\midrule
+2 & 20 & 180 & 97 & 97.5 & 0.04 & 2.4 \\
+2 & 30 & 90 & 61 & 78.0 & 0.32 & 21.7 \\
+2 & 60 & 90 & 64 & 41.6 & 0.92 & 57.5 \\
+2 & 90 & 90 & 328 & 54.1 & 0.08 & 45.8 \\
+3 & 20 & 180 & 89 & 98.3 & 0.03 & 1.7 \\
+3 & 30 & 90 & 30 & 79.6 & 0.97 & 19.4 \\
+3 & 60 & 90 & 64 & 89.6 & 0.16 & 10.3 \\
+3 & 90 & 90 & 97 & 97.0 & 0.02 & 2.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Total measured running time in hours (sum over the finished runs) and number of runs stopped by the time limit.}
+\label{tab:budget}
+\begin{tabular}{l rr rr rr}
+\toprule
+ & \multicolumn{2}{c}{Table 1} & \multicolumn{2}{c}{Table 2} & \multicolumn{2}{c}{Table 3} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+Formulation & Hours & Limit & Hours & Limit & Hours & Limit \\
+\midrule
+\texttt{sos2\_gurobi} & 27.99 & 52 & 42.6 & 9 & 41.8 & 11 \\
+\texttt{bigm\_gurobi} & 0.00 & 0 & 35.9 & 5 & 39.5 & 8 \\
+\texttt{bigm\_gurobi\_three\_constraints} & 0.01 & 0 & 37.6 & 5 & 41.0 & 10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Comparison with the published results}\label{sec:paper}
+This study is not a replication of the paper's tables in the strict sense: (F1)--(F3) replace the $\Omega$-DP inside
+Algorithm~1, and Table~1 was run with one Gurobi thread. This section compares the published values with those of
+this study and with reference runs of the paper's own code, to separate the effect of the formulations from
+differences in the setup.
+
+\subsection{Table 1}
+Table~\ref{tab:paper1} compares the SOS column of the paper with (F1) and with a run of the paper's unmodified script
+\texttt{sos2.py} on this machine (one run at a time, made in October 2026 before this study; its times are stored in
+\texttt{validation/paper\_script\_table1}). The function \texttt{sos2\_gurobi} is functionally unchanged since the
+authors' last commit, and the 30 instance files of that run that are still available are identical to the
+corresponding instances of this study.
+\begin{itemize}
+  \item \textbf{The paper's script reproduces the paper.} It has the same number of runs at the time limit as the
+        paper in 9 of the 9 rows (38 in total, paper 38); its Avg w/l differs from
+        the published value by at most 1.2\% and its DP time by at most 19\%.
+  \item \textbf{(F1) does not.} (F1) reaches the time limit on 52 instances, which include all 38 instances at the limit in the script run, and on the
+        instances solved by both runs it takes 2.3 to 4.3 times as long as the script (median per
+        row).
+  \item \textbf{The cause is the number of threads.} Section~5.1 of the paper says that the SOS formulation was
+        solved by Gurobi ``running in a single thread configuration'', and this study follows that sentence
+        (\texttt{Threads=1}). The script, however, does not set \texttt{Threads}, so Gurobi uses its default, which
+        the beginning of Section~5 of the paper describes (``restricts the maximum number of threads to 32''). Two
+        instances solved again one at a time (\texttt{validation/table1\_threads\_check.json}) confirm this:
+        instance $(n,R,i)=(250,10^{4},28)$ took 17.2~s with the default (script: 16.3~s) and 79.3~s with \texttt{Threads=1} (this study: 92.9~s, with the same 579{,}450 nodes); instance $(n,R,i)=(500,10^{4},24)$ took 19.7~s with the default (script: 18.1~s) and 282.1~s with \texttt{Threads=1} (this study: 322.0~s, with the same 2{,}705{,}998 nodes).
+\end{itemize}
+So the published SOS times were measured with Gurobi's default number of threads, not with one thread. The
+comparison of (F1), (F2) and (F3) in Section~\ref{sec:results} is consistent, because all three were run with
+\texttt{Threads=1}; it does not show how they compare when each may use up to 32 threads. For reference, (F2) with
+one thread has a smaller Avg w/l than the (single-threaded) DP of Algorithm~2, as published and as measured by the
+script, in 9 of the 9 rows.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Table~1: published values against two runs on this machine. SOS, paper: SOS column of the paper. SOS, script: the unmodified script \texttt{sos2.py} of the paper (Gurobi's default number of threads, one run at a time). (F1): this study (\texttt{Threads=1}). DP: Algorithm~2 of the paper, from the paper and from the same script run. (F2): this study (\texttt{Threads=1}). Avg w/l and Avg in seconds; Lim.: runs at the 1800~s limit (out of 30).}
+\label{tab:paper1}
+\begin{tabular}{ll rr rr rr rr r}
+\toprule
+$n$ & $R$ & \multicolumn{2}{c}{SOS, paper} & \multicolumn{2}{c}{SOS, script} & \multicolumn{2}{c}{(F1)} & \multicolumn{2}{c}{DP Avg} & (F2) \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-8} \cmidrule(lr){9-10}
+ & & Avg w/l & Lim. & Avg w/l & Lim. & Avg w/l & Lim. & paper & script & Avg w/l \\
+\midrule
+\multirow{3}{*}{100} & $10^{2}$ & 0.52 & 0 & 0.53 & 0 & 6.33 & 0 & 0.03 & 0.03 & 0.01 \\
+ & $10^{3}$ & 31.79 & 0 & 31.63 & 0 & 195.66 & 2 & 0.25 & 0.30 & 0.02 \\
+ & $10^{4}$ & 129.11 & 2 & 128.93 & 2 & 192.97 & 3 & 2.76 & 2.83 & 0.02 \\
+\midrule
+\multirow{3}{*}{250} & $10^{2}$ & 187.94 & 3 & 186.48 & 3 & 312.77 & 4 & 0.19 & 0.17 & 0.03 \\
+ & $10^{3}$ & 422.72 & 7 & 422.44 & 7 & 506.67 & 8 & 1.69 & 1.61 & 0.03 \\
+ & $10^{4}$ & 256.90 & 4 & 256.94 & 4 & 484.11 & 8 & 17.53 & 17.76 & 0.03 \\
+\midrule
+\multirow{3}{*}{500} & $10^{2}$ & 326.58 & 5 & 326.52 & 5 & 439.39 & 7 & 0.71 & 0.67 & 0.05 \\
+ & $10^{3}$ & 369.66 & 5 & 368.32 & 5 & 486.98 & 8 & 6.55 & 6.67 & 0.04 \\
+ & $10^{4}$ & 721.61 & 12 & 721.33 & 12 & 733.90 & 12 & 72.49 & 70.11 & 0.05 \\
+\midrule
+\multicolumn{2}{l}{Total Lim.} & & 38 & & 38 & & 52 & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tables 2 and 3}
+Tables~\ref{tab:compare2} and~\ref{tab:compare3} list the published values next to those of (F1)--(F3). The
+differences to the paper are much larger than those among the three formulations: in 14 of the 30 rows
+all three formulations have a larger Avg w/lim than the paper and in 8 a smaller one, and their average
+number of iterations is 0.2 to 4.4 times the published one.
+
+To find out whether this comes from the setup or from the separation, Algorithm~1 was also run with the $\Omega$-DP of
+the repository, i.e.\ the separation of the paper, on the 12 rows of Tables~2 and~3 with $m\le30$ and $\tau_1=0.05$:
+once with the current code and once with the authors' last version (commit \texttt{48d3cea}, June 2026, whose
+\texttt{src} files are identical to those on the \texttt{main} branch of the repository), all other settings as in
+this study (\texttt{section5\_validation.py paper}). For every run, the exact worst-case overtime
+cost $\eta^*$ of the final assignment was computed by enumerating the subsets of completely filled functions, as in
+the proof of Lemma~\ref{lem:pivot}. Table~\ref{tab:paper23} shows the result.
+\begin{itemize}
+  \item \textbf{The authors' version stops too early.} In 49 of its 120 runs, Algorithm~1 stopped
+        although the final assignment has a scenario violated by more than $\varepsilon$ ($\eta^*-\theta^*$ up to
+        0.050). Algorithm~1 and the separation wrapper are functionally the same in both versions; the
+        difference is the $\Omega$-DP. Its loop over the budget $U$ given to the completely filled functions ran over
+        $\max\{\Omega-u_f,1\}\le U\le\Omega-1$ in the authors' version (and over no $U$ at all if $u_j>\Omega$ for all
+        $j\ne f$) and was changed to
+        $\max\{\Omega-u_f,0\}\le U\le\Omega$ in commit \texttt{22c8647} (September 22, 2026). Its runs also need
+        fewer iterations.
+  \item \textbf{The current version is exact in these runs} (0 of 120 runs stopped early), as are
+        (F1)--(F3), whose $\eta^*$ was checked in every separation call (Section~\ref{sec:validation}). It needs more
+        iterations than the authors' version.
+  \item \textbf{Neither version reproduces the published averages.} Averaged over the 12 rows, the paper reports 27.8 iterations per run, the authors' version needs 21.3 and the current version 34.5; the published value lies between the two versions in 8 of the 12 rows. The code that produced the
+        published Tables~2 and~3 is therefore not identified. The October 2025 version of the repository (commit
+        \texttt{9430211}) does not run with the installed NumPy~2 and was not tested.
+\end{itemize}
+Consequently, the published Tables~2 and~3 and those of this study are not directly comparable. The comparison of
+(F1)--(F3) in Section~\ref{sec:results} is not affected: the three formulations were run with the same code, data and
+settings, and all three solve the separation problem exactly.
+
+\begin{table}[htbp]
+\centering
+\caption{Algorithm~1 with the $\Omega$-DP of the repository as separation, as in the paper, on the 12 rows of Tables~2 and~3 with $m\le30$ and $\tau_1=0.05$ (10 runs per row and code version). \texttt{48d3cea}: the authors' last version of the code; current: the version used for this study. Avg w/lim in seconds; It.: average number of iterations; Under: runs that stopped with $\theta^*<\eta^*-\varepsilon$, where $\eta^*$ is the exact worst-case overtime cost of the final assignment. Last columns: average number of iterations of (F1)--(F3) (Tables~\ref{tab:compare2} and~\ref{tab:compare3}).}
+\label{tab:paper23}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lll rr rrr rrr rrr}
+\toprule
+Table & $m$ & Setting & \multicolumn{2}{c}{Paper} & \multicolumn{3}{c}{\texttt{48d3cea}} & \multicolumn{3}{c}{current} & \multicolumn{3}{c}{It.} \\
+\cmidrule(lr){4-5} \cmidrule(lr){6-8} \cmidrule(lr){9-11} \cmidrule(lr){12-14}
+ & & & Avg w/lim & It. & Avg w/lim & It. & Under & Avg w/lim & It. & Under & (F1) & (F2) & (F3) \\
+\midrule
+2 & 20 & $\tau_0=0.1$ & 11.58 & 22.1 & 4.82 & 12.4 & 6 & 18.92 & 35.4 & 0 & 32.0 & 21.2 & 22.7 \\
+ &  & $\tau_0=0.2$ & 9.87 & 21.0 & 4.60 & 11.5 & 6 & 6.83 & 23.5 & 0 & 38.0 & 20.9 & 23.3 \\
+ &  & $\tau_0=0.4$ & 11.75 & 24.2 & 4.86 & 12.6 & 8 & 18.60 & 36.3 & 0 & 29.1 & 26.6 & 25.9 \\
+\midrule
+2 & 30 & $\tau_0=0.1$ & 25.35 & 34.6 & 7.96 & 25.8 & 7 & 24.43 & 46.3 & 0 & 84.0 & 59.5 & 55.7 \\
+ &  & $\tau_0=0.2$ & 22.69 & 34.8 & 8.11 & 24.9 & 5 & 20.89 & 41.5 & 0 & 67.8 & 48.0 & 60.2 \\
+ &  & $\tau_0=0.4$ & 16.32 & 37.5 & 7.57 & 22.4 & 6 & 215.30 & 76.1 & 0 & 79.0 & 49.2 & 49.8 \\
+\midrule
+3 & 20 & None & 17.57 & 29.2 & 15.00 & 24.2 & 0 & 12.36 & 22.0 & 0 & 27.2 & 24.7 & 25.4 \\
+ &  & (4) & 2.77 & 20.1 & 6.49 & 20.0 & 3 & 6.56 & 22.7 & 0 & 20.1 & 22.7 & 20.9 \\
+ &  & (4),(5) & 1.68 & 16.8 & 5.55 & 18.6 & 3 & 4.98 & 17.1 & 0 & 17.0 & 21.0 & 21.3 \\
+\midrule
+3 & 30 & None & 19.56 & 33.7 & 28.91 & 35.3 & 0 & 26.65 & 34.5 & 0 & 32.1 & 31.6 & 30.1 \\
+ &  & (4) & 9.73 & 31.7 & 10.00 & 25.5 & 3 & 17.35 & 35.8 & 0 & 30.4 & 30.6 & 26.6 \\
+ &  & (4),(5) & 3.89 & 27.5 & 6.97 & 23.0 & 2 & 6.55 & 22.6 & 0 & 30.7 & 28.6 & 29.7 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+
+\section{Conclusions}
+As a stand-alone method for the 2PCK, the big-M formulations are far better than the SOS2 formulation: on the
+paper's instances, with one Gurobi thread each, they are two to four orders of magnitude faster and never reach the
+time limit, and the plain big-M formulation (F2) is the fastest. As separation oracle in Algorithm~1 the formulation
+matters much less: the separation problems are small, and the formulation influences the running time only through
+which optimal scenario it returns. Run by run, (F1) is not significantly slower than the big-M formulations, but in
+total it needed 12\% more time than (F2); 6.1 of the 9.0~h difference come from the three
+$m=90$ rows of Table~2. The running time of Algorithm~1 is determined by the master problem and the bookkeeping of the
+master loop, so improvements should target these rather than the separation problem.
+
+The comparison with the published results (Section~\ref{sec:paper}) adds two points that concern the paper itself:
+its SOS times in Table~1 were measured with Gurobi's default of up to 32 threads, not with one thread as stated; and
+its Tables~2 and~3 could not be reproduced with the repository's code, whose version on the \texttt{main} branch
+(the authors' last version) lets Algorithm~1 stop before the worst case of the final assignment is reached.
+
+
+\section{Deviations, assumptions and issues found}\label{sec:issues}
+\begin{itemize}
+  \item \textbf{Separation in Tables~2 and~3.} The paper uses the $\Omega$-DP; this study replaces it by
+        (F1)--(F3), which is its purpose.
+  \item \textbf{Threads in Table~1.} This study uses \texttt{Threads=1}, as stated in Section~5.1 of the paper; the
+        published SOS times were measured with Gurobi's default (Section~\ref{sec:paper}).
+  \item \textbf{Table 1 instances.} Section~5.1 of the paper draws $\bar p_j$ uniformly from $(0,R)$ and sets
+        $u_j=\lceil\bar p_j+R/10\rceil$ and $\Omega=\frac{5+3i}{101}\sum_ju_j$. The paper's script, which generated
+        the instances used here, rounds instead: $\bar p_j=\lceil R\,r_j\rceil$, $u_j=\bar p_j+R/10$ and
+        $\Omega=\lceil\frac{5+3i}{101}\sum_ju_j\rceil$. Both give the same $u_j$ and $\bar x_j=u_j-1$; here $\bar p_j$
+        and $\Omega$ are integers.
+  \item \textbf{Tables 2 and 3 instances.} Section~5.2 of the paper sets $\hat a_i=0.4\bar a_i$,
+        $V=\frac18\sum_i(\bar a_i+\hat a_i)$ and $\Omega=0.1\sum_i\hat a_i$. The benchmark script of the repository
+        (in the authors' version and now), used here, rounds as in Section~\ref{sec:setup}; the $\Omega$-DP needs
+        integer budgets and weights.
+  \item \textbf{Table 2 settings.} The paper does not state the time limit or the valid inequalities of Table~2.
+        Its Avg w/lim values imply $T=7200$~s (e.g.\ $(9\cdot1040.2+7200)/10=1656.1$ for $m=20$, $\tau_0=0.2$,
+        $\tau_1=0.01$), and the authors' code uses $T=7200$~s and (4),(5) by default; so does this study.
+  \item \textbf{Gurobi version.} The paper used Gurobi 13.0.2, this study 13.0.3.
+  \item \textbf{Algorithm~1.} The code uses the tolerance $\varepsilon$ and adds a scenario in the iteration in
+        which $\tau$ is switched (Section~\ref{sec:problem}).
+  \item \textbf{Exact separation.} Inside Algorithm~1 the formulations are solved with \texttt{MIPGap=0}; Table~1 uses
+        Gurobi's default gap, as in the paper's script.
+  \item \textbf{Parallel runs.} Runs were executed in parallel (Section~\ref{sec:setup}). Solutions, iterations and
+        node counts do not depend on this (see the repeatability check); measured times can be somewhat higher than
+        on an idle machine, which matters for runs that finish close to the time limit.
+  \item \textbf{Separation wrapper of the repository.} \texttt{rebpp.convex\_pw\_knapsack\_wrapper} has two problems,
+        so it was not used: (i) its SOS2 branch stores the optimal value in \texttt{\_star} instead of
+        \texttt{p\_star} and returns only $\sum_j\kappa_j$; (ii) it subtracts $\kappa_j$ only when $\kappa_j>0.1$, and
+        the dynamic program ignores the remaining $\kappa_j$, so its $\eta^*$ can be too low. The experiment calls each
+        formulation through a replacement that passes the 2PCK instance of Lemma~\ref{lem:reduction}, adds
+        $\sum_j\kappa_j$, and builds $a^*$ exactly as the original wrapper does.
+  \item \textbf{$\Omega$-DP of the authors' version.} It can return a value below $\eta^*$, so that Algorithm~1
+        stops early (Section~\ref{sec:paper}). This version is still the one on the \texttt{main} branch; it was
+        changed on the branch used for this study before the study.
+  \item \textbf{Missing node counts.} Node counts were added while the experiment was running; 4 runs of
+        the first row of Table~2 have none, and the affected node averages in Appendix~\ref{app:tables} are marked
+        with~$^*$.
+\end{itemize}
+
+
+\section{Reproducibility}
+\begin{sloppypar}
+Branch \texttt{section5-2pck-formulations} of \url{https://github.com/noamgold/robust-binpacking-convex-knapsack} contains
+the formulations (\texttt{src/sos2.py}), the experiment driver (\texttt{src/section5\_experiments.py}), the checks
+(\texttt{src/section5\_validation.py}), the generator of this report (\texttt{src/section5\_report.py}) and all
+results (\texttt{results/section5}, described in its \texttt{README.md}). The record of every run (settings, instance
+identity, timings, solver status and parameters, node counts) is one line of \texttt{runs/runs.jsonl.gz}, and the
+output of every run is in \texttt{runs/logs.tar.gz}; \texttt{tables} holds the tables in the layout of the paper and
+CSV files, and \texttt{validation} the results of the checks of Sections~\ref{sec:validation} and~\ref{sec:paper}.
+\end{sloppypar}
+{\small
+\begin{verbatim}
+python src/section5_experiments.py run       # all runs (resumes)
+python src/section5_experiments.py status    # progress
+python src/section5_experiments.py render    # tables/
+python src/section5_experiments.py pack      # raw/, logs/ -> runs/
+python src/section5_validation.py models     # models built by the code
+python src/section5_validation.py eta        # exactness of eta*
+python src/section5_validation.py repeat     # repeatability
+python src/section5_validation.py threads    # Table 1: Threads=1 vs default
+python src/section5_validation.py paper      # Algorithm 1 with the Omega-DP
+python src/section5_validation.py paper --src DIR   # ... with the code in DIR
+python src/section5_report.py                # this report
+\end{verbatim}}
+
+\section*{Acknowledgment}
+The code of this study and this report were prepared with the assistance of GitHub Copilot (agent mode in Visual
+Studio Code) using the language model Claude Opus 5.5. All numbers in the report are computed by
+\texttt{src/section5\_report.py} from the stored results.
+
+\begin{thebibliography}{9}
+\bibitem{GPM2026} N.~Goldberg, M.~Poss and Y.~N.~Marmor. Robust extensible bin packing and a convex knapsack problem.
+  Manuscript, August 10, 2026.
+\bibitem{SKL2018} G.~Song, D.~Kowalczyk and R.~Leus. The robust machine availability problem -- bin packing under
+  uncertainty. \emph{IISE Transactions}, 50(11):997--1012, 2018.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Tables in the layout of the paper}
+\label{app:tables}
+\subsection*{\texttt{sos2\_gurobi}}
+% ==========================================
+% TABLE 2 (a_max = 20)
+% ==========================================
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Elapsed time seconds for Algorithm 1 using \texttt{sos2\_gurobi} (Song et al.\ (2018) data) with $a_{\max} = 20$, and objective coefficient $c = 1.5/V$. Nodes: Gurobi branch-and-bound nodes of the separation problem, summed over the iterations of a run.}
+\begin{tabular}{lll rrr rr rr r}
+\toprule
+$m$ & $\tau_0$ & $\tau_1$ & \multicolumn{3}{c}{Elapsed Time} & \multicolumn{2}{c}{Iterations} & \multicolumn{2}{c}{Nodes} & Limit \\
+\cmidrule(lr){4-6} \cmidrule(lr){7-8} \cmidrule(lr){9-10}
+ & & & Avg & Max & Avg w/lim & Avg & Max & Avg & Max & \\
+\midrule
+\multirow{3}{*}{20} & 0.1 & 0.01 & 2410.20 & 6610.40 & 2410.20 & 165.70 & 249 & 240$^{*}$ & 434$^{*}$ & 0 \\
+ & 0.2 & 0.01 & 1642.82 & 4988.71 & 2198.50 & 158.60 & 253 & 218 & 351 & 1 \\
+ & 0.4 & 0.01 & 2109.02 & 4852.32 & 2618.02 & 168.80 & 238 & 230 & 418 & 1 \\
+\midrule
+\multirow{3}{*}{20} & 0.1 & 0.05 & 9.14 & 36.44 & 9.14 & 32.00 & 76 & 31 & 81 & 0 \\
+ & 0.2 & 0.05 & 36.56 & 342.36 & 36.56 & 38.00 & 197 & 39 & 232 & 0 \\
+ & 0.4 & 0.05 & 8.36 & 46.80 & 8.36 & 29.10 & 86 & 28 & 91 & 0 \\
+\midrule
+\multirow{3}{*}{30} & 0.1 & 0.05 & 126.84 & 800.74 & 126.84 & 84.00 & 263 & 83 & 258 & 0 \\
+ & 0.2 & 0.05 & 72.54 & 559.42 & 72.54 & 67.80 & 235 & 64 & 224 & 0 \\
+ & 0.4 & 0.05 & 121.29 & 880.73 & 121.29 & 79.00 & 268 & 77 & 255 & 0 \\
+\midrule
+\multirow{3}{*}{60} & 0.1 & 0.05 & 21.87 & 37.79 & 21.87 & 62.10 & 84 & 64 & 89 & 0 \\
+ & 0.2 & 0.05 & 18.43 & 28.28 & 18.43 & 57.90 & 75 & 58 & 70 & 0 \\
+ & 0.4 & 0.05 & 20.37 & 57.93 & 20.37 & 56.70 & 107 & 59 & 112 & 0 \\
+\midrule
+\multirow{3}{*}{90} & 0.1 & 0.05 & 1657.82 & 3580.13 & 2212.34 & 390.70 & 670 & 403 & 684 & 1 \\
+ & 0.2 & 0.05 & 1340.04 & 2234.21 & 3098.61 & 427.10 & 673 & 439 & 689 & 3 \\
+ & 0.4 & 0.05 & 268.46 & 1448.54 & 2347.79 & 281.90 & 680 & 288 & 697 & 3 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize $^{*}$Nodes over the runs that recorded them (runs started before node logging was added have none).
+\end{table}
+% ==========================================
+% TABLE 3 (a_max = 100)
+% ==========================================
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Elapsed time seconds for Algorithm 1 using \texttt{sos2\_gurobi} on harder benchmark instances (from Song et al.\ (2018)) with $a_{\max} = 100$. A time limit of two hours is imposed and $\tau_0 = 0.2$. Nodes: Gurobi branch-and-bound nodes of the separation problem, summed over the iterations of a run.}
+\begin{tabular}{lll rrr rr rr r}
+\toprule
+$m$ & $\tau_1$ & Ineq. & \multicolumn{3}{c}{Elapsed Time} & \multicolumn{2}{c}{Iterations} & \multicolumn{2}{c}{Nodes} & Limit \\
+\cmidrule(lr){4-6} \cmidrule(lr){7-8} \cmidrule(lr){9-10}
+ & & & Avg & Max & Avg w/lim & Avg & Max & Avg & Max & \\
+\midrule
+\multirow{3}{*}{20} & 0.01 & None & 4390.20 & 6071.08 & 5232.91 & 155.40 & 217 & 165 & 242 & 3 \\
+ & 0.01 & (4) & 1662.03 & 3267.87 & 1662.03 & 159.80 & 227 & 171 & 237 & 0 \\
+ & 0.01 & (4),(5) & 1231.14 & 2174.32 & 1231.14 & 156.70 & 220 & 165 & 233 & 0 \\
+\midrule
+\multirow{3}{*}{20} & 0.05 & None & 16.18 & 46.74 & 16.18 & 27.20 & 41 & 25 & 42 & 0 \\
+ & 0.05 & (4) & 2.61 & 6.09 & 2.61 & 20.10 & 32 & 16 & 31 & 0 \\
+ & 0.05 & (4),(5) & 1.47 & 3.84 & 1.47 & 17.00 & 30 & 14 & 30 & 0 \\
+\midrule
+\multirow{3}{*}{30} & 0.05 & None & 17.01 & 33.03 & 17.01 & 32.10 & 43 & 29 & 40 & 0 \\
+ & 0.05 & (4) & 9.18 & 38.43 & 9.18 & 30.40 & 66 & 25 & 57 & 0 \\
+ & 0.05 & (4),(5) & 5.19 & 11.45 & 5.19 & 30.70 & 49 & 24 & 41 & 0 \\
+\midrule
+\multirow{3}{*}{60} & 0.05 & None & 420.64 & 2270.58 & 420.64 & 70.10 & 134 & 69 & 131 & 0 \\
+ & 0.05 & (4) & 113.81 & 290.42 & 113.81 & 60.50 & 97 & 54 & 84 & 0 \\
+ & 0.05 & (4),(5) & 52.25 & 282.14 & 52.25 & 64.10 & 160 & 50 & 132 & 0 \\
+\midrule
+\multirow{3}{*}{90} & 0.05 & None & 90.90 & 151.32 & 5777.76 & 125.30 & 155 & 122 & 149 & 8 \\
+ & 0.05 & (4) & 340.39 & 1719.90 & 340.39 & 70.80 & 141 & 61 & 129 & 0 \\
+ & 0.05 & (4),(5) & 175.66 & 420.44 & 175.66 & 102.70 & 170 & 89 & 156 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage
+\subsection*{\texttt{bigm\_gurobi}}
+% ==========================================
+% TABLE 2 (a_max = 20)
+% ==========================================
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Elapsed time seconds for Algorithm 1 using \texttt{bigm\_gurobi} (Song et al.\ (2018) data) with $a_{\max} = 20$, and objective coefficient $c = 1.5/V$. Nodes: Gurobi branch-and-bound nodes of the separation problem, summed over the iterations of a run.}
+\begin{tabular}{lll rrr rr rr r}
+\toprule
+$m$ & $\tau_0$ & $\tau_1$ & \multicolumn{3}{c}{Elapsed Time} & \multicolumn{2}{c}{Iterations} & \multicolumn{2}{c}{Nodes} & Limit \\
+\cmidrule(lr){4-6} \cmidrule(lr){7-8} \cmidrule(lr){9-10}
+ & & & Avg & Max & Avg w/lim & Avg & Max & Avg & Max & \\
+\midrule
+\multirow{3}{*}{20} & 0.1 & 0.01 & 1929.11 & 5135.18 & 2456.17 & 172.20 & 261 & 157$^{*}$ & 251$^{*}$ & 1 \\
+ & 0.2 & 0.01 & 2389.46 & 6034.41 & 2389.46 & 166.80 & 256 & 151 & 244 & 0 \\
+ & 0.4 & 0.01 & 1827.27 & 4573.26 & 2364.46 & 163.90 & 228 & 147 & 216 & 1 \\
+\midrule
+\multirow{3}{*}{20} & 0.1 & 0.05 & 2.87 & 6.58 & 2.87 & 21.20 & 36 & 9 & 19 & 0 \\
+ & 0.2 & 0.05 & 3.21 & 9.30 & 3.21 & 20.90 & 41 & 7 & 22 & 0 \\
+ & 0.4 & 0.05 & 8.94 & 61.15 & 8.94 & 26.60 & 97 & 13 & 75 & 0 \\
+\midrule
+\multirow{3}{*}{30} & 0.1 & 0.05 & 98.15 & 897.01 & 98.15 & 59.50 & 268 & 31 & 190 & 0 \\
+ & 0.2 & 0.05 & 23.05 & 146.30 & 23.05 & 48.00 & 144 & 22 & 84 & 0 \\
+ & 0.4 & 0.05 & 32.74 & 254.03 & 32.74 & 49.20 & 166 & 22 & 81 & 0 \\
+\midrule
+\multirow{3}{*}{60} & 0.1 & 0.05 & 21.70 & 55.15 & 21.70 & 61.60 & 102 & 50 & 89 & 0 \\
+ & 0.2 & 0.05 & 32.78 & 63.27 & 32.78 & 75.70 & 100 & 59 & 91 & 0 \\
+ & 0.4 & 0.05 & 24.76 & 107.36 & 24.76 & 57.80 & 120 & 42 & 70 & 0 \\
+\midrule
+\multirow{3}{*}{90} & 0.1 & 0.05 & 1628.21 & 5696.64 & 1628.21 & 318.40 & 613 & 306 & 596 & 0 \\
+ & 0.2 & 0.05 & 1751.93 & 5160.41 & 2841.48 & 409.90 & 673 & 396 & 661 & 2 \\
+ & 0.4 & 0.05 & 293.79 & 1539.58 & 984.36 & 183.80 & 675 & 174 & 661 & 1 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize $^{*}$Nodes over the runs that recorded them (runs started before node logging was added have none).
+\end{table}
+% ==========================================
+% TABLE 3 (a_max = 100)
+% ==========================================
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Elapsed time seconds for Algorithm 1 using \texttt{bigm\_gurobi} on harder benchmark instances (from Song et al.\ (2018)) with $a_{\max} = 100$. A time limit of two hours is imposed and $\tau_0 = 0.2$. Nodes: Gurobi branch-and-bound nodes of the separation problem, summed over the iterations of a run.}
+\begin{tabular}{lll rrr rr rr r}
+\toprule
+$m$ & $\tau_1$ & Ineq. & \multicolumn{3}{c}{Elapsed Time} & \multicolumn{2}{c}{Iterations} & \multicolumn{2}{c}{Nodes} & Limit \\
+\cmidrule(lr){4-6} \cmidrule(lr){7-8} \cmidrule(lr){9-10}
+ & & & Avg & Max & Avg w/lim & Avg & Max & Avg & Max & \\
+\midrule
+\multirow{3}{*}{20} & 0.01 & None & 4420.49 & 6451.99 & 4698.37 & 155.20 & 213 & 144 & 204 & 1 \\
+ & 0.01 & (4) & 1536.66 & 2824.59 & 1536.66 & 156.70 & 228 & 145 & 220 & 0 \\
+ & 0.01 & (4),(5) & 1253.41 & 2487.00 & 1253.41 & 155.10 & 222 & 141 & 207 & 0 \\
+\midrule
+\multirow{3}{*}{20} & 0.05 & None & 10.30 & 29.51 & 10.30 & 24.70 & 47 & 15 & 35 & 0 \\
+ & 0.05 & (4) & 3.43 & 6.55 & 3.43 & 22.70 & 33 & 9 & 15 & 0 \\
+ & 0.05 & (4),(5) & 2.52 & 6.66 & 2.52 & 21.00 & 37 & 9 & 17 & 0 \\
+\midrule
+\multirow{3}{*}{30} & 0.05 & None & 15.59 & 21.43 & 15.59 & 31.60 & 38 & 21 & 29 & 0 \\
+ & 0.05 & (4) & 8.63 & 24.11 & 8.63 & 30.60 & 53 & 12 & 19 & 0 \\
+ & 0.05 & (4),(5) & 4.15 & 8.91 & 4.15 & 28.60 & 42 & 10 & 14 & 0 \\
+\midrule
+\multirow{3}{*}{60} & 0.05 & None & 227.52 & 395.66 & 227.52 & 65.00 & 77 & 51 & 64 & 0 \\
+ & 0.05 & (4) & 154.99 & 350.76 & 154.99 & 67.10 & 97 & 30 & 54 & 0 \\
+ & 0.05 & (4),(5) & 52.59 & 187.07 & 52.59 & 68.00 & 144 & 25 & 58 & 0 \\
+\midrule
+\multirow{3}{*}{90} & 0.05 & None & 2926.30 & 4555.70 & 5917.67 & 134.10 & 156 & 87 & 100 & 7 \\
+ & 0.05 & (4) & 191.85 & 1248.84 & 191.85 & 53.30 & 125 & 24 & 43 & 0 \\
+ & 0.05 & (4),(5) & 144.71 & 404.06 & 144.71 & 94.20 & 163 & 40 & 59 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage
+\subsection*{\texttt{bigm\_gurobi\_three\_constraints}}
+% ==========================================
+% TABLE 2 (a_max = 20)
+% ==========================================
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Elapsed time seconds for Algorithm 1 using \texttt{bigm\_gurobi\_three\_constraints} (Song et al.\ (2018) data) with $a_{\max} = 20$, and objective coefficient $c = 1.5/V$. Nodes: Gurobi branch-and-bound nodes of the separation problem, summed over the iterations of a run.}
+\begin{tabular}{lll rrr rr rr r}
+\toprule
+$m$ & $\tau_0$ & $\tau_1$ & \multicolumn{3}{c}{Elapsed Time} & \multicolumn{2}{c}{Iterations} & \multicolumn{2}{c}{Nodes} & Limit \\
+\cmidrule(lr){4-6} \cmidrule(lr){7-8} \cmidrule(lr){9-10}
+ & & & Avg & Max & Avg w/lim & Avg & Max & Avg & Max & \\
+\midrule
+\multirow{3}{*}{20} & 0.1 & 0.01 & 2393.33 & 6884.28 & 2393.33 & 169.20 & 257 & 153$^{*}$ & 246$^{*}$ & 0 \\
+ & 0.2 & 0.01 & 2160.86 & 6038.72 & 2664.76 & 170.70 & 246 & 154 & 234 & 1 \\
+ & 0.4 & 0.01 & 2020.58 & 4926.81 & 2538.48 & 165.70 & 242 & 148 & 217 & 1 \\
+\midrule
+\multirow{3}{*}{20} & 0.1 & 0.05 & 3.18 & 8.16 & 3.18 & 22.70 & 39 & 9 & 21 & 0 \\
+ & 0.2 & 0.05 & 5.49 & 37.20 & 5.49 & 23.30 & 78 & 11 & 61 & 0 \\
+ & 0.4 & 0.05 & 8.49 & 60.70 & 8.49 & 25.90 & 97 & 13 & 75 & 0 \\
+\midrule
+\multirow{3}{*}{30} & 0.1 & 0.05 & 43.15 & 317.45 & 43.15 & 55.70 & 195 & 26 & 113 & 0 \\
+ & 0.2 & 0.05 & 70.63 & 569.70 & 70.63 & 60.20 & 231 & 33 & 155 & 0 \\
+ & 0.4 & 0.05 & 39.77 & 293.36 & 39.77 & 49.80 & 189 & 25 & 107 & 0 \\
+\midrule
+\multirow{3}{*}{60} & 0.1 & 0.05 & 30.05 & 94.05 & 30.05 & 68.70 & 115 & 52 & 92 & 0 \\
+ & 0.2 & 0.05 & 37.03 & 88.01 & 37.03 & 78.40 & 115 & 60 & 101 & 0 \\
+ & 0.4 & 0.05 & 19.80 & 31.77 & 19.80 & 58.70 & 77 & 46 & 70 & 0 \\
+\midrule
+\multirow{3}{*}{90} & 0.1 & 0.05 & 1619.26 & 5690.35 & 1619.26 & 313.30 & 613 & 302 & 596 & 0 \\
+ & 0.2 & 0.05 & 1853.66 & 5164.72 & 2922.89 & 422.60 & 672 & 409 & 660 & 2 \\
+ & 0.4 & 0.05 & 477.31 & 1940.94 & 1150.18 & 206.20 & 674 & 196 & 661 & 1 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize $^{*}$Nodes over the runs that recorded them (runs started before node logging was added have none).
+\end{table}
+% ==========================================
+% TABLE 3 (a_max = 100)
+% ==========================================
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Elapsed time seconds for Algorithm 1 using \texttt{bigm\_gurobi\_three\_constraints} on harder benchmark instances (from Song et al.\ (2018)) with $a_{\max} = 100$. A time limit of two hours is imposed and $\tau_0 = 0.2$. Nodes: Gurobi branch-and-bound nodes of the separation problem, summed over the iterations of a run.}
+\begin{tabular}{lll rrr rr rr r}
+\toprule
+$m$ & $\tau_1$ & Ineq. & \multicolumn{3}{c}{Elapsed Time} & \multicolumn{2}{c}{Iterations} & \multicolumn{2}{c}{Nodes} & Limit \\
+\cmidrule(lr){4-6} \cmidrule(lr){7-8} \cmidrule(lr){9-10}
+ & & & Avg & Max & Avg w/lim & Avg & Max & Avg & Max & \\
+\midrule
+\multirow{3}{*}{20} & 0.01 & None & 4377.87 & 6510.30 & 5224.41 & 155.50 & 210 & 144 & 197 & 3 \\
+ & 0.01 & (4) & 1786.14 & 3380.96 & 1786.14 & 157.30 & 230 & 145 & 209 & 0 \\
+ & 0.01 & (4),(5) & 1177.75 & 1824.59 & 1177.75 & 150.20 & 218 & 138 & 207 & 0 \\
+\midrule
+\multirow{3}{*}{20} & 0.05 & None & 14.99 & 55.86 & 14.99 & 25.40 & 50 & 14 & 34 & 0 \\
+ & 0.05 & (4) & 2.82 & 6.54 & 2.82 & 20.90 & 33 & 9 & 18 & 0 \\
+ & 0.05 & (4),(5) & 2.34 & 5.50 & 2.34 & 21.30 & 33 & 9 & 15 & 0 \\
+\midrule
+\multirow{3}{*}{30} & 0.05 & None & 14.28 & 18.20 & 14.28 & 30.10 & 34 & 20 & 26 & 0 \\
+ & 0.05 & (4) & 5.86 & 12.08 & 5.86 & 26.60 & 38 & 10 & 19 & 0 \\
+ & 0.05 & (4),(5) & 4.81 & 11.52 & 4.81 & 29.70 & 48 & 11 & 19 & 0 \\
+\midrule
+\multirow{3}{*}{60} & 0.05 & None & 244.67 & 393.06 & 244.67 & 66.10 & 80 & 52 & 68 & 0 \\
+ & 0.05 & (4) & 80.46 & 251.43 & 80.46 & 51.80 & 92 & 23 & 38 & 0 \\
+ & 0.05 & (4),(5) & 32.98 & 82.34 & 32.98 & 60.90 & 95 & 21 & 32 & 0 \\
+\midrule
+\multirow{3}{*}{90} & 0.05 & None & 2031.91 & 5211.72 & 5649.13 & 127.60 & 157 & 86 & 108 & 7 \\
+ & 0.05 & (4) & 378.17 & 1737.41 & 378.17 & 71.80 & 143 & 32 & 61 & 0 \\
+ & 0.05 & (4),(5) & 126.53 & 335.20 & 126.53 & 90.60 & 155 & 36 & 55 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage
+\end{document}

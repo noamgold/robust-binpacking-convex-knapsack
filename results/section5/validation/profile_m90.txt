@@ -1,0 +1,169 @@
+Active Conda Environment Name: None
+solving.. Tau0= 0.1  Tau1= 0.05  Cuts:  False
+Set parameter Username
+Set parameter LicenseID to value 2852477
+Academic license - for non-commercial use only - expires 2027-08-10
+iteration:  0  p_star val:  0.48214285714285715  theta_star:  0.10714285714285714  constant= 0.10714285714285714  obj= 6.107142857142857  cuts:  0 ******
+iteration:  1  p_star val:  0.36607142857142855  theta_star:  0.16847092897230942  constant= 0.0  obj= 6.16847092897231  cuts:  0 ******
+iteration:  2  p_star val:  0.45535714285714274  theta_star:  0.13392857142857142  constant= 0.08035714285714285  obj= 6.133928571428571  cuts:  0 ******
+iteration:  3  p_star val:  0.3125  theta_star:  0.10714285714285714  constant= 0.0  obj= 6.107142857142857  cuts:  0 ******
+iteration:  4  p_star val:  0.375  theta_star:  0.13392857142857142  constant= 0.0  obj= 6.133928571428571  cuts:  0 ******
+iteration:  5  p_star val:  0.33035714285714285  theta_star:  0.31436577047028713  constant= 0.0  obj= 6.314365770470287  cuts:  0 ******
+iteration:  6  p_star val:  0.3125  theta_star:  0.314365770470288  constant= 0.0  obj= 6.314365770470288  cuts:  0 ******
+setting gapVal:  0.05
+iteration:  7  p_star val:  0.3125  theta_star:  0.017857142857142065  constant= 0.0  obj= 6.017857142857142  cuts:  0 ******
+iteration:  8  p_star val:  0.38392857142857145  theta_star:  0.1964285714285392  constant= 0.008928571428571428  obj= 6.196428571428539  cuts:  0 ******
+iteration:  9  p_star val:  0.3482142857142857  theta_star:  0.13392857142857142  constant= 0.0  obj= 6.133928571428571  cuts:  0 ******
+iteration:  10  p_star val:  0.38392857142857145  theta_star:  0.1964285714285241  constant= 0.008928571428571428  obj= 6.196428571428524  cuts:  0 ******
+iteration:  11  p_star val:  0.33035714285714285  theta_star:  0.1339285714285714  constant= 0.0  obj= 6.133928571428571  cuts:  0 ******
+iteration:  12  p_star val:  0.4017857142857143  theta_star:  0.21428571428571427  constant= 0.026785714285714284  obj= 6.214285714285714  cuts:  0 ******
+iteration:  13  p_star val:  0.3482142857142857  theta_star:  0.14285714285714285  constant= 0.0  obj= 6.142857142857143  cuts:  0 ******
+iteration:  14  p_star val:  0.3125  theta_star:  0.2053571428571126  constant= 0.0  obj= 6.205357142857112  cuts:  0 ******
+iteration:  15  p_star val:  0.30357142857142855  theta_star:  0.05357142857142857  constant= 0.0  obj= 6.053571428571429  cuts:  0 ******
+iteration:  16  p_star val:  0.375  theta_star:  0.21428571428571427  constant= 0.0  obj= 6.214285714285714  cuts:  0 ******
+iteration:  17  p_star val:  0.3482142857142857  theta_star:  0.0982142857142857  constant= 0.0  obj= 6.098214285714286  cuts:  0 ******
+iteration:  18  p_star val:  0.33035714285714285  theta_star:  0.10714285714285714  constant= 0.0  obj= 6.107142857142857  cuts:  0 ******
+iteration:  19  p_star val:  0.36607142857142855  theta_star:  0.125  constant= 0.0  obj= 6.125  cuts:  0 ******
+iteration:  20  p_star val:  0.3214285714285714  theta_star:  0.08035714285713648  constant= 0.0  obj= 6.080357142857136  cuts:  0 ******
+iteration:  21  p_star val:  0.3482142857142857  theta_star:  0.2232142857142857  constant= 0.0  obj= 6.223214285714286  cuts:  0 ******
+iteration:  22  p_star val:  0.3214285714285714  theta_star:  0.11607142857142856  constant= 0.0  obj= 6.116071428571429  cuts:  0 ******
+iteration:  23  p_star val:  0.30357142857142855  theta_star:  0.23214285714283767  constant= 0.0  obj= 6.232142857142838  cuts:  0 ******
+iteration:  24  p_star val:  0.3482142857142857  theta_star:  0.23214285714285715  constant= 0.0  obj= 6.232142857142857  cuts:  0 ******
+iteration:  25  p_star val:  0.33035714285714285  theta_star:  0.11607142857142856  constant= 0.0  obj= 6.116071428571429  cuts:  0 ******
+iteration:  26  p_star val:  0.33928571428571425  theta_star:  0.15178571428571427  constant= 0.0  obj= 6.151785714285714  cuts:  0 ******
+iteration:  27  p_star val:  0.41964285714285715  theta_star:  0.22321428571425095  constant= 0.04464285714285714  obj= 6.223214285714251  cuts:  0 ******
+iteration:  28  p_star val:  0.33035714285714285  theta_star:  0.1607142857142857  constant= 0.0  obj= 6.160714285714286  cuts:  0 ******
+iteration:  29  p_star val:  0.3482142857142857  theta_star:  0.1875  constant= 0.0  obj= 6.1875  cuts:  0 ******
+iteration:  30  p_star val:  0.30357142857142855  theta_star:  0.125  constant= 0.0  obj= 6.125  cuts:  0 ******
+iteration:  31  p_star val:  0.3125  theta_star:  0.14285714285714285  constant= 0.0  obj= 6.142857142857143  cuts:  0 ******
+iteration:  32  p_star val:  0.30357142857142855  theta_star:  0.11607142857142856  constant= 0.0  obj= 6.116071428571429  cuts:  0 ******
+iteration:  33  p_star val:  0.33035714285714285  theta_star:  0.13392857142857142  constant= 0.0  obj= 6.133928571428571  cuts:  0 ******
+iteration:  34  p_star val:  0.30357142857142855  theta_star:  0.1875  constant= 0.0  obj= 6.1875  cuts:  0 ******
+iteration:  35  p_star val:  0.33035714285714285  theta_star:  0.20535714285714285  constant= 0.0  obj= 6.205357142857143  cuts:  0 ******
+iteration:  36  p_star val:  0.33928571428571425  theta_star:  0.19642857142857142  constant= 0.0  obj= 6.196428571428571  cuts:  0 ******
+iteration:  37  p_star val:  0.3125  theta_star:  0.125  constant= 0.0  obj= 6.125  cuts:  0 ******
+iteration:  38  p_star val:  0.3214285714285714  theta_star:  0.15178571428571427  constant= 0.0  obj= 6.151785714285714  cuts:  0 ******
+iteration:  39  p_star val:  0.3214285714285714  theta_star:  0.0982142857142857  constant= 0.0  obj= 6.098214285714286  cuts:  0 ******
+iteration:  40  p_star val:  0.3125  theta_star:  0.13392857142857142  constant= 0.0  obj= 6.133928571428571  cuts:  0 ******
+iteration:  41  p_star val:  0.36607142857142855  theta_star:  0.18749999999996955  constant= 0.0  obj= 6.18749999999997  cuts:  0 ******
+iteration:  42  p_star val:  0.33035714285714285  theta_star:  0.16964285714285712  constant= 0.0  obj= 6.169642857142857  cuts:  0 ******
+iteration:  43  p_star val:  0.3571428571428571  theta_star:  0.1875  constant= 0.0  obj= 6.1875  cuts:  0 ******
+iteration:  44  p_star val:  0.3482142857142857  theta_star:  0.14285714285714285  constant= 0.0  obj= 6.142857142857143  cuts:  0 ******
+iteration:  45  p_star val:  0.3214285714285714  theta_star:  0.16964285714285715  constant= 0.0  obj= 6.169642857142857  cuts:  0 ******
+iteration:  46  p_star val:  0.3125  theta_star:  0.125  constant= 0.0  obj= 6.125  cuts:  0 ******
+iteration:  47  p_star val:  0.3214285714285714  theta_star:  0.10714285714285714  constant= 0.0  obj= 6.107142857142857  cuts:  0 ******
+iteration:  48  p_star val:  0.3571428571428571  theta_star:  0.16964285714285715  constant= 0.0  obj= 6.169642857142857  cuts:  0 ******
+iteration:  49  p_star val:  0.3482142857142857  theta_star:  0.2232142857142857  constant= 0.0  obj= 6.223214285714286  cuts:  0 ******
+iteration:  50  p_star val:  0.30357142857142855  theta_star:  0.15178571428571427  constant= 0.0  obj= 6.151785714285714  cuts:  0 ******
+iteration:  51  p_star val:  0.33928571428571425  theta_star:  0.17857142857142858  constant= 0.0  obj= 6.178571428571429  cuts:  0 ******
+iteration:  52  p_star val:  0.3125  theta_star:  0.1875  constant= 0.0  obj= 6.1875  cuts:  0 ******
+iteration:  53  p_star val:  0.3482142857142857  theta_star:  0.16071428571421453  constant= 0.0  obj= 6.1607142857142145  cuts:  0 ******
+iteration:  54  p_star val:  0.33928571428571425  theta_star:  0.17857142857142858  constant= 0.0  obj= 6.178571428571429  cuts:  0 ******
+iteration:  55  p_star val:  0.36607142857142855  theta_star:  0.23214285714285712  constant= 0.0  obj= 6.232142857142857  cuts:  0 ******
+iteration:  56  p_star val:  0.30357142857142855  theta_star:  0.15178571428571427  constant= 0.0  obj= 6.151785714285714  cuts:  0 ******
+iteration:  57  p_star val:  0.29464285714285715  theta_star:  0.125  constant= 0.0  obj= 6.125  cuts:  0 ******
+iteration:  58  p_star val:  0.30357142857142855  theta_star:  0.125  constant= 0.0  obj= 6.125  cuts:  0 ******
+iteration:  59  p_star val:  0.3214285714285714  theta_star:  0.2232142857142857  constant= 0.0  obj= 6.223214285714286  cuts:  0 ******
+iteration:  60  p_star val:  0.33928571428571425  theta_star:  0.16964285714285715  constant= 0.0  obj= 6.169642857142857  cuts:  0 ******
+iteration:  61  p_star val:  0.29464285714285715  theta_star:  0.09821428571428571  constant= 0.0  obj= 6.098214285714286  cuts:  0 ******
+iteration:  62  p_star val:  0.3125  theta_star:  0.11607142857142858  constant= 0.0  obj= 6.116071428571429  cuts:  0 ******
+iteration:  63  p_star val:  0.3214285714285714  theta_star:  0.1607142857142857  constant= 0.0  obj= 6.160714285714286  cuts:  0 ******
+iteration:  64  p_star val:  0.3214285714285714  theta_star:  0.1607142857142857  constant= 0.0  obj= 6.160714285714286  cuts:  0 ******
+iteration:  65  p_star val:  0.30357142857142855  theta_star:  0.14285714285714285  constant= 0.0  obj= 6.142857142857143  cuts:  0 ******
+iteration:  66  p_star val:  0.3125  theta_star:  0.09821428571428571  constant= 0.0  obj= 6.098214285714286  cuts:  0 ******
+iteration:  67  p_star val:  0.3214285714285714  theta_star:  0.16964285714285712  constant= 0.0  obj= 6.169642857142857  cuts:  0 ******
+iteration:  68  p_star val:  0.33035714285714285  theta_star:  0.16964285714285712  constant= 0.0  obj= 6.169642857142857  cuts:  0 ******
+iteration:  69  p_star val:  0.33035714285714285  theta_star:  0.23214285714285712  constant= 0.0  obj= 6.232142857142857  cuts:  0 ******
+iteration:  70  p_star val:  0.3125  theta_star:  0.14285714285714285  constant= 0.0  obj= 6.142857142857143  cuts:  0 ******
+iteration:  71  p_star val:  0.3125  theta_star:  0.17857142857142858  constant= 0.0  obj= 6.178571428571429  cuts:  0 ******
+iteration:  72  p_star val:  0.33928571428571425  theta_star:  0.21428571428571427  constant= 0.0  obj= 6.214285714285714  cuts:  0 ******
+iteration:  73  p_star val:  0.3214285714285714  theta_star:  0.14285714285714285  constant= 0.0  obj= 6.142857142857143  cuts:  0 ******
+iteration:  74  p_star val:  0.33928571428571425  theta_star:  0.1607142857142857  constant= 0.0  obj= 6.160714285714286  cuts:  0 ******
+iteration:  75  p_star val:  0.33928571428571425  theta_star:  0.20535714285714285  constant= 0.0  obj= 6.205357142857143  cuts:  0 ******
+iteration:  76  p_star val:  0.30357142857142855  theta_star:  0.1964285714285714  constant= 0.0  obj= 6.196428571428571  cuts:  0 ******
+iteration:  77  p_star val:  0.3214285714285714  theta_star:  0.17857142857142858  constant= 0.0  obj= 6.178571428571429  cuts:  0 ******
+iteration:  78  p_star val:  0.3214285714285714  theta_star:  0.13392857142857142  constant= 0.0  obj= 6.133928571428571  cuts:  0 ******
+iteration:  79  p_star val:  0.30357142857142855  theta_star:  0.14285714285714285  constant= 0.0  obj= 6.142857142857143  cuts:  0 ******
+iteration:  80  p_star val:  0.3125  theta_star:  0.15178571428571427  constant= 0.0  obj= 6.151785714285714  cuts:  0 ******
+iteration:  81  p_star val:  0.3125  theta_star:  0.14285714285714285  constant= 0.0  obj= 6.142857142857143  cuts:  0 ******
+iteration:  82  p_star val:  0.30357142857142855  theta_star:  0.14285714285714285  constant= 0.0  obj= 6.142857142857143  cuts:  0 ******
+iteration:  83  p_star val:  0.33035714285714285  theta_star:  0.16964285714285712  constant= 0.0  obj= 6.169642857142857  cuts:  0 ******
+iteration:  84  p_star val:  0.30357142857142855  theta_star:  0.13392857142857142  constant= 0.0  obj= 6.133928571428571  cuts:  0 ******
+iteration:  85  p_star val:  0.3214285714285714  theta_star:  0.15178571428571427  constant= 0.0  obj= 6.151785714285714  cuts:  0 ******
+iteration:  86  p_star val:  0.29464285714285715  theta_star:  0.1607142857142857  constant= 0.0  obj= 6.160714285714286  cuts:  0 ******
+iteration:  87  p_star val:  0.3214285714285714  theta_star:  0.15178571428571427  constant= 0.0  obj= 6.151785714285714  cuts:  0 ******
+iteration:  88  p_star val:  0.3125  theta_star:  0.14285714285714285  constant= 0.0  obj= 6.142857142857143  cuts:  0 ******
+iteration:  89  p_star val:  0.3482142857142857  theta_star:  0.1875  constant= 0.0  obj= 6.1875  cuts:  0 ******
+iteration:  90  p_star val:  0.33035714285714285  theta_star:  0.1607142857142857  constant= 0.0  obj= 6.160714285714286  cuts:  0 ******
+iteration:  91  p_star val:  0.3482142857142857  theta_star:  0.1964285714285714  constant= 0.0  obj= 6.196428571428571  cuts:  0 ******
+iteration:  92  p_star val:  0.3125  theta_star:  0.16964285714285712  constant= 0.0  obj= 6.169642857142857  cuts:  0 ******
+iteration:  93  p_star val:  0.3214285714285714  theta_star:  0.13392857142857142  constant= 0.0  obj= 6.133928571428571  cuts:  0 ******
+iteration:  94  p_star val:  0.33035714285714285  theta_star:  0.1607142857142857  constant= 0.0  obj= 6.160714285714286  cuts:  0 ******
+iteration:  95  p_star val:  0.30357142857142855  theta_star:  0.17857142857142858  constant= 0.0  obj= 6.178571428571429  cuts:  0 ******
+iteration:  96  p_star val:  0.3125  theta_star:  0.16964285714285715  constant= 0.0  obj= 6.169642857142857  cuts:  0 ******
+iteration:  97  p_star val:  0.30357142857142855  theta_star:  0.125  constant= 0.0  obj= 6.125  cuts:  0 ******
+iteration:  98  p_star val:  0.30357142857142855  theta_star:  0.13392857142857142  constant= 0.0  obj= 6.133928571428571  cuts:  0 ******
+iteration:  99  p_star val:  0.29464285714285715  theta_star:  0.14285714285714285  constant= 0.0  obj= 6.142857142857143  cuts:  0 ******
+iteration:  100  p_star val:  0.3125  theta_star:  0.19642857142857142  constant= 0.0  obj= 6.196428571428571  cuts:  0 ******
+iteration:  101  p_star val:  0.3214285714285714  theta_star:  0.1875  constant= 0.0  obj= 6.1875  cuts:  0 ******
+iteration:  102  p_star val:  0.33928571428571425  theta_star:  0.16964285714285712  constant= 0.0  obj= 6.169642857142857  cuts:  0 ******
+iteration:  103  p_star val:  0.33928571428571425  theta_star:  0.1875  constant= 0.0  obj= 6.1875  cuts:  0 ******
+iteration:  104  p_star val:  0.33928571428571425  theta_star:  0.20535714285714285  constant= 0.0  obj= 6.205357142857143  cuts:  0 ******
+iteration:  105  p_star val:  0.30357142857142855  theta_star:  0.19642857142857142  constant= 0.0  obj= 6.196428571428571  cuts:  0 ******
+iteration:  106  p_star val:  0.42857142857142855  theta_star:  0.2857142857142857  constant= 0.05357142857142857  obj= 6.285714285714286  cuts:  0 ******
+iteration:  107  p_star val:  0.3214285714285714  theta_star:  0.15178571428571427  constant= 0.0  obj= 6.151785714285714  cuts:  0 ******
+iteration:  108  p_star val:  0.33928571428571425  theta_star:  0.1875  constant= 0.0  obj= 6.1875  cuts:  0 ******
+iteration:  109  p_star val:  0.3125  theta_star:  0.14285714285714285  constant= 0.0  obj= 6.142857142857143  cuts:  0 ******
+iteration:  110  p_star val:  0.3214285714285714  theta_star:  0.17857142857142858  constant= 0.0  obj= 6.178571428571429  cuts:  0 ******
+iteration:  111  p_star val:  0.3214285714285714  theta_star:  0.1964285714285714  constant= 0.0  obj= 6.196428571428571  cuts:  0 ******
+iteration:  112  p_star val:  0.3125  theta_star:  0.21428571428571427  constant= 0.0  obj= 6.214285714285714  cuts:  0 ******
+iteration:  113  p_star val:  0.30357142857142855  theta_star:  0.16964285714285715  constant= 0.0  obj= 6.169642857142857  cuts:  0 ******
+iteration:  114  p_star val:  0.3571428571428571  theta_star:  0.14285714285714285  constant= 0.0  obj= 6.142857142857143  cuts:  0 ******
+iteration:  115  p_star val:  0.3482142857142857  theta_star:  0.1875  constant= 0.0  obj= 6.1875  cuts:  0 ******
+iteration:  116  p_star val:  0.30357142857142855  theta_star:  0.13392857142857142  constant= 0.0  obj= 6.133928571428571  cuts:  0 ******
+iteration:  117  p_star val:  0.30357142857142855  theta_star:  0.15178571428571427  constant= 0.0  obj= 6.151785714285714  cuts:  0 ******
+iteration:  118  p_star val:  0.3214285714285714  theta_star:  0.15178571428571427  constant= 0.0  obj= 6.151785714285714  cuts:  0 ******
+WARNING: Loading a SolverResults object with an 'aborted' status, but
+containing a solution
+time limit!
+ elapsed time:  179.79823756217957
+iterations 119 runTime 179.79823756217957 masterTime 41.622968673706055
+         488325064 function calls (414409148 primitive calls) in 179.929 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1129 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    1.522    1.522  179.929  179.929 /home/rokachda/binpacking_summer_project/src/rebpp.py:487(solve_instance)
+1085161/119    0.551    0.000   81.884    0.688 /usr/lib/python3.12/copy.py:118(deepcopy)
+ 3213/119    0.102    0.000   81.865    0.688 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/core/base/component.py:102(__deepcopy__)
+8480669/451248    6.169    0.000   78.717    0.000 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/common/autoslots.py:317(__deepcopy_state__)
+37102103/3114349   35.889    0.000   78.490    0.000 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/common/autoslots.py:100(fast_deepcopy)
+8510895/918918    5.152    0.000   73.665    0.000 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/common/autoslots.py:20(_deepcopy_tuple)
+15320685/239309    6.514    0.000   73.052    0.000 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/common/autoslots.py:63(_deepcopy_dunder_deepcopy)
+8026327/242403    2.344    0.000   72.899    0.000 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/common/autoslots.py:300(__deepcopy__)
+   190519    1.728    0.000   70.418    0.000 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/common/autoslots.py:45(_deepcopy_list)
+      240    0.033    0.000   53.714    0.224 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/solvers/plugins/solvers/gurobi_direct.py:456(_set_instance)
+      121    0.000    0.000   53.510    0.442 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/solvers/plugins/solvers/persistent_solver.py:64(set_instance)
+      240    0.000    0.000   52.997    0.221 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/solvers/plugins/solvers/gurobi_direct.py:491(_add_block)
+      240    0.270    0.001   52.997    0.221 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/solvers/plugins/solvers/direct_or_persistent_solver.py:211(_add_block)
+   239444    2.602    0.000   46.131    0.000 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/solvers/plugins/solvers/gurobi_direct.py:501(_add_constraint)
+      120    0.005    0.000   41.598    0.347 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/solvers/plugins/solvers/persistent_solver.py:420(solve)
+      239   39.792    0.166   39.933    0.167 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/solvers/plugins/solvers/gurobi_direct.py:236(_apply_solver)
+   239684    0.208    0.000   27.582    0.000 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/solvers/plugins/solvers/gurobi_direct.py:313(_get_expr_from_pyomo_expr)
+   239684    0.913    0.000   17.302    0.000 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/repn/standard_repn.py:258(generate_standard_repn)
+    88450    1.563    0.000   15.986    0.000 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/repn/standard_repn.py:1194(_generate_standard_repn)
+    88450    1.668    0.000   13.353    0.000 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/repn/standard_repn.py:472(_collect_sum)
+265350/175582    0.153    0.000   11.089    0.000 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/repn/standard_repn.py:1165(_collect_standard_repn)
+   175582    5.917    0.000   10.884    0.000 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/repn/standard_repn.py:1071(_collect_linear)
+   239684    1.640    0.000   10.071    0.000 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/solvers/plugins/solvers/gurobi_direct.py:279(_get_expr_from_pyomo_repn)
+  8480669    5.825    0.000    6.504    0.000 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/common/autoslots.py:443(__setstate__)
+  8480669    4.261    0.000    6.277    0.000 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/common/autoslots.py:411(__getstate__)
+  2361770    1.534    0.000    6.113    0.000 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/core/base/constraint.py:187(to_bounded_expression)
+ 17911898    3.446    0.000    5.804    0.000 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/common/collections/component_map.py:71(__getitem__)
+   239707    0.116    0.000    5.631    0.000 /home/rokachda/binpacking_summer_project/.venv/lib/python3.12/site-packages/pyomo/common/collections/component_set.py:76(update)
+   244824    0.876    0.000    5.372    0.000 {method 'update' of 'dict' objects}
+ 81008418    4.887    0.000    4.887    0.000 {built-in method builtins.id}
+
+
+

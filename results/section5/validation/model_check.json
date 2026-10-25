@@ -1,0 +1,22 @@
+{
+ "formulations": {
+  "sos2_gurobi": {
+   "models": 89,
+   "mismatches": []
+  },
+  "bigm_gurobi": {
+   "models": 89,
+   "mismatches": []
+  },
+  "bigm_gurobi_three_constraints": {
+   "models": 89,
+   "mismatches": []
+  }
+ },
+ "rebp_separation": {
+  "instances": 80,
+  "mismatches": [],
+  "eta_mismatches": 0,
+  "eta_max_abs_diff": 4.629958567925474e-07
+ }
+}

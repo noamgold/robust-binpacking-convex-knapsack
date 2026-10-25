@@ -1,0 +1,59 @@
+{
+ "table": 2,
+ "inst": 7,
+ "threads": 32,
+ "m": 20,
+ "tau0": 0.4,
+ "tau1": 0.05,
+ "ineq": "(4),(5)",
+ "amax": 20,
+ "alg": "sos2_gurobi",
+ "task_id": "t2__sos2_gurobi__m20_tau0-0.4_tau1-0.05_ineq-4-5__inst7",
+ "host": "optisparse",
+ "pid": 1393212,
+ "started": "2026-10-25T08:06:54",
+ "load_start": [
+  3.93896484375,
+  1.78515625,
+  0.91552734375
+ ],
+ "data_file": "data/30/30_(1,20)_7.txt",
+ "items": 20,
+ "bins": 12,
+ "V": 41,
+ "Omega": 11,
+ "symbreak": true,
+ "validineq": true,
+ "timeL": false,
+ "runTime": 14.241407871246338,
+ "masterTime": 10.278793334960938,
+ "numBins": 6.0,
+ "iterations": 54,
+ "theta": 0.3292682926829195,
+ "obj": 6.32926829268292,
+ "master_threads": 32,
+ "master_solves": 55,
+ "master_nodes_total": 55.0,
+ "master_nodes_max": 1.0,
+ "sep_nodes_total": 58.0,
+ "sep_nodes_max": 5.0,
+ "sep_nonoptimal": 0,
+ "sep_threads": [
+  32
+ ],
+ "sep_mipgap": [
+  0.0
+ ],
+ "sep_calls": 55,
+ "sep_time_total": 0.18717360496520996,
+ "sep_time_max": 0.01043081283569336,
+ "sep_max_shortfall": 2.5374750056705864e-07,
+ "sep_shortfall_calls": 0,
+ "status": "ok",
+ "finished": "2026-10-25T08:07:09",
+ "load_end": [
+  3.8173828125,
+  1.8623046875,
+  0.95458984375
+ ]
+}
