@@ -59,17 +59,31 @@ The model therefore trades off the number of opened shifts against worst-case ov
 ```text
 src/
 	knapsack.py       Binary-knapsack DP primitives and synthetic instances
-	sos2.py           SOS2 model and convex-knapsack DP algorithms
+	sos2.py           SOS2 and big-M models and convex-knapsack DP algorithms
 	rebpp.py          REBP master, separation, and scenario generation
 	rbptest_grb.py    REBP runtime benchmark driver
+	section5_experiments.py  Section 5 re-run with three Gurobi 2PCK formulations
+	section5_validation.py   checks of that re-run
+	section5_report.py       LaTeX report of that re-run
 data/
 	30/, 60/, 90/    Song et al. benchmark instance families
 	README.md         Canonical repository documentation
 	...               Auxiliary benchmark and case-study resources
+results/
+	section5/         Results and report of the Section 5 re-run (see its README.md)
 ```
 
 The implementation is kept once under `src/`; generated schedules, Numba
 caches, and experiment outputs are not source inputs.
+
+### Section 5 re-run with three Gurobi formulations
+
+[`results/section5`](results/section5/README.md) contains a complete re-run of
+Tables 1-3 of the paper with three Gurobi formulations of the two-piece convex
+knapsack problem (`sos2_gurobi`, `bigm_gurobi`,
+`bigm_gurobi_three_constraints` in `src/sos2.py`), a comparison with the
+published tables, and a report with all definitions and proofs:
+[`results/section5/report/section5_report.pdf`](results/section5/report/section5_report.pdf).
 
 ## 3. Dependencies and Solvers
 
