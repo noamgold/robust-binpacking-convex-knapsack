@@ -149,6 +149,212 @@ def sos2_gurobi(
     )
 
 
+def bigm_gurobi(
+    p: np.ndarray, b: np.ndarray, B: int
+) -> Tuple[float, List[int], int, float, float]:
+    """Solve 2PCK with a big-M model instead of SOS2 constraints.
+
+    Arguments:
+        p: profit at the three breakpoints of each item, shape ``(n, 3)``. Must be
+            ``(0, 0, p_bar)``: no profit until the break point, ``p_bar`` at the limit.
+        b: budget at those breakpoints, shape ``(n, 3)``. Must be
+            ``(0, break_point, limit)``, so ``b[i, 1]`` is where the cost starts and
+            ``b[i, 2]`` is the most budget item ``i`` can take.
+        B: total budget shared by all items (``Omega``).
+
+    Notation per item ``i``: ``b_i = b[i, 1]`` is the break point and
+    ``u_i = b[i, 2]`` the limit. The big-M values are ``M_i = b_i`` and
+    ``M_hat_i = u_i - b_i``.
+
+    Variables per item ``i``:
+        x: budget on the flat piece, ``0 <= x <= b_i``. Earns nothing.
+        xh: budget beyond the break point, ``0 <= xh <= u_i - b_i``. Earns
+            ``slope * xh`` with ``slope = p_bar / (u_i - b_i)``. This bound keeps
+            ``x + xh <= u_i``, the item's limit.
+        z: binary. ``z = 1`` keeps the item on its flat piece (``xh = 0``);
+            ``z = 0`` forces ``x = b_i`` before any ``xh`` is allowed.
+
+    Constraints: ``sum(x + xh) <= B``, ``b_i - x <= M_i * z`` and
+    ``xh <= M_hat_i * (1 - z)``.
+
+    Same return tuple as :func:`sos2_gurobi`. Each item needs a second piece of
+    positive length.
+    """
+    n, m = p.shape
+    nb, mb = b.shape
+    assert m == 3 and mb == 3 and n == nb
+    if np.any(np.abs(p[:, :2]) > NZ_TOL) or np.any(np.abs(b[:, 0]) > NZ_TOL) or np.any(b[:, 1] > b[:, 2]):
+        raise ValueError("bigm_gurobi needs p=(0, 0, p_bar) and b=(0, break_point, limit)")
+
+    items = [i for i in range(n) if p[i, 2] > 0]
+    if any(b[i, 2] <= b[i, 1] for i in items):
+        raise ValueError("bigm_gurobi cannot represent an item with a zero-length second piece")
+    if not items:
+        return 0.0, [], -1, 0.0, 0.0
+
+    # b_i = break point, u_i = limit; M_i = b_i, M_hat_i = u_i - b_i, xh ranges over [0, M_hat_i].
+    brk = {i: float(b[i, 1]) for i in items}
+    lim = {i: float(b[i, 2]) for i in items}
+    M = {i: brk[i] for i in items}
+    M_hat = {i: lim[i] - brk[i] for i in items}
+    slope = {i: float(p[i, 2]) / M_hat[i] for i in items}
+
+    md = pe.ConcreteModel()
+    md.I = pe.Set(initialize=items)
+    # x is capped at the break point and xh at the second-piece length, so x + xh <= limit.
+    md.x = pe.Var(md.I, bounds=lambda md, i: (0.0, brk[i]))
+    md.xh = pe.Var(md.I, bounds=lambda md, i: (0.0, M_hat[i]))
+    md.z = pe.Var(md.I, domain=pe.Binary)
+
+    md.obj = pe.Objective(expr=sum(slope[i] * md.xh[i] for i in md.I), sense=pe.maximize)
+    md.budget = pe.Constraint(expr=sum(md.x[i] + md.xh[i] for i in md.I) <= B)
+
+    def rule_flat_first(md, i):
+        # z = 0 forces x = b_i.
+        return brk[i] - md.x[i] <= M[i] * md.z[i]
+
+    def rule_overtime_only_if_flat_full(md, i):
+        # z = 1 forces xh = 0.
+        return md.xh[i] <= M_hat[i] * (1 - md.z[i])
+
+    md.flat_first = pe.Constraint(md.I, rule=rule_flat_first)
+    md.overtime = pe.Constraint(md.I, rule=rule_overtime_only_if_flat_full)
+
+    opt = pe.SolverFactory("gurobi_direct")
+    opt.options["TimeLimit"] = TIMELIMIT
+
+    start_process = time.process_time()
+    start_elapsed = time.time()
+    results = opt.solve(md, tee=False)
+    end_process = time.process_time()
+    end_elapsed = time.time()
+
+    objVal = md.obj()
+    fin = []
+    i_max = -1
+
+    if "ok" == str(results.Solver.status):
+        for i in md.I:
+            if md.z[i].value < 0.5:
+                span = float(b[i, 2] - b[i, 1])
+                if md.xh[i].value >= span - NZ_TOL:
+                    fin.append(i)
+                elif md.xh[i].value > NZ_TOL:
+                    i_max = i
+    else:
+        print("No Valid Solution Found")
+        objVal = -INFINITY
+
+    return objVal, fin, i_max, end_elapsed - start_elapsed, end_process - start_process
+
+
+def bigm_gurobi_three_constraints(
+    p: np.ndarray, b: np.ndarray, B: int
+) -> Tuple[float, List[int], int, float, float]:
+    """Use bigm_gurobi's inputs/outputs with additional binary variables pi and y."""
+    n, m = p.shape
+    nb, mb = b.shape
+    assert m == 3 and mb == 3 and n == nb
+    if (not np.isfinite(B) or B < 0 or not np.all(np.isfinite(p))
+            or not np.all(np.isfinite(b)) or np.any(b < 0)
+            or np.any(np.abs(p[:, :2]) > NZ_TOL)
+            or np.any(np.abs(b[:, 0]) > NZ_TOL) or np.any(b[:, 1] > b[:, 2])):
+        raise ValueError("Expected finite p=(0, 0, p_bar), b=(0, break_point, limit), and B >= 0")
+
+    items = [i for i in range(n) if p[i, 2] > 0]
+    if any(b[i, 2] <= b[i, 1] for i in items):
+        raise ValueError("bigm_gurobi_three_constraints needs a positive-length second piece")
+    if not items:
+        return 0.0, [], -1, 0.0, 0.0
+
+    brk = {i: float(b[i, 1]) for i in items}
+    lim = {i: float(b[i, 2]) for i in items}
+    M = {i: brk[i] for i in items}
+    M_hat = {i: lim[i] - brk[i] for i in items}
+    slope = {i: float(p[i, 2]) / M_hat[i] for i in items}
+
+    md = pe.ConcreteModel()
+    md.I = pe.Set(initialize=items)
+    md.x = pe.Var(md.I, bounds=lambda md, i: (0.0, brk[i]))
+    md.xh = pe.Var(md.I, bounds=lambda md, i: (0.0, M_hat[i]))
+    md.z = pe.Var(md.I, domain=pe.Binary)
+    md.pi = pe.Var(md.I, domain=pe.Binary)
+    md.y = pe.Var(md.I, domain=pe.Binary)
+
+    md.obj = pe.Objective(expr=sum(slope[i] * md.xh[i] for i in md.I), sense=pe.maximize)
+    md.budget = pe.Constraint(expr=sum(md.x[i] + md.xh[i] for i in md.I) <= B)
+
+    def rule_flat_first(md, i):
+        return brk[i] - md.x[i] <= M[i] * md.z[i]
+
+    def rule_overtime_only_if_flat_full(md, i):
+        return md.xh[i] <= M_hat[i] * (1 - md.z[i])
+
+    def rule_full_second_piece(md, i):
+        return M_hat[i] - md.xh[i] <= M_hat[i] * md.pi[i]
+
+    def rule_flat_activation(md, i):
+        return md.x[i] <= brk[i] * md.y[i]
+
+    md.flat_first = pe.Constraint(md.I, rule=rule_flat_first)
+    md.overtime = pe.Constraint(md.I, rule=rule_overtime_only_if_flat_full)
+    md.full_second_piece = pe.Constraint(md.I, rule=rule_full_second_piece)
+    # Omitted nonpositive-profit items can be fixed at x=xh=y=0, pi=z=1.
+    md.partial_limit = pe.Constraint(
+        expr=sum(md.pi[i] + md.z[i] for i in md.I)
+        <= 2 * (len(items) - sum(md.y[i] for i in md.I)) + 1
+    )
+    md.flat_activation = pe.Constraint(md.I, rule=rule_flat_activation)
+
+    opt = pe.SolverFactory("gurobi_direct")
+    opt.options["TimeLimit"] = TIMELIMIT
+
+    start_process = time.process_time()
+    start_elapsed = time.time()
+    results = opt.solve(md, tee=False)
+    end_process = time.process_time()
+    end_elapsed = time.time()
+
+    objVal = md.obj()
+    fin = []
+    i_max = -1
+    if "ok" == str(results.Solver.status):
+        for i in md.I:
+            if md.z[i].value < 0.5:
+                if md.xh[i].value >= M_hat[i] - NZ_TOL:
+                    fin.append(i)
+                elif md.xh[i].value > NZ_TOL:
+                    i_max = i
+    else:
+        print("No Valid Solution Found")
+        objVal = -INFINITY
+
+    return objVal, fin, i_max, end_elapsed - start_elapsed, end_process - start_process
+
+
+def check_solution(
+    p: np.ndarray, b: np.ndarray, B: float, fin: List[int], i_max: int, tol: float = NZ_TOL
+) -> Tuple[float, float]:
+    """Recompute a reported 2PCK solution from the original data and check it is feasible.
+
+    ``fin`` are the items taken to their limit ``b[i, 2]``; ``i_max`` is the one
+    fractional item (or -1) and receives whatever budget is left. Returns
+    ``(used_budget, profit)``; raises ``ValueError`` if an item repeats or the
+    budget ``B`` is exceeded.
+    """
+    fin = [int(j) for j in fin]
+    if len(set(fin)) != len(fin) or i_max in fin:
+        raise ValueError("an item appears more than once in the reported solution")
+    used = float(sum(b[j, 2] for j in fin))
+    if used > B + tol:
+        raise ValueError("budget exceeded: %g > %g" % (used, B))
+    profit = float(sum(p[j, 2] for j in fin))
+    if i_max != -1:
+        x = min(B - used, float(b[i_max, 2]))
+        profit += float(np.interp(x, b[i_max], p[i_max]))
+    return used, profit
+
+
 @jit(nopython=True)
 def p_eval(b_row: np.ndarray, p_row: np.ndarray, w: float) -> float:
     r"""Evaluate ``p_j(x_j)`` by linear interpolation at ``x_j = w``.
@@ -391,7 +597,7 @@ def convex_pw_knapsack_profit_dp(
         profit_array[i] = 0
         skip_idx = i
         # Recompute bound after temporary exclusion of candidate pivot item i.
-        Pmaxi = P_upper_bound(b_array, profit_array, W, reversed_indexes)
+        #Pmaxi = P_upper_bound(b_array, profit_array, W, reversed_indexes)
 
         if i == 0 or i == n - 1:
             skip_idx = -1
