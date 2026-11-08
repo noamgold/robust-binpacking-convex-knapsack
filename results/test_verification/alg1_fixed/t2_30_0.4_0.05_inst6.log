@@ -1,0 +1,21 @@
+Active Conda Environment Name: None
+solving.. Tau0= 0.4  Tau1= 0.05  Cuts:  False
+Set parameter Username
+Set parameter LicenseID
+Academic license - for non-commercial use only - expires 2027-08-10
+iteration:  0  p_star val:  7.25  theta_star:  7.25  constant= 6.888888888888888  obj= 8.25  cuts:  0 ******
+setting gapVal:  0.05
+iteration:  1  p_star val:  0.36111111111111105  theta_star:  0.0  constant= 0  obj= 6.0  cuts:  0 ******
+iteration:  2  p_star val:  0.5277777777777778  theta_star:  0.19444444444444442  constant= 0.16666666666666666  obj= 6.194444444444445  cuts:  0 ******
+iteration:  3  p_star val:  0.36111111111111105  theta_star:  0.1388888888888889  constant= 0  obj= 6.138888888888889  cuts:  0 ******
+iteration:  4  p_star val:  0.3611111111111111  theta_star:  0.19444444444444445  constant= 0  obj= 6.194444444444445  cuts:  0 ******
+iteration:  5  p_star val:  0.3611111111111111  theta_star:  0.1388888888888889  constant= 0  obj= 6.138888888888889  cuts:  0 ******
+iteration:  6  p_star val:  0.4999999999999999  theta_star:  0.2777777777777778  constant= 0.1388888888888889  obj= 6.277777777777778  cuts:  0 ******
+iteration:  7  p_star val:  0.3055555555555556  theta_star:  0.2222222222222222  constant= 0  obj= 6.222222222222222  cuts:  0 ******
+iteration:  8  p_star val:  0.2777777777777778  theta_star:  0.19444444444444445  constant= 0  obj= 6.194444444444445  cuts:  0 ******
+iteration:  9  p_star val:  0.3055555555555556  theta_star:  0.16666666666666666  constant= 0  obj= 6.166666666666667  cuts:  0 ******
+iteration:  10  p_star val:  0.3055555555555556  theta_star:  0.19444444444444445  constant= 0  obj= 6.194444444444445  cuts:  0 ******
+iteration:  11  p_star val:  0.3055555555555555  theta_star:  0.2222222222222222  constant= 0  obj= 6.222222222222222  cuts:  0 ******
+iteration:  12  p_star val:  0.2777777777777778  theta_star:  0.2777777777777778  constant= 0  obj= 6.277777777777778  cuts:  0 ******
+terminating, could not find a constraint violating by more than tol= 0.001
+ elapsed time:  4.379016160964966

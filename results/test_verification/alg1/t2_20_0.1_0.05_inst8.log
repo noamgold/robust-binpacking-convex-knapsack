@@ -1,0 +1,21 @@
+Active Conda Environment Name: None
+solving.. Tau0= 0.1  Tau1= 0.05  Cuts:  False
+Set parameter Username
+Set parameter LicenseID
+Academic license - for non-commercial use only - expires 2027-08-10
+iteration:  0  p_star val:  0.5  theta_star:  0.15  constant= 0  obj= 6.15  cuts:  0 ******
+iteration:  1  p_star val:  0.4  theta_star:  0.3414055884843359  constant= 0  obj= 6.341405588484336  cuts:  0 ******
+iteration:  2  p_star val:  0.4  theta_star:  0.05  constant= 0  obj= 6.05  cuts:  0 ******
+iteration:  3  p_star val:  0.5  theta_star:  0.4  constant= 0  obj= 6.4  cuts:  0 ******
+iteration:  4  p_star val:  0.5  theta_star:  0.5  constant= 0  obj= 6.5  cuts:  0 ******
+setting gapVal:  0.05
+iteration:  5  p_star val:  0.3500000000000001  theta_star:  0.15  constant= 0  obj= 6.15  cuts:  0 ******
+iteration:  6  p_star val:  0.3500000000000001  theta_star:  0.2  constant= 0  obj= 6.2  cuts:  0 ******
+iteration:  7  p_star val:  0.4  theta_star:  0.25  constant= 0  obj= 6.25  cuts:  0 ******
+iteration:  8  p_star val:  0.44999999999999996  theta_star:  0.2  constant= 0  obj= 6.2  cuts:  0 ******
+iteration:  9  p_star val:  0.3500000000000001  theta_star:  0.3  constant= 0  obj= 6.3  cuts:  0 ******
+iteration:  10  p_star val:  0.4  theta_star:  0.3  constant= 0  obj= 6.3  cuts:  0 ******
+iteration:  11  p_star val:  0.4  theta_star:  0.2  constant= 0  obj= 6.2  cuts:  0 ******
+iteration:  12  p_star val:  1.25  theta_star:  1.25  constant= 0.85  obj= 6.25  cuts:  0 ******
+terminating, could not find a constraint violating by more than tol= 0.001
+ elapsed time:  4.130432844161987

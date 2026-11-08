@@ -1,0 +1,10 @@
+Active Conda Environment Name: None
+solving.. Tau0= 0.2  Tau1= 0.01  Cuts:  False
+Set parameter Username
+Set parameter LicenseID
+Academic license - for non-commercial use only - expires 2027-08-10
+iteration:  0  p_star val:  0.13333333333333333  theta_star:  0.13333333333333333  constant= 0.13333333333333333  obj= 5.133333333333334  cuts:  0 ******
+setting gapVal:  0.01
+iteration:  1  p_star val:  0  theta_star:  0.0  constant= 0  obj= 5.0  cuts:  0 ******
+terminating, could not find a constraint violating by more than tol= 0.001
+ elapsed time:  0.019948482513427734

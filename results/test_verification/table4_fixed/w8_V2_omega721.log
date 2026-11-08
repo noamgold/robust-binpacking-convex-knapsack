@@ -1,0 +1,14 @@
+Active Conda Environment Name: None
+solving.. Tau0= 0.2  Tau1= 0.01  Cuts:  False
+Set parameter Username
+Set parameter LicenseID
+Academic license - for non-commercial use only - expires 2027-08-10
+iteration:  0  p_star val:  10.057142857142857  theta_star:  3.1904761904761907  constant= 3.1904761904761907  obj= 8.19047619047619  cuts:  0 ******
+iteration:  1  p_star val:  11.885714285714288  theta_star:  9.82857142857143  constant= 5.01904761904762  obj= 14.82857142857143  cuts:  0 ******
+iteration:  2  p_star val:  10.933333333333334  theta_star:  9.60952380952381  constant= 4.066666666666667  obj= 14.60952380952381  cuts:  0 ******
+iteration:  3  p_star val:  10.923809523809524  theta_star:  10.923809523809524  constant= 4.057142857142857  obj= 15.923809523809524  cuts:  0 ******
+setting gapVal:  0.01
+iteration:  4  p_star val:  10.085714285714285  theta_star:  9.533333333333333  constant= 3.219047619047619  obj= 14.533333333333333  cuts:  0 ******
+iteration:  5  p_star val:  9.533333333333335  theta_star:  9.533333333333333  constant= 2.6666666666666665  obj= 14.533333333333333  cuts:  0 ******
+terminating, could not find a constraint violating by more than tol= 0.001
+ elapsed time:  4.72848653793335

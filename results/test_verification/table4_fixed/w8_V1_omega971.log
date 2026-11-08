@@ -1,0 +1,17 @@
+Active Conda Environment Name: None
+solving.. Tau0= 0.2  Tau1= 0.01  Cuts:  False
+Set parameter Username
+Set parameter LicenseID
+Academic license - for non-commercial use only - expires 2027-08-10
+iteration:  0  p_star val:  11.180952380952382  theta_star:  1.9333333333333333  constant= 1.9333333333333333  obj= 6.933333333333334  cuts:  0 ******
+iteration:  1  p_star val:  15.590476190476194  theta_star:  12.628571428571428  constant= 6.342857142857143  obj= 17.628571428571426  cuts:  0 ******
+iteration:  2  p_star val:  15.180952380952382  theta_star:  12.923809523809524  constant= 5.933333333333334  obj= 17.923809523809524  cuts:  0 ******
+iteration:  3  p_star val:  13.314285714285713  theta_star:  12.19047619047619  constant= 4.066666666666667  obj= 17.19047619047619  cuts:  0 ******
+iteration:  4  p_star val:  12.20952380952381  theta_star:  12.209523809523809  constant= 2.961904761904762  obj= 17.20952380952381  cuts:  0 ******
+setting gapVal:  0.01
+iteration:  5  p_star val:  11.01904761904762  theta_star:  10.904761904761905  constant= 1.7714285714285716  obj= 15.904761904761905  cuts:  0 ******
+iteration:  6  p_star val:  12.238095238095239  theta_star:  10.790476190476191  constant= 2.942857142857143  obj= 15.790476190476191  cuts:  0 ******
+iteration:  7  p_star val:  11.180952380952384  theta_star:  10.904761904761905  constant= 1.9047619047619049  obj= 15.904761904761905  cuts:  0 ******
+iteration:  8  p_star val:  10.923809523809524  theta_star:  10.923809523809524  constant= 1.6761904761904765  obj= 15.923809523809524  cuts:  0 ******
+terminating, could not find a constraint violating by more than tol= 0.001
+ elapsed time:  5.4595794677734375

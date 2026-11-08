@@ -5,7 +5,7 @@
 \setlist{itemsep=2pt,topsep=3pt}
 \title{The \texttt{TEST} branch against the paper:\\ verification report for the merge into \texttt{main}}
 \author{Daniel Rokach\\ \small prepared with GitHub Copilot (Claude Opus 5.5)}
-\date{2026-10-27 09:59 UTC}
+\date{2026-11-08 13:52 UTC\\ \emph{interim version: some runs are still in progress}}
 \begin{document}
 \maketitle
 
@@ -15,9 +15,9 @@ Branch checked: \texttt{TEST} at commit \texttt{a49bb8d} (= \texttt{main} + 30 c
 
 \section*{Summary}
 \begin{enumerate}
-\item \textbf{Table 1 (2PCK alone).} With \texttt{TEST}'s unmodified script, 9 of 9 rows are complete. Runs at the 1800\,s limit: 38 (paper: 38 over the same rows); the largest deviation of SOS Avg w/l from the paper is 6\%. The DP objective values agreed with SOS on every instance solved by SOS (232), and the generated instances are identical to those of the earlier reproduction (90 of 90 checked). \emph{Table 1 is reproduced.}
-\item \textbf{Tables 2 and 3 (Algorithm 1 on Song et al.\ data).} 300 of 300 runs complete. Algorithm~1 of \texttt{TEST} is exact on all of them (0 runs stopped with a violated scenario). The published iteration counts and times are not reproduced: on the 12 cheaper rows the paper reports 27.8 iterations on average, \texttt{TEST} needs 34.5, the authors' version (\texttt{=main}) 21.3 and the October~2025 version 24.0; the latter two stop early in 49 and 45 of their runs. None of the available versions produces the published numbers.
-\item \textbf{Table 4 (surgery case study).} The ``Actual'' rows are reproduced exactly from the data of the branch. With \texttt{TEST}, 22 of the 24 schedules are finished; 10 robust runs repeat the same iteration until the 7200\,s limit and 2 abort after it (Bugs 1 and 2); 4 of the 24 results equal the paper. With a two-line fix of the $\Omega$-DP all 24 runs finish (the longest in 807\,s) and 9 of the 24 equal the paper in all four numbers; the others differ, which is expected when the master problem has several optimal schedules.
+\item \textbf{Table 1 (2PCK alone).} With \texttt{TEST}'s unmodified script, 9 of 9 rows are complete. Runs at the 1800\,s limit: 38 (paper: 38 over the same rows); the largest deviation of SOS Avg w/l from the paper is 1\%. The DP objective values agreed with SOS on every instance solved by SOS (232), and the generated instances are identical to those of the earlier reproduction (90 of 90 checked). \emph{Table 1 is reproduced.}
+\item \textbf{Tables 2 and 3 (Algorithm 1 on Song et al.\ data).} 229 of 300 runs complete. Algorithm~1 of \texttt{TEST} is exact on all of them (0 runs stopped with a violated scenario). The published iteration counts and times are not reproduced: on the 12 cheaper rows the paper reports 27.8 iterations on average, \texttt{TEST} needs 34.5, the authors' version (\texttt{=main}) 21.3 and the October~2025 version 24.0; the latter two stop early in 49 and 45 of their runs. None of the available versions produces the published numbers.
+\item \textbf{Table 4 (surgery case study).} The ``Actual'' rows are reproduced exactly from the data of the branch. With \texttt{TEST}, 22 of the 24 schedules are finished; 10 robust runs repeat the same iteration until the 7200\,s limit and 2 abort after it (Bugs 1 and 2); 4 of the 24 results equal the paper. With a two-line fix of the $\Omega$-DP all 24 runs finish (the longest in 739\,s) and 9 of the 24 equal the paper in all four numbers; the others differ, which is expected when the master problem has several optimal schedules.
 \item \textbf{A bug in the $\Omega$-DP that is present in every version of the repository} (Section~\ref{sec:bug1}):
   the DP returns the correct optimal value $\eta^*$ but, in general, a wrong worst-case scenario. Algorithm~1 then adds
   a scenario that does not cut off the current master solution and repeats the same iteration until the time limit.
@@ -36,19 +36,19 @@ Options for the merge are listed in Section~\ref{sec:options}.
 
 \section{Setup}
 \begin{itemize}
-\item Code: a detached worktree of \texttt{TEST} (\texttt{a49bb8d}), run unmodified. Data: the files of the branch.
+\item Code: \texttt{TEST} at \texttt{a49bb8d}, exported unchanged with \texttt{git archive} (\texttt{setup\_code.sh}),
+  the other code versions in the same way. Data: the files of the branch.
 \item Machine: AMD EPYC 9655P (96 cores, 192 threads), Ubuntu 24.04; Python 3.12.3, Gurobi 13.0.3 (paper: 13.0.2),
   Pyomo 6.10.1, NumPy 2.5.3, Numba 0.67.0, pandas 3.0.5. Gurobi parameters as in the code (no \texttt{Threads}
   setting anywhere, i.e.\ Gurobi's default number of threads).
-\item Runs started 2026-10-25 11:38 UTC. Several experiments ran at the same time (Table~1 script, two Algorithm~1 runs,
-  case-study runs; load average up to about 100 on 192 threads). The case-study runs and the runs of the October~2025
-  code ran with the lowest CPU priority. \emph{Running times are therefore somewhat higher than on an idle machine};
-  iteration counts, objective values and schedules do not depend on the load (Gurobi is deterministic for a fixed
-  number of threads, and the Algorithm~1 runs below are identical, run by run, to an earlier run of the same code).
+\item Runs started 2026-11-02 17:21 UTC. First the runs whose results do not depend on the running time (Table~4 and the
+  Algorithm~1 runs of the other code versions), several at a time; then Table~1 and Tables~2--3 strictly one run at a
+  time, with no other experiment on the machine. Gurobi is deterministic for a fixed number of threads, so iteration
+  counts, node counts, objective values and schedules do not depend on the load.
 \item Table 1: the script of the paper, i.e.\ the \texttt{\_\_main\_\_} block of \texttt{src/sos2.py}, unmodified.
 \item Tables 2--3: a driver that builds the instances exactly as \texttt{src/rbptest\_grb.py} does and calls
   \texttt{rebpp.solve\_instance}; per row only the constants that the paper varies are set
-  ($\tau_0$, $\tau_1$, \texttt{SYMBREAK}, \texttt{VALIDINEQ}, $a_{\max}$). One process per run, two at a time.
+  ($\tau_0$, $\tau_1$, \texttt{SYMBREAK}, \texttt{VALIDINEQ}, $a_{\max}$). One process per run, one run at a time.
   For every run the exact worst-case overtime cost $\eta^*$ of the final assignment is computed by enumeration
   (all $c_j$ are equal), to check that Algorithm~1 did not stop while a violated scenario exists.
 \item Table 4: a driver that does what the \texttt{\_\_main\_\_} block of \texttt{src/rebpp.py} does
@@ -57,7 +57,7 @@ Options for the merge are listed in Section~\ref{sec:options}.
 \end{itemize}
 
 \section{Table 1}
-Status: 9 of 9 rows (360 of 360 instances logged, including $n=50$). Errors in the log: 0. The deviations from the paper are of the size expected from a different machine and the concurrent load; the earlier run of the same script on an idle machine (last two columns) is closer to the paper.
+Status: 9 of 9 rows (360 of 360 instances logged, including $n=50$). Errors in the log: 0. The last two columns are the same script run on this machine on 22--25 October (Section~5 study).
 
 \begin{table}[ht]\centering\footnotesize
 \caption{Table 1, SOS formulation (16): published values, \texttt{TEST} (this run) and the same script run alone on
@@ -67,17 +67,17 @@ Avg w/l over all 30 runs; Lim.: runs at the limit.}
 && \multicolumn{4}{c}{Paper} & \multicolumn{4}{c}{\texttt{TEST}, this run} & \multicolumn{2}{c}{Run alone, Oct.}\\
 \cmidrule(lr){3-6}\cmidrule(lr){7-10}\cmidrule(lr){11-12}
 $n$ & $R$ & Avg & Max & Avg w/l & Lim. & Avg & Max & Avg w/l & Lim. & Avg w/l & Lim.\\\midrule
-\multirow{3}{*}{100} & $10^{2}$ & 0.52 & 6.61 & 0.52 & 0 & 0.55 & 6.64 & 0.55 & 0 & 0.53 & 0 \\
- & $10^{3}$ & 31.79 & 799.80 & 31.79 & 0 & 33.00 & 832.78 & 33.00 & 0 & 31.63 & 0 \\
- & $10^{4}$ & 9.75 & 239.23 & 129.11 & 2 & 9.91 & 241.43 & 129.25 & 2 & 128.93 & 2 \\
+\multirow{3}{*}{100} & $10^{2}$ & 0.52 & 6.61 & 0.52 & 0 & 0.52 & 6.56 & 0.52 & 0 & 0.53 & 0 \\
+ & $10^{3}$ & 31.79 & 799.80 & 31.79 & 0 & 31.60 & 795.60 & 31.60 & 0 & 31.63 & 0 \\
+ & $10^{4}$ & 9.75 & 239.23 & 129.11 & 2 & 9.64 & 236.17 & 129.00 & 2 & 128.93 & 2 \\
 \midrule
-\multirow{3}{*}{250} & $10^{2}$ & 8.82 & 184.42 & 187.94 & 3 & 10.79 & 231.25 & 189.71 & 3 & 186.48 & 3 \\
- & $10^{3}$ & 3.53 & 50.67 & 422.72 & 7 & 4.75 & 72.77 & 423.65 & 7 & 422.44 & 7 \\
- & $10^{4}$ & 19.49 & 353.96 & 256.90 & 4 & 25.56 & 446.54 & 262.16 & 4 & 256.94 & 4 \\
+\multirow{3}{*}{250} & $10^{2}$ & 8.82 & 184.42 & 187.94 & 3 & 7.15 & 146.40 & 186.44 & 3 & 186.48 & 3 \\
+ & $10^{3}$ & 3.53 & 50.67 & 422.72 & 7 & 3.13 & 46.89 & 422.41 & 7 & 422.44 & 7 \\
+ & $10^{4}$ & 19.49 & 353.96 & 256.90 & 4 & 19.47 & 351.54 & 256.88 & 4 & 256.94 & 4 \\
 \midrule
-\multirow{3}{*}{500} & $10^{2}$ & 31.89 & 757.16 & 326.58 & 5 & 39.65 & 936.09 & 333.05 & 5 & 326.52 & 5 \\
- & $10^{3}$ & 83.58 & 1234.66 & 369.66 & 5 & 99.65 & 1509.16 & 383.05 & 5 & 368.32 & 5 \\
- & $10^{4}$ & 2.65 & 19.65 & 721.61 & 12 & 2.77 & 22.13 & 721.68 & 12 & 721.33 & 12 \\
+\multirow{3}{*}{500} & $10^{2}$ & 31.89 & 757.16 & 326.58 & 5 & 31.74 & 752.89 & 326.46 & 5 & 326.52 & 5 \\
+ & $10^{3}$ & 83.58 & 1234.66 & 369.66 & 5 & 82.01 & 1236.11 & 368.35 & 5 & 368.32 & 5 \\
+ & $10^{4}$ & 2.65 & 19.65 & 721.61 & 12 & 2.19 & 18.06 & 721.33 & 12 & 721.33 & 12 \\
 \bottomrule\end{tabular}\end{table}
 
 \begin{table}[ht]\centering\footnotesize
@@ -89,20 +89,20 @@ Seconds over all 30 runs; no DP run reached the limit.}
 && \multicolumn{2}{c}{Avg} & \multicolumn{2}{c}{Max} & \multicolumn{2}{c}{Avg} & \multicolumn{2}{c}{Max}\\
 $n$ & $R$ & paper & \texttt{TEST} & paper & \texttt{TEST} & paper & \texttt{TEST} & paper & \texttt{TEST}\\\midrule
 \multirow{3}{*}{100} & $10^{2}$ & 0.03 & 0.03 & 0.05 & 0.05 & 0.04 & 0.04 & 0.08 & 0.08 \\
- & $10^{3}$ & 0.25 & 0.26 & 0.46 & 0.48 & 0.35 & 0.35 & 0.74 & 0.74 \\
- & $10^{4}$ & 2.76 & 2.82 & 5.18 & 5.35 & 4.11 & 4.17 & 9.00 & 9.21 \\
+ & $10^{3}$ & 0.25 & 0.26 & 0.46 & 0.47 & 0.35 & 0.35 & 0.74 & 0.74 \\
+ & $10^{4}$ & 2.76 & 2.80 & 5.18 & 5.25 & 4.11 & 4.14 & 9.00 & 9.14 \\
 \midrule
-\multirow{3}{*}{250} & $10^{2}$ & 0.19 & 0.21 & 0.33 & 0.43 & 0.25 & 0.27 & 0.51 & 0.64 \\
- & $10^{3}$ & 1.69 & 1.90 & 2.95 & 3.38 & 2.45 & 2.86 & 5.77 & 7.04 \\
- & $10^{4}$ & 17.53 & 18.62 & 30.12 & 31.95 & 27.12 & 28.93 & 56.83 & 60.00 \\
+\multirow{3}{*}{250} & $10^{2}$ & 0.19 & 0.17 & 0.33 & 0.37 & 0.25 & 0.23 & 0.51 & 0.50 \\
+ & $10^{3}$ & 1.69 & 1.60 & 2.95 & 2.88 & 2.45 & 2.38 & 5.77 & 5.80 \\
+ & $10^{4}$ & 17.53 & 17.85 & 30.12 & 30.83 & 27.12 & 27.58 & 56.83 & 57.38 \\
 \midrule
-\multirow{3}{*}{500} & $10^{2}$ & 0.71 & 0.77 & 1.46 & 1.70 & 0.93 & 1.01 & 2.07 & 2.16 \\
- & $10^{3}$ & 6.55 & 6.99 & 12.81 & 12.80 & 11.00 & 11.90 & 28.26 & 29.94 \\
- & $10^{4}$ & 72.49 & 75.42 & 124.25 & 134.72 & 118.49 & 123.90 & 265.55 & 287.19 \\
+\multirow{3}{*}{500} & $10^{2}$ & 0.71 & 0.69 & 1.46 & 1.32 & 0.93 & 0.94 & 2.07 & 2.10 \\
+ & $10^{3}$ & 6.55 & 6.54 & 12.81 & 12.26 & 11.00 & 10.97 & 28.26 & 27.92 \\
+ & $10^{4}$ & 72.49 & 70.39 & 124.25 & 123.91 & 118.49 & 114.58 & 265.55 & 261.57 \\
 \bottomrule\end{tabular}\end{table}
 
 \section{Tables 2 and 3}
-Status: 300 of 300 runs. Runs at the limit: 22 (paper: 13 over all 30 rows). Runs that stopped with a violated scenario: 0. The same \texttt{TEST} code had been run on the 12 cheaper rows during the Section~5 study; 120 of 120 runs are identical in iterations and $\theta^*$, i.e.\ the counts are reproducible. Running the 12 cheaper rows with the fix of Section~\ref{sec:bug1} gives identical runs as well (120 of 120), so Bug~1 does not explain the difference to the paper.
+Status: 229 of 300 runs. Runs at the limit: 3 (paper: 13 over all 30 rows). Runs that stopped with a violated scenario: 0. The same \texttt{TEST} code had been run on the 12 cheaper rows during the Section~5 study; 120 of 120 runs are identical in iterations and $\theta^*$, i.e.\ the counts are reproducible. Running the 12 cheaper rows with the fix of Section~\ref{sec:bug1} gives identical runs as well (120 of 120), so Bug~1 does not explain the difference to the paper.
 
 \begin{table}[ht]\centering\footnotesize
 \caption{Table 2 ($a_{\max}=20$, inequalities (4) and (5)) with \texttt{TEST}: running time in seconds (Avg and Max
@@ -111,21 +111,21 @@ stopped although the final assignment has a scenario violated by more than $\var
 \begin{tabular}{rrr rrrrrrr rrr}\toprule
 &&& \multicolumn{7}{c}{\texttt{TEST}, this run} & \multicolumn{3}{c}{Paper}\\\cmidrule(lr){4-10}\cmidrule(lr){11-13}
 $m$ & $\tau_0$ & $\tau_1$ & Avg & Max & Avg w/lim & It. & It.\,max & Lim. & Under & Avg w/lim & It. & Lim.\\\midrule
-20 & 0.1 & 0.01 & 2105.85 & 5055.90 & 3124.63 & 171.5 & 252 & 2 & 0 & 1791.30 & 91.6 & 1 \\
-20 & 0.2 & 0.01 & 2422.99 & 6853.52 & 2900.67 & 174.1 & 270 & 1 & 0 & 1656.10 & 87.9 & 1 \\
-20 & 0.4 & 0.01 & 2522.21 & 5749.71 & 2522.21 & 176.0 & 263 & 0 & 0 & 1796.60 & 96.8 & 1 \\
-20 & 0.1 & 0.05 & 19.20 & 108.63 & 19.20 & 35.4 & 125 & 0 & 0 & 11.58 & 22.1 & 0 \\
-20 & 0.2 & 0.05 & 7.41 & 17.79 & 7.41 & 23.5 & 50 & 0 & 0 & 9.87 & 21.0 & 0 \\
-20 & 0.4 & 0.05 & 19.19 & 82.62 & 19.19 & 36.3 & 113 & 0 & 0 & 11.75 & 24.2 & 0 \\
-30 & 0.1 & 0.05 & 26.13 & 84.50 & 26.13 & 46.3 & 111 & 0 & 0 & 25.35 & 34.6 & 0 \\
-30 & 0.2 & 0.05 & 22.38 & 83.19 & 22.38 & 41.5 & 104 & 0 & 0 & 22.69 & 34.8 & 0 \\
-30 & 0.4 & 0.05 & 246.85 & 2214.15 & 246.85 & 76.1 & 370 & 0 & 0 & 16.32 & 37.5 & 0 \\
-60 & 0.1 & 0.05 & 42.42 & 76.07 & 42.42 & 67.3 & 99 & 0 & 0 & 255.69 & 59.3 & 0 \\
-60 & 0.2 & 0.05 & 48.02 & 97.18 & 48.02 & 71.2 & 108 & 0 & 0 & 162.72 & 57.3 & 0 \\
-60 & 0.4 & 0.05 & 49.18 & 83.24 & 49.18 & 76.6 & 112 & 0 & 0 & 1433.96 & 232.1 & 0 \\
-90 & 0.1 & 0.05 & 1511.71 & 4958.84 & 2649.31 & 380.7 & 670 & 2 & 0 & 451.02 & 77.5 & 0 \\
-90 & 0.2 & 0.05 & 914.36 & 3567.80 & 2171.41 & 316.7 & 678 & 2 & 0 & 898.81 & 98.0 & 0 \\
-90 & 0.4 & 0.05 & 2727.75 & 6264.19 & 3174.98 & 422.3 & 673 & 1 & 0 & 2073.79 & 139.3 & 1 \\
+20 & 0.1 & 0.01 & 2287.58 & 5523.94 & 2287.58 & 171.7 & 252 & 0 & 0 & 1791.30 & 91.6 & 1 \\
+20 & 0.2 & 0.01 & 1918.14 & 4775.96 & 2446.27 & 174.4 & 270 & 1 & 0 & 1656.10 & 87.9 & 1 \\
+20 & 0.4 & 0.01 & 2040.78 & 4536.65 & 2040.78 & 176.0 & 263 & 0 & 0 & 1796.60 & 96.8 & 1 \\
+20 & 0.1 & 0.05 & 18.55 & 103.41 & 18.55 & 35.4 & 125 & 0 & 0 & 11.58 & 22.1 & 0 \\
+20 & 0.2 & 0.05 & 6.69 & 15.70 & 6.69 & 23.5 & 50 & 0 & 0 & 9.87 & 21.0 & 0 \\
+20 & 0.4 & 0.05 & 18.14 & 78.45 & 18.14 & 36.3 & 113 & 0 & 0 & 11.75 & 24.2 & 0 \\
+30 & 0.1 & 0.05 & 23.98 & 77.76 & 23.98 & 46.3 & 111 & 0 & 0 & 25.35 & 34.6 & 0 \\
+30 & 0.2 & 0.05 & 20.37 & 76.42 & 20.37 & 41.5 & 104 & 0 & 0 & 22.69 & 34.8 & 0 \\
+30 & 0.4 & 0.05 & 212.86 & 1896.67 & 212.86 & 76.1 & 370 & 0 & 0 & 16.32 & 37.5 & 0 \\
+60 & 0.1 & 0.05 & 30.87 & 54.27 & 30.87 & 67.3 & 99 & 0 & 0 & 255.69 & 59.3 & 0 \\
+60 & 0.2 & 0.05 & 34.47 & 69.45 & 34.47 & 71.2 & 108 & 0 & 0 & 162.72 & 57.3 & 0 \\
+60 & 0.4 & 0.05 & 40.35 & 71.45 & 40.35 & 76.6 & 112 & 0 & 0 & 1433.96 & 232.1 & 0 \\
+90 & 0.1 & 0.05 & \multicolumn{7}{c}{\emph{pending}} & 451.02 & 77.5 & 0 \\
+90 & 0.2 & 0.05 & \multicolumn{7}{c}{\emph{pending}} & 898.81 & 98.0 & 0 \\
+90 & 0.4 & 0.05 & \multicolumn{7}{c}{\emph{pending}} & 2073.79 & 139.3 & 1 \\
 \bottomrule\end{tabular}\end{table}
 
 \begin{table}[ht]\centering\footnotesize
@@ -133,21 +133,21 @@ $m$ & $\tau_0$ & $\tau_1$ & Avg & Max & Avg w/lim & It. & It.\,max & Lim. & Unde
 \begin{tabular}{rrr rrrrrrr rrr}\toprule
 &&& \multicolumn{7}{c}{\texttt{TEST}, this run} & \multicolumn{3}{c}{Paper}\\\cmidrule(lr){4-10}\cmidrule(lr){11-13}
 $m$ & $\tau_1$ & Ineq. & Avg & Max & Avg w/lim & It. & It.\,max & Lim. & Under & Avg w/lim & It. & Lim.\\\midrule
-20 & 0.01 & None & 3967.12 & 5582.71 & 5583.19 & 159.2 & 219 & 5 & 0 & 4691.30 & 148.1 & 2 \\
-20 & 0.01 & (4) & 1805.94 & 4042.42 & 1805.94 & 164.0 & 231 & 0 & 0 & 1389.70 & 154.3 & 0 \\
-20 & 0.01 & (4),(5) & 1254.90 & 2337.69 & 1254.90 & 157.6 & 233 & 0 & 0 & 840.10 & 135.5 & 0 \\
-20 & 0.05 & None & 13.08 & 28.34 & 13.08 & 22.0 & 44 & 0 & 0 & 17.57 & 29.2 & 0 \\
-20 & 0.05 & (4) & 7.08 & 8.61 & 7.08 & 22.7 & 29 & 0 & 0 & 2.77 & 20.1 & 0 \\
-20 & 0.05 & (4),(5) & 5.32 & 8.02 & 5.32 & 17.1 & 31 & 0 & 0 & 1.68 & 16.8 & 0 \\
-30 & 0.05 & None & 27.98 & 64.14 & 27.98 & 34.5 & 53 & 0 & 0 & 19.56 & 33.7 & 0 \\
-30 & 0.05 & (4) & 18.40 & 41.16 & 18.40 & 35.8 & 63 & 0 & 0 & 9.73 & 31.7 & 0 \\
-30 & 0.05 & (4),(5) & 7.03 & 14.17 & 7.03 & 22.6 & 43 & 0 & 0 & 3.89 & 27.5 & 0 \\
-60 & 0.05 & None & 318.00 & 651.23 & 318.00 & 67.3 & 87 & 0 & 0 & 264.52 & 66.1 & 0 \\
-60 & 0.05 & (4) & 105.55 & 351.21 & 105.55 & 54.8 & 99 & 0 & 0 & 108.52 & 60.0 & 0 \\
-60 & 0.05 & (4),(5) & 45.99 & 97.15 & 45.99 & 65.1 & 101 & 0 & 0 & 39.03 & 69.1 & 0 \\
-90 & 0.05 & None & 230.98 & 230.98 & 6502.79 & 143.5 & 158 & 9 & 0 & 5614.55 & 132.1 & 7 \\
-90 & 0.05 & (4) & 205.45 & 795.39 & 205.45 & 61.0 & 106 & 0 & 0 & 349.05 & 69.3 & 0 \\
-90 & 0.05 & (4),(5) & 151.06 & 282.77 & 151.06 & 97.6 & 145 & 0 & 0 & 103.56 & 79.5 & 0 \\
+20 & 0.01 & None & 4771.54 & 7038.08 & 5257.13 & 162.9 & 223 & 2 & 0 & 4691.30 & 148.1 & 2 \\
+20 & 0.01 & (4) & 1360.92 & 2940.24 & 1360.92 & 156.6 & 211 & 0 & 0 \emph{(9/10)} & 1389.70 & 154.3 & 0 \\
+20 & 0.01 & (4),(5) & \multicolumn{7}{c}{\emph{pending}} & 840.10 & 135.5 & 0 \\
+20 & 0.05 & None & 12.23 & 25.95 & 12.23 & 22.0 & 44 & 0 & 0 & 17.57 & 29.2 & 0 \\
+20 & 0.05 & (4) & 6.49 & 7.98 & 6.49 & 22.7 & 29 & 0 & 0 & 2.77 & 20.1 & 0 \\
+20 & 0.05 & (4),(5) & 4.95 & 7.33 & 4.95 & 17.1 & 31 & 0 & 0 & 1.68 & 16.8 & 0 \\
+30 & 0.05 & None & 26.51 & 61.75 & 26.51 & 34.5 & 53 & 0 & 0 & 19.56 & 33.7 & 0 \\
+30 & 0.05 & (4) & 17.11 & 37.94 & 17.11 & 35.8 & 63 & 0 & 0 & 9.73 & 31.7 & 0 \\
+30 & 0.05 & (4),(5) & 6.49 & 12.80 & 6.49 & 22.6 & 43 & 0 & 0 & 3.89 & 27.5 & 0 \\
+60 & 0.05 & None & 287.60 & 607.76 & 287.60 & 67.3 & 87 & 0 & 0 & 264.52 & 66.1 & 0 \\
+60 & 0.05 & (4) & 92.50 & 308.71 & 92.50 & 54.8 & 99 & 0 & 0 & 108.52 & 60.0 & 0 \\
+60 & 0.05 & (4),(5) & 43.55 & 89.25 & 43.55 & 65.1 & 101 & 0 & 0 & 39.03 & 69.1 & 0 \\
+90 & 0.05 & None & \multicolumn{7}{c}{\emph{pending}} & 5614.55 & 132.1 & 7 \\
+90 & 0.05 & (4) & \multicolumn{7}{c}{\emph{pending}} & 349.05 & 69.3 & 0 \\
+90 & 0.05 & (4),(5) & \multicolumn{7}{c}{\emph{pending}} & 103.56 & 79.5 & 0 \\
 \bottomrule\end{tabular}\end{table}
 
 \begin{table}[ht]\centering\footnotesize
@@ -159,25 +159,24 @@ and \texttt{TEST}. It.: average number of iterations; U: runs with $\eta^*>\thet
 &&& Paper & \multicolumn{2}{c}{\texttt{9430211}} & \multicolumn{2}{c}{\texttt{48d3cea} = \texttt{main}} & \multicolumn{2}{c}{\texttt{TEST}} & \texttt{TEST}\\
 \cmidrule(lr){4-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-11}
 Tab. & $m$ & Setting & It. & It. & U & It. & U & It. & U & Avg w/lim\\\midrule
-2 & 20 & $\tau_0=0.1$ & 22.1 & 12.5 & 6 & 12.4 & 6 & 35.4 & 0 & 19.20 \\
-2 & 20 & $\tau_0=0.2$ & 21.0 & 12.7 & 6 & 11.5 & 6 & 23.5 & 0 & 7.41 \\
-2 & 20 & $\tau_0=0.4$ & 24.2 & 14.4 & 6 & 12.6 & 8 & 36.3 & 0 & 19.19 \\
-2 & 30 & $\tau_0=0.1$ & 34.6 & 29.0 & 4 & 25.8 & 7 & 46.3 & 0 & 26.13 \\
-2 & 30 & $\tau_0=0.2$ & 34.8 & 40.3 & 7 & 24.9 & 5 & 41.5 & 0 & 22.38 \\
-2 & 30 & $\tau_0=0.4$ & 37.5 & 25.3 & 6 & 22.4 & 6 & 76.1 & 0 & 246.85 \\
-3 & 20 & Ineq. None & 29.2 & 26.2 & 1 & 24.2 & 0 & 22.0 & 0 & 13.08 \\
-3 & 20 & Ineq. (4) & 20.1 & 22.3 & 2 & 20.0 & 3 & 22.7 & 0 & 7.08 \\
-3 & 20 & Ineq. (4),(5) & 16.8 & 17.0 & 3 & 18.6 & 3 & 17.1 & 0 & 5.32 \\
-3 & 30 & Ineq. None & 33.7 & 29.8 & 0 & 35.3 & 0 & 34.5 & 0 & 27.98 \\
-3 & 30 & Ineq. (4) & 31.7 & 31.4 & 3 & 25.5 & 3 & 35.8 & 0 & 18.40 \\
-3 & 30 & Ineq. (4),(5) & 27.5 & 27.4 & 1 & 23.0 & 2 & 22.6 & 0 & 7.03 \\
+2 & 20 & $\tau_0=0.1$ & 22.1 & 12.5 & 6 & 12.4 & 6 & 35.4 & 0 & 18.55 \\
+2 & 20 & $\tau_0=0.2$ & 21.0 & 12.7 & 6 & 11.5 & 6 & 23.5 & 0 & 6.69 \\
+2 & 20 & $\tau_0=0.4$ & 24.2 & 14.4 & 6 & 12.6 & 8 & 36.3 & 0 & 18.14 \\
+2 & 30 & $\tau_0=0.1$ & 34.6 & 29.0 & 4 & 25.8 & 7 & 46.3 & 0 & 23.98 \\
+2 & 30 & $\tau_0=0.2$ & 34.8 & 40.3 & 7 & 24.9 & 5 & 41.5 & 0 & 20.37 \\
+2 & 30 & $\tau_0=0.4$ & 37.5 & 25.3 & 6 & 22.4 & 6 & 76.1 & 0 & 212.86 \\
+3 & 20 & Ineq. None & 29.2 & 26.2 & 1 & 24.2 & 0 & 22.0 & 0 & 12.23 \\
+3 & 20 & Ineq. (4) & 20.1 & 22.3 & 2 & 20.0 & 3 & 22.7 & 0 & 6.49 \\
+3 & 20 & Ineq. (4),(5) & 16.8 & 17.0 & 3 & 18.6 & 3 & 17.1 & 0 & 4.95 \\
+3 & 30 & Ineq. None & 33.7 & 29.8 & 0 & 35.3 & 0 & 34.5 & 0 & 26.51 \\
+3 & 30 & Ineq. (4) & 31.7 & 31.4 & 3 & 25.5 & 3 & 35.8 & 0 & 17.11 \\
+3 & 30 & Ineq. (4),(5) & 27.5 & 27.4 & 1 & 23.0 & 2 & 22.6 & 0 & 6.49 \\
 \midrule
 \multicolumn{3}{l}{Average / total} & 27.8 & 24.0 & 45 & 21.3 & 49 & 34.5 & 0 & \\
 \bottomrule\end{tabular}\end{table}
 
 \section{Table 4}
-Robust runs (18 per version) that did not end normally: \texttt{TEST} 12 (10 stopped at the 7200\,s limit, 2 aborted
-after it), \texttt{main} 11 (all at the limit), \texttt{TEST} with the fix 0. Exact matches with the paper (out of 24): \texttt{TEST} 4, \texttt{main} 5, fix 9. The nominal schedules ($\Omega=0$) do not use the $\Omega$-DP; they agree with the paper for Weeks 7 and 8 and differ for Week 3, where the nominal problem has several optimal schedules that differ on the actual durations.
+Robust runs (18 per version) that did not end normally: \texttt{TEST} 12 (10 stopped at the 7200\,s limit, 2 aborted after it), \texttt{main} 11 (10 at the limit, 1 aborted), \texttt{TEST} with the fix 0. Exact matches with the paper (out of 24): \texttt{TEST} 4, \texttt{main} 5, fix 9. The nominal schedules ($\Omega=0$) do not use the $\Omega$-DP; they agree with the paper for Weeks 7 and 8 and differ for Week 3, where the nominal problem has several optimal schedules that differ on the actual durations.
 
 \begin{table}[ht]\centering\footnotesize
 \caption{Table 4, prediction model V1: utilization Avg/Min (\%) and overtime Avg/Max (minutes) per schedule.
@@ -190,13 +189,13 @@ Period & Schedule & Paper & \texttt{TEST} & \texttt{main} & \texttt{TEST} + fix\
  & Nom. (0) & 90/68/87/410 & 94/84/69/320 & 94/84/69/320 & 94/84/69/320 \\
  & Rob. (80\%) & 96/86/61/170 & 98/94/49/140 \textsuperscript{TL} & 98/94/49/140 \textsuperscript{TL} & 99/94/47/170 \\
  & Rob. (90\%) & 95/84/62/310 & 90/65/86/295 \textsuperscript{TL} & 90/65/86/295 \textsuperscript{TL} & 96/84/61/295 \\
- & Rob. (95\%) & 95/86/62/310 & 93/81/75/365 \textsuperscript{TL} & 93/81/75/365 \textsuperscript{TL} & \textbf{95/86/62/310} \\
+ & Rob. (95\%) & 95/86/62/310 & 93/81/75/365 \textsuperscript{TL} & \emph{crash} & \textbf{95/86/62/310} \\
 \midrule
 \multirow{5}{*}{\shortstack{Week 7\\(10 h)}} & Actual & 75/10/66/210 & \multicolumn{3}{c}{\textbf{75/10/66/210}} \\
  & Nom. (0) & 79/48/38/105 & \textbf{79/48/38/105} & \textbf{79/48/38/105} & \textbf{79/48/38/105} \\
- & Rob. (80\%) & 83/67/16/80 & \emph{crash} & 82/62/25/123 \textsuperscript{$\theta^*{<}\eta^*$} & 83/66/16/80 \\
+ & Rob. (80\%) & 83/67/16/80 & 78/45/46/165 \textsuperscript{TL} & 82/62/25/123 \textsuperscript{$\theta^*{<}\eta^*$} & 83/66/16/80 \\
  & Rob. (90\%) & 82/52/22/105 & 74/35/71/188 \textsuperscript{TL} & 74/35/71/188 \textsuperscript{TL} & 82/66/21/105 \\
- & Rob. (95\%) & 86/67/0/0 & 77/42/54/243 \textsuperscript{TL} & 77/42/54/243 \textsuperscript{TL} & 86/79/1/5 \\
+ & Rob. (95\%) & 86/67/0/0 & \emph{crash} & 77/42/54/243 \textsuperscript{TL} & 86/79/1/5 \\
 \midrule
 \multirow{5}{*}{\shortstack{Week 8\\(7 h)}} & Actual & 57/10/399/1640 & \multicolumn{3}{c}{\textbf{57/10/399/1640}} \\
  & Nom. (0) & 83/57/290/1225 & \textbf{83/57/290/1225} & \textbf{83/57/290/1225} & \textbf{83/57/290/1225} \\
@@ -212,14 +211,14 @@ Period & Schedule & Paper & \texttt{TEST} & \texttt{main} & \texttt{TEST} + fix\
 \multirow{5}{*}{\shortstack{Week 3\\(8 h)}} & Actual & 81/24/131/625 & \multicolumn{3}{c}{\textbf{81/24/131/625}} \\
  & Nom. (0) & 96/81/61/200 & 90/62/89/170 & 90/62/89/170 & 90/62/89/170 \\
  & Rob. (80\%) & 97/86/53/160 & 100/99/41/100 & \textbf{97/86/53/160} & 100/99/41/100 \\
- & Rob. (90\%) & 97/86/53/160 & \emph{crash} & 95/79/63/225 \textsuperscript{TL} & \textbf{97/86/53/160} \\
+ & Rob. (90\%) & 97/86/53/160 & 95/79/63/225 \textsuperscript{TL} & 95/79/63/225 \textsuperscript{TL} & \textbf{97/86/53/160} \\
  & Rob. (95\%) & 97/86/53/125 & 92/79/78/190 \textsuperscript{TL} & 92/79/78/190 \textsuperscript{TL} & \textbf{97/86/53/125} \\
 \midrule
 \multirow{5}{*}{\shortstack{Week 7\\(10 h)}} & Actual & 75/10/66/210 & \multicolumn{3}{c}{\textbf{75/10/66/210}} \\
  & Nom. (0) & 79/44/38/105 & \textbf{79/44/38/105} & \textbf{79/44/38/105} & \textbf{79/44/38/105} \\
  & Rob. (80\%) & 86/78/0/0 & 82/28/25/65 \textsuperscript{TL} & 82/28/25/65 \textsuperscript{TL} & \textbf{86/78/0/0} \\
  & Rob. (90\%) & 86/73/1/5 & 83/59/17/85 \textsuperscript{TL} & 83/59/17/85 \textsuperscript{TL} & 86/76/0/0 \\
- & Rob. (95\%) & 81/38/30/85 & 74/31/70/183 \textsuperscript{TL} & 74/31/70/183 \textsuperscript{TL} & \textbf{81/38/30/85} \\
+ & Rob. (95\%) & 81/38/30/85 & \emph{crash} & 74/31/70/183 \textsuperscript{TL} & \textbf{81/38/30/85} \\
 \midrule
 \multirow{5}{*}{\shortstack{Week 8\\(7 h)}} & Actual & 57/10/399/1640 & \multicolumn{3}{c}{\textbf{57/10/399/1640}} \\
  & Nom. (0) & 91/76/254/1000 & \textbf{91/76/254/1000} & \textbf{91/76/254/1000} & \textbf{91/76/254/1000} \\
@@ -340,11 +339,10 @@ file and settings was Table~4 computed.
 
 \appendix
 \section{Files of this check}
-The scripts are in \texttt{results/test\_verification} on the \texttt{TEST} branch (see its \texttt{README.md}):
-\texttt{setup\_code.sh} (the code versions), \texttt{run\_table1.py}, \texttt{run\_alg1.py} (Tables 2--3,
-\texttt{TEST}), \texttt{run\_alg1\_fixed.py}, \texttt{run\_alg1\_old.py} (fix, \texttt{9430211}),
-\texttt{run\_table4.py} (\texttt{TEST}, \texttt{main}, fix), \texttt{check\_omega\_dp.py} (Bug~1 on random
-instances), \texttt{make\_report.py} (this report). The per-run results of the runs reported here (25--27 October)
-were kept in \texttt{/tmp} and lost when the server rebooted on 29 October; the scripts were recovered unchanged
-from the session record, and \texttt{run\_all.sh} repeats all runs (Table~1 and Tables 2--3 one at a time).
+Scripts, results and this report are in \texttt{results/test\_verification} on the \texttt{TEST} branch (see its
+\texttt{README.md}): \texttt{setup\_code.sh} (the code versions), \texttt{table1/} (run of \texttt{sos2.py}),
+\texttt{run\_alg1.py} and \texttt{alg1/} (Tables 2--3, \texttt{TEST}),
+\texttt{run\_alg1\_fixed.py}, \texttt{run\_alg1\_old.py} and their folders (fix, \texttt{9430211}),
+\texttt{run\_table4.py} and \texttt{table4*/} (\texttt{TEST}, \texttt{main}, fix), \texttt{check\_omega\_dp.py}
+(Bug~1 on random instances), \texttt{make\_report.py} (this report).
 \end{document}

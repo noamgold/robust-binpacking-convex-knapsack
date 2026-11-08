@@ -1,0 +1,31 @@
+{
+ "table": 2,
+ "row": [
+  20,
+  0.1,
+  0.05
+ ],
+ "inst": 4,
+ "task_id": "t2_20_0.1_0.05_inst4",
+ "started": "2026-11-03T21:02:59",
+ "load_start": [
+  5.71484375,
+  2.2958984375,
+  6.40380859375
+ ],
+ "timeL": false,
+ "runTime": 5.127411365509033,
+ "masterTime": 0.9983940124511719,
+ "iterations": 18,
+ "numBins": 5.0,
+ "theta": 1.3421052631578756,
+ "obj": 6.342105263157876,
+ "exact_eta": 1.3421052631578947,
+ "tau0": 0.1,
+ "tau1": 0.05,
+ "ineq": "(4),(5)",
+ "amax": 20,
+ "master_solves": 19,
+ "master_nodes_total": 19.0,
+ "master_nodes_max": 1.0
+}

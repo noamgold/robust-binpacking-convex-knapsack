@@ -1,0 +1,3 @@
+TEST value 3.4833 items [np.int64(3)] i_max 0 scenario value 2.9083 (budget used by full items 431)
+patched value 3.4833 items [] i_max 0 scenario value 3.4833 (budget used by full items 0)
+random instances: 3000 scenario worse than returned value: {'TEST': 839, 'patched': 0} value differs TEST vs patched: 0

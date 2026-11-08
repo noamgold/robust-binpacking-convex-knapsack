@@ -1,0 +1,1081 @@
+solving.. Tau0= 0.2  Tau1= 0.05  Cuts:  False
+Set parameter Username
+Set parameter LicenseID
+Academic license - for non-commercial use only - expires 2027-08-10
+Set parameter MIPGap to value 0.2
+Set parameter TimeLimit to value 7199
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7199
+MIPGap  0.2
+
+Optimize a model with 419 rows, 385 columns and 1509 nonzeros (Min)
+Model fingerprint: 0x4087734b
+Model has 13 linear objective coefficients
+Variable types: 13 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Found heuristic solution: objective 8.3750000
+Presolve removed 159 rows and 129 columns
+Presolve time: 0.00s
+Presolved: 260 rows, 256 columns, 946 nonzeros
+Variable types: 9 continuous, 247 integer (247 binary)
+
+Root relaxation: objective 5.784518e+00, 132 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.78452    0   56    8.37500    5.78452  30.9%     -    0s
+H    0     0                       6.3535532    5.78452  8.96%     -    0s
+
+Explored 1 nodes (250 simplex iterations) in 0.01 seconds (0.01 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 2: 6.35355 8.375 
+
+Optimal solution found (tolerance 2.00e-01)
+Best objective 6.353553195275e+00, best bound 5.784517731758e+00, gap 8.9562%
+iteration:  0  p_star val:  0.6500000000000001  theta_star:  0.35355319527523954  constant= 0.30000000000000004  obj= 6.353553195275239  cuts:  0 ******
+Set parameter MIPGap to value 0.2
+Set parameter TimeLimit to value 7195
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7195
+MIPGap  0.2
+
+Optimize a model with 432 rows, 397 columns and 1906 nonzeros (Min)
+Model fingerprint: 0x57cf1539
+Model has 13 linear objective coefficients
+Variable types: 25 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Presolve removed 31 rows and 1 columns
+Presolve time: 0.01s
+Presolved: 401 rows, 396 columns, 3196 nonzeros
+Variable types: 25 continuous, 371 integer (371 binary)
+Found heuristic solution: objective 19.3750000
+Found heuristic solution: objective 9.3750000
+
+Root relaxation: objective 5.972521e+00, 178 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0   71    9.37500    5.97252  36.3%     -    0s
+H    0     0                       6.1675642    5.97252  3.16%     -    0s
+
+Explored 1 nodes (322 simplex iterations) in 0.01 seconds (0.03 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 3: 6.16756 9.375 19.375 
+
+Optimal solution found (tolerance 2.00e-01)
+Best objective 6.167564178224e+00, best bound 5.972521392741e+00, gap 3.1624%
+iteration:  1  p_star val:  0.35000000000000003  theta_star:  0.16756417822366299  constant= 0  obj= 6.167564178223663  cuts:  0 ******
+Set parameter MIPGap to value 0.2
+Set parameter TimeLimit to value 7195
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7195
+MIPGap  0.2
+
+Optimize a model with 445 rows, 409 columns and 2303 nonzeros (Min)
+Model fingerprint: 0x348eb433
+Model has 13 linear objective coefficients
+Variable types: 37 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Presolve removed 31 rows and 1 columns
+Presolve time: 0.01s
+Presolved: 414 rows, 408 columns, 3592 nonzeros
+Variable types: 37 continuous, 371 integer (371 binary)
+Found heuristic solution: objective 19.3750000
+Found heuristic solution: objective 9.3750000
+
+Root relaxation: objective 5.972521e+00, 409 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0   70    9.37500    5.97252  36.3%     -    0s
+H    0     0                       8.3750000    5.97252  28.7%     -    0s
+H    0     0                       6.1750000    5.97252  3.28%     -    0s
+
+Explored 1 nodes (572 simplex iterations) in 0.02 seconds (0.03 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 4: 6.175 8.375 9.375 19.375 
+
+Optimal solution found (tolerance 2.00e-01)
+Best objective 6.175000000000e+00, best bound 5.972521392741e+00, gap 3.2790%
+iteration:  2  p_star val:  0.375  theta_star:  0.17500000000000002  constant= 0.025  obj= 6.175  cuts:  0 ******
+Set parameter MIPGap to value 0.2
+Set parameter TimeLimit to value 7195
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7195
+MIPGap  0.2
+
+Optimize a model with 458 rows, 421 columns and 2700 nonzeros (Min)
+Model fingerprint: 0x4f755421
+Model has 13 linear objective coefficients
+Variable types: 49 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Presolve removed 31 rows and 1 columns
+Presolve time: 0.01s
+Presolved: 427 rows, 420 columns, 3988 nonzeros
+Variable types: 49 continuous, 371 integer (371 binary)
+Found heuristic solution: objective 19.3750000
+Found heuristic solution: objective 9.3750000
+
+Root relaxation: objective 5.972521e+00, 379 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0   76    9.37500    5.97252  36.3%     -    0s
+H    0     0                       8.3750000    5.97252  28.7%     -    0s
+H    0     0                       6.2250000    5.97252  4.06%     -    0s
+
+Explored 1 nodes (542 simplex iterations) in 0.02 seconds (0.03 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 4: 6.225 8.375 9.375 19.375 
+
+Optimal solution found (tolerance 2.00e-01)
+Best objective 6.225000000000e+00, best bound 5.972521392741e+00, gap 4.0559%
+iteration:  3  p_star val:  0.35000000000000003  theta_star:  0.225  constant= 0  obj= 6.225  cuts:  0 ******
+Set parameter MIPGap to value 0.2
+Set parameter TimeLimit to value 7195
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7195
+MIPGap  0.2
+
+Optimize a model with 471 rows, 433 columns and 3097 nonzeros (Min)
+Model fingerprint: 0x55092904
+Model has 13 linear objective coefficients
+Variable types: 61 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Presolve removed 31 rows and 1 columns
+Presolve time: 0.01s
+Presolved: 440 rows, 432 columns, 4384 nonzeros
+Variable types: 61 continuous, 371 integer (371 binary)
+Found heuristic solution: objective 19.3750000
+Found heuristic solution: objective 9.3750000
+
+Root relaxation: objective 5.972521e+00, 365 iterations, 0.00 seconds (0.01 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0   74    9.37500    5.97252  36.3%     -    0s
+H    0     0                       8.3750000    5.97252  28.7%     -    0s
+H    0     0                       6.7250000    5.97252  11.2%     -    0s
+
+Explored 1 nodes (607 simplex iterations) in 0.02 seconds (0.04 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 4: 6.725 8.375 9.375 19.375 
+
+Optimal solution found (tolerance 2.00e-01)
+Best objective 6.725000000000e+00, best bound 5.972521392741e+00, gap 11.1893%
+iteration:  4  p_star val:  0.8250000000000001  theta_star:  0.7250000000000001  constant= 0.47500000000000003  obj= 6.725  cuts:  0 ******
+Set parameter MIPGap to value 0.2
+Set parameter TimeLimit to value 7195
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7195
+MIPGap  0.2
+
+Optimize a model with 484 rows, 445 columns and 3494 nonzeros (Min)
+Model fingerprint: 0xc6e6d478
+Model has 13 linear objective coefficients
+Variable types: 73 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Presolve removed 31 rows and 1 columns
+Presolve time: 0.01s
+Presolved: 453 rows, 444 columns, 4780 nonzeros
+Variable types: 73 continuous, 371 integer (371 binary)
+Found heuristic solution: objective 19.3750000
+Found heuristic solution: objective 9.3750000
+
+Root relaxation: objective 5.972521e+00, 456 iterations, 0.00 seconds (0.01 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0   81    9.37500    5.97252  36.3%     -    0s
+H    0     0                       8.3750000    5.97252  28.7%     -    0s
+H    0     0                       7.1000000    5.97252  15.9%     -    0s
+
+Explored 1 nodes (646 simplex iterations) in 0.02 seconds (0.04 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 4: 7.1 8.375 9.375 19.375 
+
+Optimal solution found (tolerance 2.00e-01)
+Best objective 7.100000000000e+00, best bound 5.972521392741e+00, gap 15.8800%
+iteration:  5  p_star val:  0.325  theta_star:  0.1  constant= 0  obj= 7.1  cuts:  0 ******
+Set parameter MIPGap to value 0.2
+Set parameter TimeLimit to value 7195
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7195
+MIPGap  0.2
+
+Optimize a model with 497 rows, 457 columns and 3891 nonzeros (Min)
+Model fingerprint: 0x9e9686a9
+Model has 13 linear objective coefficients
+Variable types: 85 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Presolve removed 31 rows and 1 columns
+Presolve time: 0.01s
+Presolved: 466 rows, 456 columns, 5176 nonzeros
+Variable types: 85 continuous, 371 integer (371 binary)
+Found heuristic solution: objective 19.3750000
+Found heuristic solution: objective 9.3750000
+
+Root relaxation: objective 5.972521e+00, 455 iterations, 0.00 seconds (0.01 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0   81    9.37500    5.97252  36.3%     -    0s
+H    0     0                       8.3750000    5.97252  28.7%     -    0s
+H    0     0                       8.0500000    5.97252  25.8%     -    0s
+H    0     0                       6.3750000    5.97252  6.31%     -    0s
+
+Explored 1 nodes (777 simplex iterations) in 0.02 seconds (0.04 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 5: 6.375 8.05 8.375 ... 19.375
+
+Optimal solution found (tolerance 2.00e-01)
+Best objective 6.375000000000e+00, best bound 5.972521392741e+00, gap 6.3134%
+iteration:  6  p_star val:  0.39999999999999997  theta_star:  0.3749999999999556  constant= 0.05  obj= 6.374999999999956  cuts:  0 ******
+Set parameter MIPGap to value 0.2
+Set parameter TimeLimit to value 7195
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7195
+MIPGap  0.2
+
+Optimize a model with 510 rows, 469 columns and 4288 nonzeros (Min)
+Model fingerprint: 0xe1c2db16
+Model has 13 linear objective coefficients
+Variable types: 97 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Presolve removed 31 rows and 1 columns
+Presolve time: 0.01s
+Presolved: 479 rows, 468 columns, 5572 nonzeros
+Variable types: 97 continuous, 371 integer (371 binary)
+Found heuristic solution: objective 19.3750000
+Found heuristic solution: objective 9.3750000
+
+Root relaxation: objective 5.972521e+00, 545 iterations, 0.01 seconds (0.01 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0   85    9.37500    5.97252  36.3%     -    0s
+H    0     0                       8.3750000    5.97252  28.7%     -    0s
+H    0     0                       7.1750000    5.97252  16.8%     -    0s
+
+Explored 1 nodes (820 simplex iterations) in 0.02 seconds (0.05 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 4: 7.175 8.375 9.375 19.375 
+
+Optimal solution found (tolerance 2.00e-01)
+Best objective 7.175000000000e+00, best bound 5.972521392741e+00, gap 16.7593%
+iteration:  7  p_star val:  0.3  theta_star:  0.17500000000000002  constant= 0  obj= 7.175  cuts:  0 ******
+Set parameter MIPGap to value 0.2
+Set parameter TimeLimit to value 7195
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7195
+MIPGap  0.2
+
+Optimize a model with 523 rows, 481 columns and 4685 nonzeros (Min)
+Model fingerprint: 0x7dde1321
+Model has 13 linear objective coefficients
+Variable types: 109 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Found heuristic solution: objective 16.4750000
+Presolve removed 31 rows and 1 columns
+Presolve time: 0.01s
+Presolved: 492 rows, 480 columns, 5968 nonzeros
+Found heuristic solution: objective 16.4750000
+Variable types: 109 continuous, 371 integer (371 binary)
+
+Root relaxation: objective 5.972521e+00, 499 iterations, 0.01 seconds (0.01 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0   79   16.47500    5.97252  63.7%     -    0s
+H    0     0                      12.0000000    5.97252  50.2%     -    0s
+H    0     0                       6.9000000    5.97252  13.4%     -    0s
+
+Explored 1 nodes (1058 simplex iterations) in 0.03 seconds (0.05 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 4: 6.9 12 16.475 16.475 
+
+Optimal solution found (tolerance 2.00e-01)
+Best objective 6.900000000000e+00, best bound 5.972521392741e+00, gap 13.4417%
+iteration:  8  p_star val:  1.05  theta_star:  0.9  constant= 0.7000000000000001  obj= 6.9  cuts:  0 ******
+Set parameter MIPGap to value 0.2
+Set parameter TimeLimit to value 7195
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7195
+MIPGap  0.2
+
+Optimize a model with 536 rows, 493 columns and 5082 nonzeros (Min)
+Model fingerprint: 0xe014ed6a
+Model has 13 linear objective coefficients
+Variable types: 121 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Presolve removed 31 rows and 1 columns
+Presolve time: 0.01s
+Presolved: 505 rows, 492 columns, 6364 nonzeros
+Variable types: 121 continuous, 371 integer (371 binary)
+Found heuristic solution: objective 19.3750000
+Found heuristic solution: objective 9.3750000
+
+Root relaxation: objective 5.972521e+00, 541 iterations, 0.01 seconds (0.01 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0   88    9.37500    5.97252  36.3%     -    0s
+H    0     0                       8.3750000    5.97252  28.7%     -    0s
+H    0     0                       7.1500000    5.97252  16.5%     -    0s
+
+Explored 1 nodes (1052 simplex iterations) in 0.03 seconds (0.06 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 4: 7.15 8.375 9.375 19.375 
+
+Optimal solution found (tolerance 2.00e-01)
+Best objective 7.150000000000e+00, best bound 5.972521392741e+00, gap 16.4682%
+iteration:  9  p_star val:  0.225  theta_star:  0.15  constant= 0  obj= 7.15  cuts:  0 ******
+Set parameter MIPGap to value 0.2
+Set parameter TimeLimit to value 7195
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7195
+MIPGap  0.2
+
+Optimize a model with 549 rows, 505 columns and 5479 nonzeros (Min)
+Model fingerprint: 0x2da3eef7
+Model has 13 linear objective coefficients
+Variable types: 133 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Presolve removed 31 rows and 1 columns
+Presolve time: 0.01s
+Presolved: 518 rows, 504 columns, 6760 nonzeros
+Variable types: 133 continuous, 371 integer (371 binary)
+Found heuristic solution: objective 19.3750000
+Found heuristic solution: objective 9.3750000
+
+Root relaxation: objective 5.972521e+00, 572 iterations, 0.01 seconds (0.01 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0   88    9.37500    5.97252  36.3%     -    0s
+H    0     0                       8.3750000    5.97252  28.7%     -    0s
+H    0     0                       7.1250000    5.97252  16.2%     -    0s
+
+Explored 1 nodes (1007 simplex iterations) in 0.03 seconds (0.06 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 4: 7.125 8.375 9.375 19.375 
+
+Optimal solution found (tolerance 2.00e-01)
+Best objective 7.125000000000e+00, best bound 5.972521392741e+00, gap 16.1751%
+iteration:  10  p_star val:  0.225  theta_star:  0.125  constant= 0  obj= 7.125  cuts:  0 ******
+Set parameter MIPGap to value 0.2
+Set parameter TimeLimit to value 7195
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7195
+MIPGap  0.2
+
+Optimize a model with 562 rows, 517 columns and 5876 nonzeros (Min)
+Model fingerprint: 0x2098b8df
+Model has 13 linear objective coefficients
+Variable types: 145 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Presolve removed 31 rows and 1 columns
+Presolve time: 0.01s
+Presolved: 531 rows, 516 columns, 7156 nonzeros
+Variable types: 145 continuous, 371 integer (371 binary)
+Found heuristic solution: objective 19.3750000
+Found heuristic solution: objective 9.3750000
+
+Root relaxation: objective 5.972521e+00, 527 iterations, 0.01 seconds (0.01 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0   84    9.37500    5.97252  36.3%     -    0s
+H    0     0                       8.3750000    5.97252  28.7%     -    0s
+H    0     0                       6.5250000    5.97252  8.47%     -    0s
+
+Explored 1 nodes (920 simplex iterations) in 0.03 seconds (0.06 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 4: 6.525 8.375 9.375 19.375 
+
+Optimal solution found (tolerance 2.00e-01)
+Best objective 6.525000000000e+00, best bound 5.972521392741e+00, gap 8.4671%
+iteration:  11  p_star val:  0.65  theta_star:  0.525  constant= 0.30000000000000004  obj= 6.525  cuts:  0 ******
+Set parameter MIPGap to value 0.2
+Set parameter TimeLimit to value 7195
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7195
+MIPGap  0.2
+
+Optimize a model with 575 rows, 529 columns and 6273 nonzeros (Min)
+Model fingerprint: 0xd6c3d587
+Model has 13 linear objective coefficients
+Variable types: 157 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Presolve removed 31 rows and 1 columns
+Presolve time: 0.01s
+Presolved: 544 rows, 528 columns, 7552 nonzeros
+Variable types: 157 continuous, 371 integer (371 binary)
+Found heuristic solution: objective 19.3750000
+Found heuristic solution: objective 9.3750000
+
+Root relaxation: objective 5.972521e+00, 618 iterations, 0.01 seconds (0.01 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0   86    9.37500    5.97252  36.3%     -    0s
+H    0     0                       8.3750000    5.97252  28.7%     -    0s
+H    0     0                       7.1000000    5.97252  15.9%     -    0s
+
+Explored 1 nodes (1084 simplex iterations) in 0.04 seconds (0.07 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 4: 7.1 8.375 9.375 19.375 
+
+Optimal solution found (tolerance 2.00e-01)
+Best objective 7.100000000000e+00, best bound 5.972521392741e+00, gap 15.8800%
+iteration:  12  p_star val:  1.2000000000000002  theta_star:  1.1  constant= 0.8500000000000001  obj= 7.1  cuts:  0 ******
+Set parameter MIPGap to value 0.2
+Set parameter TimeLimit to value 7195
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7195
+MIPGap  0.2
+
+Optimize a model with 588 rows, 541 columns and 6670 nonzeros (Min)
+Model fingerprint: 0xa6c2706b
+Model has 13 linear objective coefficients
+Variable types: 169 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Presolve removed 31 rows and 1 columns
+Presolve time: 0.01s
+Presolved: 557 rows, 540 columns, 7948 nonzeros
+Variable types: 169 continuous, 371 integer (371 binary)
+Found heuristic solution: objective 19.3750000
+Found heuristic solution: objective 9.3750000
+
+Root relaxation: objective 5.972521e+00, 674 iterations, 0.01 seconds (0.02 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0   93    9.37500    5.97252  36.3%     -    0s
+H    0     0                       8.3750000    5.97252  28.7%     -    0s
+H    0     0                       7.4500000    5.97252  19.8%     -    0s
+
+Explored 1 nodes (1144 simplex iterations) in 0.04 seconds (0.08 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 4: 7.45 8.375 9.375 19.375 
+
+Optimal solution found (tolerance 2.00e-01)
+Best objective 7.450000000000e+00, best bound 5.972521392741e+00, gap 19.8319%
+iteration:  13  p_star val:  1.55  theta_star:  1.45  constant= 1.2000000000000002  obj= 7.45  cuts:  0 ******
+Set parameter MIPGap to value 0.2
+Set parameter TimeLimit to value 7195
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7195
+MIPGap  0.2
+
+Optimize a model with 601 rows, 553 columns and 7067 nonzeros (Min)
+Model fingerprint: 0xa0675557
+Model has 13 linear objective coefficients
+Variable types: 181 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Found heuristic solution: objective 16.0250000
+Presolve removed 31 rows and 1 columns
+Presolve time: 0.01s
+Presolved: 570 rows, 552 columns, 8344 nonzeros
+Found heuristic solution: objective 16.0250000
+Variable types: 181 continuous, 371 integer (371 binary)
+
+Root relaxation: objective 5.972521e+00, 785 iterations, 0.01 seconds (0.02 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0   92   16.02500    5.97252  62.7%     -    0s
+H    0     0                       9.1000000    5.97252  34.4%     -    0s
+H    0     0                       7.2500000    5.97252  17.6%     -    0s
+
+Explored 1 nodes (1362 simplex iterations) in 0.04 seconds (0.09 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 4: 7.25 9.1 16.025 16.025 
+
+Optimal solution found (tolerance 2.00e-01)
+Best objective 7.250000000000e+00, best bound 5.972521392741e+00, gap 17.6204%
+iteration:  14  p_star val:  1.225  theta_star:  1.25  constant= 0.8750000000000001  obj= 7.25  cuts:  0 ******
+setting gapVal:  0.05
+Set parameter MIPGap to value 0.05
+Set parameter TimeLimit to value 7195
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7195
+MIPGap  0.05
+
+Optimize a model with 614 rows, 565 columns and 7464 nonzeros (Min)
+Model fingerprint: 0x988328f7
+Model has 13 linear objective coefficients
+Variable types: 193 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Found heuristic solution: objective 13.2000000
+Presolve removed 31 rows and 1 columns
+Presolve time: 0.01s
+Presolved: 583 rows, 564 columns, 8740 nonzeros
+Found heuristic solution: objective 13.2000000
+Variable types: 193 continuous, 371 integer (371 binary)
+
+Root relaxation: objective 5.972521e+00, 777 iterations, 0.01 seconds (0.02 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0   96   13.20000    5.97252  54.8%     -    0s
+H    0     0                       6.8250000    5.97252  12.5%     -    0s
+H    0     0                       6.8000000    5.97252  12.2%     -    0s
+H    0     0                       6.6250000    5.97252  9.85%     -    0s
+     0     0    6.00000    0   64    6.62500    6.00000  9.43%     -    0s
+     0     0    6.00000    0   51    6.62500    6.00000  9.43%     -    0s
+H    0     0                       6.5500000    6.00000  8.40%     -    0s
+H    0     0                       6.5250000    6.00000  8.05%     -    0s
+     0     0    6.00000    0   68    6.52500    6.00000  8.05%     -    0s
+H    0     0                       6.4250000    6.00000  6.61%     -    0s
+H    0     0                       6.3250000    6.00000  5.14%     -    0s
+     0     0    6.00000    0   64    6.32500    6.00000  5.14%     -    0s
+     0     0    6.00000    0   51    6.32500    6.00000  5.14%     -    0s
+H    0     0                       6.3000000    6.00000  4.76%     -    0s
+     0     0    6.00000    0   59    6.30000    6.00000  4.76%     -    0s
+
+Cutting planes:
+  Gomory: 3
+  MIR: 15
+
+Explored 1 nodes (2907 simplex iterations) in 0.13 seconds (0.20 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 10: 6.3 6.325 6.425 ... 13.2
+
+Optimal solution found (tolerance 5.00e-02)
+Best objective 6.300000000000e+00, best bound 6.000000000000e+00, gap 4.7619%
+iteration:  15  p_star val:  0.425  theta_star:  0.3  constant= 0.07500000000000001  obj= 6.3  cuts:  0 ******
+Set parameter MIPGap to value 0.05
+Set parameter TimeLimit to value 7195
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7195
+MIPGap  0.05
+
+Optimize a model with 627 rows, 577 columns and 7861 nonzeros (Min)
+Model fingerprint: 0xb44e1a98
+Model has 13 linear objective coefficients
+Variable types: 205 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Found heuristic solution: objective 11.8250000
+Presolve removed 79 rows and 49 columns
+Presolve time: 0.01s
+Presolved: 548 rows, 528 columns, 8213 nonzeros
+Found heuristic solution: objective 11.8250000
+Variable types: 188 continuous, 340 integer (340 binary)
+
+Root relaxation: objective 5.972521e+00, 905 iterations, 0.01 seconds (0.03 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0   93   11.82500    5.97252  49.5%     -    0s
+H    0     0                       9.0250000    5.97252  33.8%     -    0s
+H    0     0                       7.7000000    5.97252  22.4%     -    0s
+H    0     0                       6.9750000    5.97252  14.4%     -    0s
+H    0     0                       6.4500000    5.97252  7.40%     -    0s
+H    0     0                       6.4250000    5.97252  7.04%     -    0s
+     0     0    6.00000    0   66    6.42500    6.00000  6.61%     -    0s
+     0     0    6.00000    0   58    6.42500    6.00000  6.61%     -    0s
+H    0     0                       6.3750000    6.00000  5.88%     -    0s
+H    0     0                       6.3500000    6.00000  5.51%     -    0s
+H    0     0                       6.3250000    6.00000  5.14%     -    0s
+     0     0    6.00000    0   68    6.32500    6.00000  5.14%     -    0s
+H    0     0                       6.2750000    6.00000  4.38%     -    0s
+     0     0    6.00000    0   70    6.27500    6.00000  4.38%     -    0s
+
+Cutting planes:
+  Gomory: 8
+  MIR: 84
+
+Explored 1 nodes (2733 simplex iterations) in 0.12 seconds (0.20 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 10: 6.275 6.325 6.35 ... 11.825
+
+Optimal solution found (tolerance 5.00e-02)
+Best objective 6.275000000000e+00, best bound 6.000000000000e+00, gap 4.3825%
+iteration:  16  p_star val:  0.325  theta_star:  0.27499999999999225  constant= 0  obj= 6.274999999999992  cuts:  0 ******
+Set parameter MIPGap to value 0.05
+Set parameter TimeLimit to value 7194
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7194
+MIPGap  0.05
+
+Optimize a model with 640 rows, 589 columns and 8258 nonzeros (Min)
+Model fingerprint: 0xfc5ebd2f
+Model has 13 linear objective coefficients
+Variable types: 217 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Found heuristic solution: objective 11.8250000
+Presolve removed 80 rows and 50 columns
+Presolve time: 0.01s
+Presolved: 560 rows, 539 columns, 8576 nonzeros
+Found heuristic solution: objective 11.8250000
+Variable types: 199 continuous, 340 integer (340 binary)
+
+Root relaxation: objective 5.972521e+00, 790 iterations, 0.01 seconds (0.02 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0   95   11.82500    5.97252  49.5%     -    0s
+H    0     0                       8.0750000    5.97252  26.0%     -    0s
+H    0     0                       6.7000000    5.97252  10.9%     -    0s
+H    0     0                       6.6750000    5.97252  10.5%     -    0s
+H    0     0                       6.3500000    5.97252  5.94%     -    0s
+     0     0    6.00000    0   65    6.35000    6.00000  5.51%     -    0s
+     0     0    6.00000    0   63    6.35000    6.00000  5.51%     -    0s
+H    0     0                       6.3000000    6.00000  4.76%     -    0s
+
+Explored 1 nodes (1896 simplex iterations) in 0.12 seconds (0.20 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 7: 6.3 6.35 6.675 ... 11.825
+
+Optimal solution found (tolerance 5.00e-02)
+Best objective 6.300000000000e+00, best bound 6.000000000000e+00, gap 4.7619%
+iteration:  17  p_star val:  0.475  theta_star:  0.3  constant= 0.125  obj= 6.3  cuts:  0 ******
+Set parameter MIPGap to value 0.05
+Set parameter TimeLimit to value 7194
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7194
+MIPGap  0.05
+
+Optimize a model with 653 rows, 601 columns and 8655 nonzeros (Min)
+Model fingerprint: 0x7d08884b
+Model has 13 linear objective coefficients
+Variable types: 229 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Found heuristic solution: objective 11.8250000
+Presolve removed 81 rows and 51 columns
+Presolve time: 0.02s
+Presolved: 572 rows, 550 columns, 8939 nonzeros
+Found heuristic solution: objective 11.8250000
+Variable types: 210 continuous, 340 integer (340 binary)
+
+Root relaxation: objective 5.972521e+00, 741 iterations, 0.01 seconds (0.02 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0   94   11.82500    5.97252  49.5%     -    0s
+H    0     0                       6.9500000    5.97252  14.1%     -    0s
+H    0     0                       6.7500000    5.97252  11.5%     -    0s
+H    0     0                       6.6250000    5.97252  9.85%     -    0s
+H    0     0                       6.5000000    5.97252  8.12%     -    0s
+H    0     0                       6.4750000    5.97252  7.76%     -    0s
+     0     0    6.00000    0   68    6.47500    6.00000  7.34%     -    0s
+     0     0    6.00000    0   63    6.47500    6.00000  7.34%     -    0s
+H    0     0                       6.2750000    6.00000  4.38%     -    0s
+
+Explored 1 nodes (2074 simplex iterations) in 0.11 seconds (0.18 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 8: 6.275 6.475 6.5 ... 11.825
+
+Optimal solution found (tolerance 5.00e-02)
+Best objective 6.275000000000e+00, best bound 6.000000000000e+00, gap 4.3825%
+iteration:  18  p_star val:  0.375  theta_star:  0.27499999999999525  constant= 0.025  obj= 6.274999999999995  cuts:  0 ******
+Set parameter MIPGap to value 0.05
+Set parameter TimeLimit to value 7194
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7194
+MIPGap  0.05
+
+Optimize a model with 666 rows, 613 columns and 9052 nonzeros (Min)
+Model fingerprint: 0x51dcca64
+Model has 13 linear objective coefficients
+Variable types: 241 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Found heuristic solution: objective 15.0500000
+Presolve removed 31 rows and 1 columns
+Presolve time: 0.02s
+Presolved: 635 rows, 612 columns, 10324 nonzeros
+Found heuristic solution: objective 15.0500000
+Variable types: 241 continuous, 371 integer (371 binary)
+
+Root relaxation: objective 5.972521e+00, 785 iterations, 0.01 seconds (0.03 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0   87   15.05000    5.97252  60.3%     -    0s
+H    0     0                       7.1000000    5.97252  15.9%     -    0s
+H    0     0                       6.4000000    5.97252  6.68%     -    0s
+     0     0    6.00000    0   79    6.40000    6.00000  6.25%     -    0s
+     0     0    6.00000    0   70    6.40000    6.00000  6.25%     -    0s
+H    0     0                       6.3750000    6.00000  5.88%     -    0s
+H    0     0                       6.3500000    6.00000  5.51%     -    0s
+H    0     0                       6.3250000    6.00000  5.14%     -    0s
+     0     0    6.00000    0   83    6.32500    6.00000  5.14%     -    0s
+H    0     0                       6.2500000    6.00000  4.00%     -    0s
+
+Cutting planes:
+  MIR: 10
+  RLT: 1
+
+Explored 1 nodes (2536 simplex iterations) in 0.13 seconds (0.21 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 8: 6.25 6.325 6.35 ... 15.05
+
+Optimal solution found (tolerance 5.00e-02)
+Best objective 6.250000000000e+00, best bound 6.000000000000e+00, gap 4.0000%
+iteration:  19  p_star val:  0.35  theta_star:  0.25  constant= 0  obj= 6.25  cuts:  0 ******
+Set parameter MIPGap to value 0.05
+Set parameter TimeLimit to value 7194
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7194
+MIPGap  0.05
+
+Optimize a model with 679 rows, 625 columns and 9449 nonzeros (Min)
+Model fingerprint: 0xcafd608f
+Model has 13 linear objective coefficients
+Variable types: 253 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Found heuristic solution: objective 16.6750000
+Presolve removed 31 rows and 1 columns
+Presolve time: 0.02s
+Presolved: 648 rows, 624 columns, 10720 nonzeros
+Found heuristic solution: objective 16.6750000
+Variable types: 253 continuous, 371 integer (371 binary)
+
+Root relaxation: objective 5.972521e+00, 871 iterations, 0.02 seconds (0.03 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0  108   16.67500    5.97252  64.2%     -    0s
+H    0     0                       7.0500000    5.97252  15.3%     -    0s
+H    0     0                       6.5000000    5.97252  8.12%     -    0s
+H    0     0                       6.3750000    5.97252  6.31%     -    0s
+     0     0    6.00000    0   71    6.37500    6.00000  5.88%     -    0s
+     0     0    6.00000    0   63    6.37500    6.00000  5.88%     -    0s
+H    0     0                       6.3250000    6.00000  5.14%     -    0s
+     0     0    6.00000    0   74    6.32500    6.00000  5.14%     -    0s
+H    0     0                       6.2250000    6.00000  3.61%     -    0s
+
+Cutting planes:
+  MIR: 8
+
+Explored 1 nodes (2384 simplex iterations) in 0.14 seconds (0.23 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 7: 6.225 6.325 6.375 ... 16.675
+
+Optimal solution found (tolerance 5.00e-02)
+Best objective 6.225000000000e+00, best bound 6.000000000000e+00, gap 3.6145%
+iteration:  20  p_star val:  0.30000000000000004  theta_star:  0.22499999999999723  constant= 0  obj= 6.224999999999997  cuts:  0 ******
+Set parameter MIPGap to value 0.05
+Set parameter TimeLimit to value 7194
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.4 LTS")
+
+CPU model: AMD EPYC 9655P 96-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 32 threads
+
+Non-default parameters:
+TimeLimit  7194
+MIPGap  0.05
+
+Optimize a model with 692 rows, 637 columns and 9846 nonzeros (Min)
+Model fingerprint: 0x13d53ba4
+Model has 13 linear objective coefficients
+Variable types: 265 continuous, 372 integer (372 binary)
+Coefficient statistics:
+  Matrix range     [3e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 7e+00]
+
+Using variable hints.
+Found heuristic solution: objective 17.4750000
+Presolve removed 31 rows and 1 columns
+Presolve time: 0.02s
+Presolved: 661 rows, 636 columns, 11116 nonzeros
+Found heuristic solution: objective 17.4750000
+Variable types: 265 continuous, 371 integer (371 binary)
+
+Root relaxation: objective 5.972521e+00, 1006 iterations, 0.02 seconds (0.04 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    5.97252    0   97   17.47500    5.97252  65.8%     -    0s
+H    0     0                       7.0250000    5.97252  15.0%     -    0s
+H    0     0                       7.0000000    5.97252  14.7%     -    0s
+H    0     0                       6.6250000    5.97252  9.85%     -    0s
+H    0     0                       6.3250000    5.97252  5.57%     -    0s
+H    0     0                       6.2750000    5.97252  4.82%     -    0s
+
+Explored 1 nodes (1618 simplex iterations) in 0.07 seconds (0.14 work units)
+Thread count was 32 (of 192 available processors)
+
+Solution count 7: 6.275 6.325 6.625 ... 17.475
+
+Optimal solution found (tolerance 5.00e-02)
+Best objective 6.275000000000e+00, best bound 5.972521392741e+00, gap 4.8204%
+iteration:  21  p_star val:  0.275  theta_star:  0.27499999999999303  constant= 0  obj= 6.274999999999993  cuts:  0 ******
+terminating, could not find a constraint violating by more than tol= 0.0001
+ elapsed time:  6.019147872924805

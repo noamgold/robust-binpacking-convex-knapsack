@@ -1,0 +1,28 @@
+{
+ "table": 3,
+ "row": [
+  20,
+  0.05,
+  "None"
+ ],
+ "inst": 2,
+ "task_id": "t3_20_0.05_None_inst2",
+ "started": "2026-11-02T17:27:59",
+ "load_start": [
+  103.8388671875,
+  98.59228515625,
+  48.71337890625
+ ],
+ "timeL": false,
+ "runTime": 20.0271155834198,
+ "masterTime": 14.08276104927063,
+ "iterations": 24,
+ "numBins": 6.0,
+ "theta": 0.3,
+ "obj": 6.3,
+ "exact_eta": 0.3,
+ "tau0": 0.2,
+ "tau1": 0.05,
+ "ineq": "None",
+ "amax": 100
+}

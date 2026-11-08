@@ -1,0 +1,5 @@
+2026-11-02 17:21:32 UTC phase 1: Table 4 (TEST, main, fix), Algorithm 1 cheap rows (fix, 9430211), bug-1 check
+2026-11-02 21:21:52 UTC phase 1 done
+2026-11-02 21:21:52 UTC phase 2: Table 1, alone
+2026-11-03 21:02:28 UTC phase 2 done (exit 0)
+2026-11-03 21:02:28 UTC phase 3: Tables 2-3, one run at a time
