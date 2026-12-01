@@ -30,6 +30,7 @@ ITEMSYMBREAK = True # False #False #True #False #False #True #True         # sym
 MONOTONICITY_CUT = True   # if at most same number of bins opened then overtime cost should be at least as much as previous as more scenarios are added.
 BRANCH_AND_CUT = False #True #True
 NO_VAR_GEN = False
+PAPER_VERSION_FORMULATION = True  # default (set 2026-12-01). paper version: master with extra f[j] vars + other constant shift, as used for the paper's Table 2 tau1=0.01 rows (code saved in out_0.01b/rebpp.py)
 #
 SOS_SOLVE = True #False#True #True #True
 MIP_START_OR_HINT = 2 #1 #0 #2 # 2- hint, 1- Start, 0 - none
@@ -124,7 +125,8 @@ def rebppinit_pyomo(a_bar, a_hat, V, c, Omega):
     model.sn = pe.Param(initialize = 1,domain=pe.NonNegativeIntegers,mutable=True)
     #mdl.scenarios = pe.Set(initialize=mdl.sn[])
     model.alpha_bar = pe.Var(model.J,domain=pe.NonNegativeReals)
-#    model.f = pe.Var(model.J,domain=pe.NonNegativeReals) 
+    if PAPER_VERSION_FORMULATION:
+        model.f = pe.Var(model.J,domain=pe.NonNegativeReals)
     model.alpha = pe.Var(model.J,pe.NonNegativeIntegers,domain=pe.NonNegativeReals,bounds=(0,BOUND_OVERFILL),dense=False)
 
     def assignRule(mdl,i):
@@ -132,8 +134,15 @@ def rebppinit_pyomo(a_bar, a_hat, V, c, Omega):
     model.assignCons = pe.Constraint(model.I,rule=assignRule)
 
     def capacityRule(mdl, j):
+        if PAPER_VERSION_FORMULATION:
+            return sum(a_bar[i]*mdl.z[i, j] for i in mdl.I) <= mdl.f[j]
         return sum(a_bar[i]*mdl.z[i, j] for i in mdl.I) <= V*mdl.y[j]+mdl.alpha_bar[j]
     model.capacityCons = pe.Constraint(model.J, rule=capacityRule)
+
+    if PAPER_VERSION_FORMULATION:
+        def capacityRule2(mdl, j):
+            return mdl.f[j] <= V*mdl.y[j]+mdl.alpha_bar[j]
+        model.capacityCons2 = pe.Constraint(model.J, rule=capacityRule2)
 
 #    def capacityRule2(mdl, j):
 #        return mdl.f[j] <= V*mdl.y[j]+mdl.alpha_bar[j]
@@ -227,7 +236,10 @@ def update_rebpp_pyomo(mdl, a_bar, V, c, a, scenario_num, no_var = NO_VAR_GEN):
         add_cut(mdl,a_bar,a)
     else:    # NO_VAR_GEN
         for j in mdl.J:
-            cons = mdl.scuts.add(sum(mdl.z[i, j] * (a_bar[i] + a[i]) for i in mdl.I) <= V * mdl.y[j] + mdl.alpha[j, scenario_num])
+            if PAPER_VERSION_FORMULATION:
+                cons = mdl.scuts.add(mdl.f[j] + sum(mdl.z[i, j] * a[i] for i in mdl.I) <= V * mdl.y[j] + mdl.alpha[j, scenario_num])
+            else:
+                cons = mdl.scuts.add(sum(mdl.z[i, j] * (a_bar[i] + a[i]) for i in mdl.I) <= V * mdl.y[j] + mdl.alpha[j, scenario_num])
             #opt.add_constraint(cons)
         con = mdl.scuts.add(sum(c[j] * mdl.alpha[j, scenario_num] for j in mdl.J) <= mdl.theta)
         if SYMBREAK and MONOTONICITY_CUT:
@@ -269,9 +281,14 @@ def convex_pw_knapsack_wrapper(p, b, Omega, z, a_hat,sos = True):
             print(p, b)
             raise ValueError("nonconvex b")
         if p[i, 0] > NZ_TOL:  #and not sos:
-            pp[i,2] = pp[i,2]-p[i,0]
-            pp[i,0] = 0
-            pp[i,1] = pp[i,1]-p[i,0]
+            if PAPER_VERSION_FORMULATION:
+                pp[i,2] = max(pp[i,2]-p[i,0],0)
+                pp[i,0] = 0
+                pp[i,1] = 0
+            else:
+                pp[i,2] = pp[i,2]-p[i,0]
+                pp[i,0] = 0
+                pp[i,1] = pp[i,1]-p[i,0]
             constant += p[i,0]
 
             #itemsConstant.add(i)  not needed

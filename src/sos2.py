@@ -85,7 +85,7 @@ def sos2(p,b,B):
     return model.getObjVal(), fin, i_max, solve_time, sos2_time_process
 
 
-def sos2_gurobi(p,b,B):
+def sos2_gurobi(p,b,B,threads=None):
     n,m = p.shape  # n = rows // m = columns
     nb,mb = b.shape
 
@@ -109,6 +109,8 @@ def sos2_gurobi(p,b,B):
     opt = pe.SolverFactory('gurobi_direct')
     opt.options['TimeLimit'] = TIMELIMIT
     #opt.options['threads'] = 1   # May 29 2026
+    if threads is not None:
+        opt.options['Threads'] = threads
     grb_start_process = time.process_time()
     grb_start_elapsed = time.time()
     results = opt.solve(md,tee=False)
