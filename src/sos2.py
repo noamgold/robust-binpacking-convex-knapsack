@@ -295,12 +295,12 @@ def convex_pw_knapsack_omega_dp(
             )
 
         profit_array[i] = pi
-        w_max = W
         w_min = max(W - b_array[i], 0)
 
         # Appendix A maximizes over U in [0, Omega], including both endpoints.
         # U = 0 is required when the pivot receives the full uncertainty budget.
-        for w in range(w_min, w_max + 1):
+        # w_max keeps the U of the best pivot found so far; the items are rebuilt for it below.
+        for w in range(w_min, W + 1):
             merged_val = B[w] + p_eval(b[i, :], p[i, :], W - w)
             if merged_val > max_val:
                 max_val = merged_val
