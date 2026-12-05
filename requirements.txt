@@ -1,0 +1,7 @@
+# Versions with which the tests and experiments of this repository were last run (Python 3.12).
+# Gurobi needs a license; see README.md.
+numpy==2.5.3
+pandas==3.0.5
+numba==0.67.0
+pyomo==6.10.1
+gurobipy==13.0.3

@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Editors and operating system
+.vscode/
+.DS_Store
+
+# Files written by the scripts when they are run
+/src/reproduce_out/
+/src/data[0-9]*_[0-9]*_[0-9]*.txt
+/src/times_[0-9]*_[0-9]*.csv
+/data[0-9]*_[0-9]*_[0-9]*.txt
+/times_[0-9]*_[0-9]*.csv
+*.tmp
