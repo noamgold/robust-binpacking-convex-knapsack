@@ -145,8 +145,9 @@ def for_loop_method_all_p_save_all(
 
         if p[k] > 0:
             if k == 0:
-                profit = p[k]
-                B_all[0, profit] = w[0]
+                # A profit above Pmax is not attainable within the budget and has no column.
+                if p[0] <= Pmax:
+                    B_all[0, p[0]] = w[0]
             else:
                 for profit in range(p[k], Pmax + 1):
                     if B_all[k - 1, profit - p[k]] < sys.maxsize and B_all[k - 1, profit - p[k]] + w[k] < B_all[k - 1, profit]:

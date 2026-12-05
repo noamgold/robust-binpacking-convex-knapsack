@@ -1,4 +1,5 @@
-"""Shared test setup: make ``src/`` importable and skip solver tests when Gurobi cannot be used."""
+"""Shared test setup: make ``src/`` importable, check array bounds, skip solver tests when Gurobi cannot be used."""
+import os
 import sys
 from pathlib import Path
 
@@ -7,6 +8,18 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+# Compiled kernels do not check array bounds: an index outside a table writes to unrelated memory and the
+# process may fail much later. The tests therefore compile with bounds checking (set NUMBA_BOUNDSCHECK=0 to
+# turn it off). Numba's on-disk cache does not record the setting, so the checked code gets its own cache.
+# Both variables must be set before numba is imported.
+BOUNDS_CHECKED = os.environ.setdefault("NUMBA_BOUNDSCHECK", "1") == "1"
+if BOUNDS_CHECKED:
+    os.environ["NUMBA_CACHE_DIR"] = str(ROOT / ".pytest_cache" / "numba-boundscheck")
+
+
+def pytest_report_header(config):
+    return f"numba bounds checking: {'on' if BOUNDS_CHECKED else 'off'}"
 
 
 def _gurobi_available():
