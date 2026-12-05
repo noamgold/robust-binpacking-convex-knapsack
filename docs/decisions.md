@@ -73,7 +73,7 @@ the unused deep copy of the Pyomo model also stay for now: they do not change re
 times that the tables report. They are to be removed in separate commits with measurements before and after, once
 the tables of this branch exist.
 
-## 7. The branch is called `develop`
+## 7. The branch keeps the name `TEST`
 
-The local branch `TEST` was renamed to `develop` on 5 December 2026. On GitHub the branch is still `TEST` until the
-owner pushes `develop` and deletes `TEST`.
+The pull request is `TEST` into `main`. The branch was called `develop` locally for a few hours on 5 December 2026
+and renamed back before anything was pushed; some commit messages and result folders of that day say `develop`.

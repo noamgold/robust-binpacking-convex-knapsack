@@ -1,7 +1,7 @@
 # Project guidelines
 
 Code for Goldberg, Poss and Marmor, *Robust Extensible Bin Packing and a Convex Knapsack Problem*. The current work
-is to reproduce Tables 1-4 of the paper with code that is exact, and to bring the branch `develop` into `main`
+is to reproduce Tables 1-4 of the paper with code that is exact, and to bring the branch `TEST` into `main`
 through one pull request.
 
 Read before changing anything: [README.md](README.md) (model and mathematics),
@@ -78,7 +78,7 @@ Read before changing anything: [README.md](README.md) (model and mathematics),
 
 ## Git
 
-- `develop` holds all work (it was called `TEST`); `main` is the authors' branch. No other branches or worktrees
+- `TEST` holds all work; `main` is the authors' branch. No other branches or worktrees
   without approval.
 - Conventional Commits (`fix:`, `test:`, `docs:`, `perf:`, `refactor:`, `feat:`, `chore:`), one logical change per
   commit, with what changed, why, the mathematical impact and the validation in the message.

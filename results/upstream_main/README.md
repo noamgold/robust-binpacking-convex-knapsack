@@ -147,7 +147,7 @@ Other checks of the merged code:
 Files: `<label>_t<k>_m<m>.jsonl` and `.stdout.log` for the labels `merged_upstream_dp`, `merged` and `pre_merge`,
 `summary.json`, and the Table 1 logs and CSV files.
 
-## 4. After the fixes on `develop` (commit `368fb42`)
+## 4. After the fixes on `TEST` (commit `368fb42`)
 
 The same 120 instances with the fixed code, run with `validate_merge.py --label fixed`
 ([20261205_after_fixes](20261205_after_fixes)): no run stops early and none reaches the time limit. The average
