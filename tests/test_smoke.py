@@ -67,3 +67,42 @@ def test_reproduction_scripts_list_fifteen_rows(root, script):
     out = subprocess.run([sys.executable, script, "--dry-run"], cwd=root / "src", capture_output=True, text=True,
                          check=True).stdout
     assert sum(line.startswith("{'m':") for line in out.splitlines()) == 15
+
+
+def test_runner_covers_every_row_of_the_tables():
+    import reproduce_table_1 as t1
+    import reproduce_table_2 as t2
+    import reproduce_table_3 as t3
+    import reproduce_table_4 as t4
+    import run_paper_tables as runner
+
+    counts = {table: len(runner.tasks(table)) for table in (1, 2, 3, 4)}
+    assert counts == {1: 30 * len(t1.PAPER), 2: 10 * len(t2.PAPER), 3: 10 * len(t3.PAPER),
+                      4: len(t4.SHIFT_HOURS) * 2 * len(t4.OMEGAS)}
+    for table in (1, 2, 3, 4):
+        ids = [task["id"] for task in runner.tasks(table)]
+        assert len(set(ids)) == len(ids)
+    # The Table 2 rows with tau1 = 0.01 use the master with variables f[j], as reproduce_table_2.py does by default.
+    assert all(task["paper_version"] == (task["tau1"] == 0.01) for task in runner.tasks(2))
+    assert not any(task["paper_version"] for task in runner.tasks(3))
+
+
+def test_runner_worst_case_equals_reference():
+    import reference as ref
+    import run_paper_tables as runner
+
+    rng = np.random.default_rng(50)
+    for _ in range(200):
+        m, V = int(rng.integers(1, 5)), int(rng.integers(3, 12))
+        load, dev = rng.integers(0, 2 * V, m), rng.integers(0, 6, m)
+        c, Omega = rng.choice([0.5, 1.0, 1.5 / V], m), int(rng.integers(0, 10))
+        assert abs(runner.worst_case_overtime(load, dev, V, c, Omega)
+                   - ref.worst_case_overtime_enumeration(load, dev, V, c, Omega)) < 1e-9
+
+
+def test_table4_actual_rows_equal_the_published_ones():
+    import reproduce_table_4 as t4
+
+    for week in t4.SHIFT_HOURS:
+        for model in (1, 2):
+            assert t4.actual_metrics(week, model) == list(t4.PAPER[(week, "Actual")][model - 1])

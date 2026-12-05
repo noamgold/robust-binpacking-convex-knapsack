@@ -15,3 +15,6 @@ __pycache__/
 /data[0-9]*_[0-9]*_[0-9]*.txt
 /times_[0-9]*_[0-9]*.csv
 *.tmp
+
+# Exports of the commits that a set of table runs uses (recreated by its launch.sh)
+/results/paper_tables/*/code_*/
