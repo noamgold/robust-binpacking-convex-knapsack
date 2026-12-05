@@ -103,8 +103,10 @@ def rebppinit_pyomo(
     m = len(c)
     n = len(a_bar)
 
-    b = np.diff(a_bar)
-    min_abar_diff = b[b > 0].min()
+    # Ordering the bins and the lower bound on Theta treat the bins as interchangeable.
+    if (SYMBREAK or VALIDINEQ or ITEMSYMBREAK) and not np.allclose(c, c[0]):
+        raise ValueError("SYMBREAK, VALIDINEQ and ITEMSYMBREAK need the same overtime cost for every bin")
+
     model = pe.ConcreteModel()
     pe.ConcreteModel.getVal = classmethod(getVal)
     pe.ConcreteModel.getVars = classmethod(getVars)
@@ -157,6 +159,8 @@ def rebppinit_pyomo(
     #    return (mdl.alpha_bar[j] <= 2*V*mdl.y[j])    #### experiment with bound on overfilling - can add this for each scenario as well
     #mdl.indConsB = pe.Constraint(mdl.J,rule=indRuleB)
     model.sumA = sum(model.a_bar[i] for i in model.I)
+    # Largest total deviation of a scenario: the budget, or all deviations if the budget exceeds them.
+    model.maxDev = min(Omega, sum(model.a_hat[i] for i in model.I))
 
     def symbreak(mdl, j):
         return mdl.y[j] >= mdl.y[j+1]
@@ -172,7 +176,7 @@ def rebppinit_pyomo(
         return sum(mdl.z[i,j] for j in range(i+1)) == 1
 
     def overtimeLB(mdl, j):
-        ot = mdl.sumA+mdl.Omega-(j+1)*mdl.V
+        ot = mdl.sumA+mdl.maxDev-(j+1)*mdl.V
         if ot <= 0:
             return pe.Constraint.Skip
         return (1-mdl.y[j+1])*mdl.c[0]*ot <= mdl.theta
@@ -180,7 +184,7 @@ def rebppinit_pyomo(
 
     if ITEMSYMBREAK:
         model.symConsItemA = pe.Constraint(range(1,n),range(1,m), rule=itemSymBreak)
-        model.symConsItemB = pe.Constraint(model.J, rule=itemSymBreakB)         #pe.Constraint(model.I[:-1],model.J, rule=itemSymBreak))
+        model.symConsItemB = pe.Constraint(range(min(n, m)), rule=itemSymBreakB)
 
     if SYMBREAK or VALIDINEQ:
         model.symCons = pe.Constraint(model.J[:-1],rule=symbreak)
