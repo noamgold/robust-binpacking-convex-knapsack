@@ -54,7 +54,6 @@ MIP_START_OR_HINT = 2  # 2: hint, 1: start, 0: none
 
 VIOL_TOL = 1e-3
 INT_TOL = 1e-1
-NZ_TOL = 1e-2
 TAU0 = 0.2
 TAU1 = 0.01
 TIME_LIMIT = 7200
@@ -285,14 +284,13 @@ def convex_pw_knapsack_wrapper(
                 # itemsConstant.add(i)  not needed
     constant = 0
     for i in range(m):
-        if not np.all(p[i, j] <= p[i, j + 1] for j in range(nn - 1)):
-            print(p, b)
-            raise ValueError("nonconvex p")
-        if not np.all(b[i, j] <= b[i, j + 1] for j in range(nn - 1)):
-        # itemsConstant = itemsConstant.difference([i_max])
-        # items = itemsConstant.union(items)
-            raise ValueError("nonconvex b")
-        if p[i, 0] > NZ_TOL:  #and not sos:
+        if np.any(np.diff(p[i]) < 0):
+            raise ValueError("nonconvex p: values of function %d decrease: %s" % (i, p[i]))
+        if np.any(np.diff(b[i]) < 0):
+            raise ValueError("nonconvex b: breakpoints of function %d decrease: %s" % (i, b[i]))
+        # A bin that is over capacity without any deviation has the cost p[i, 0] in every scenario. It is taken
+        # out of the knapsack and added back to the value below, whatever its size.
+        if p[i, 0] > 0:  #and not sos:
             if PAPER_VERSION_FORMULATION:
                 pp[i,2] = max(pp[i,2]-p[i,0],0)
                 pp[i,0] = 0
@@ -304,7 +302,10 @@ def convex_pw_knapsack_wrapper(
             constant += p[i,0]
 
             #itemsConstant.add(i)  not needed
-    if sos or Omega == 0:
+    if Omega <= 0:
+        # Without budget no deviation is possible: the worst case is the nominal overtime in ``constant``.
+        p_star, items, i_max = 0.0, [], -1
+    elif sos:
         if __DEBUG_3:
             p_star_k, items_k, i_max_k = convex_pw_knapsack_omega_dp(pp, bb, Omega, False)  # true
             print("p_star knapsack = ", p_star_k, " items_k=", items_k, " i_max_k=", i_max_k, " constant=", constant)
@@ -324,8 +325,8 @@ def convex_pw_knapsack_wrapper(
                 fullDevSum += a_hat[i]
     remDev = Omega - fullDevSum
     if remDev < 0:
-        print ("Error", Omega, remDev, items, i_max)
-        raise ValueError
+        raise ValueError("the separation solution uses more than the budget: Omega=%s, functions at their "
+                         "upper end %s, pivot %s" % (Omega, list(items), i_max))
     if i_max != -1: #None:
         for i in range(n):
             if z[i,i_max] >= 1 - INT_TOL:
