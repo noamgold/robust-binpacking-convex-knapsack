@@ -571,7 +571,13 @@ def solve_instance(
     while True:
         opt.set_instance(model)
         opt.options["MIPGap"] = gapVal
-        opt.options['TimeLimit'] = int(float(timelimit)-(time.time()-start))
+        # Rebuilding the master can use up the time that is left; Gurobi rejects a negative limit.
+        remaining = int(float(timelimit)-(time.time()-start))
+        if remaining <= 0:
+            print('time limit!')
+            timeL = True
+            break
+        opt.options['TimeLimit'] = remaining
         masterStart = time.time()
         #opt.update()
         #gModel = opt._solver_model
@@ -599,7 +605,8 @@ def solve_instance(
             timeL = True
             break
         elif status != SolverStatus.ok:  # TerminationCondition.optimal: #'optimal':
-            OSError('error occurred, status: {}.  Check model!'.format(status))
+            raise RuntimeError('the master problem was not solved: status {}, termination condition {}'.format(
+                status, results.solver.termination_condition))
 
         p,b,Z = create_sos_instance(a_bar,a_hat,V,c,model)
             # p = np.append(p, np.array([[c[j] * max(f[j] - V, 0), c[j] * max(f[j] - V, 0), c[j] * max(u[j] - V + f[j], 0)]]), axis=0)
@@ -645,8 +652,9 @@ def solve_instance(
         it += 1
 
         rTime = time.time() - start
-        if rTime >= TIME_LIMIT:
+        if rTime >= timelimit:
             print("time limit")
+            timeL = True
             break
         elif p_star <= theta_star + VIOL_TOL or (BRANCH_AND_CUT and MAX_CUTS == math.inf):
             if gapVal == TAU1: #or BRANCH_AND_CUT:
@@ -665,6 +673,12 @@ def solve_instance(
     runTime = time.time() - start
     print(" elapsed time: ", runTime)
     assign = pd.DataFrame(columns=["patient", "shift"])
+    if model.theta.value is None:
+        # The limit was reached before any master solution was found.
+        return assign, timeL, runTime, masterTime, numBins, scenario_num, math.nan, math.nan, model.cuts_added
+    if timeL:
+        # Bins of the last master solution held by the model; the separation did not confirm it.
+        numBins = sum(model.y[j].value for j in model.J)
     for k in model.z.keys():
         if abs(model.z[k].value) > 1e-2:
             assign = pd.concat([assign,pd.DataFrame(np.array([[k[0], k[1]]]), columns=assign.columns)],ignore_index=True)

@@ -111,9 +111,46 @@ def test_different_costs_per_bin(rebpp, monkeypatch):
     run_cases(rebpp, monkeypatch, seed=32, instance=instance)
 
 
+def test_time_limit_before_the_first_master_solve(rebpp, monkeypatch):
+    instance = (np.array([3, 4, 5]), np.array([2, 2, 2]), 8, np.ones(2) * (1.5 / 8), 2)
+    for name, value in SETTINGS.items():
+        monkeypatch.setattr(rebpp, name, value)
+    assign, timeL, _, _, bins, iterations, theta, obj, _ = rebpp.solve_instance(*instance, 0)
+    assert timeL and len(assign) == 0 and iterations == 0 and bins == 0
+    assert np.isnan(theta) and np.isnan(obj)
+
+
+def test_failed_master_solve_is_reported(rebpp, monkeypatch):
+    from types import SimpleNamespace
+
+    from pyomo.opt import SolverStatus, TerminationCondition
+
+    solver = SimpleNamespace(status=SolverStatus.warning, termination_condition=TerminationCondition.infeasible)
+    monkeypatch.setattr(rebpp.opt, "solve", lambda *args, **kwargs: SimpleNamespace(
+        Solution=None, Solver=solver, solver=solver))
+    instance = (np.array([3, 4, 5]), np.array([2, 2, 2]), 8, np.ones(2) * (1.5 / 8), 2)
+    for name, value in SETTINGS.items():
+        monkeypatch.setattr(rebpp, name, value)
+    with pytest.raises(RuntimeError, match="master problem was not solved"):
+        rebpp.solve_instance(*instance, 600)
+
+
 def test_inequalities_need_equal_costs(rebpp, monkeypatch):
     instance = (np.array([3, 4, 5]), np.array([2, 2, 2]), 8, np.array([0.1, 0.2]), 2)
     for name, value in dict(SETTINGS, SYMBREAK=True).items():
         monkeypatch.setattr(rebpp, name, value)
     with pytest.raises(ValueError, match="same overtime cost"):
         rebpp.solve_instance(*instance, 600)
+
+
+@pytest.mark.slow
+def test_time_limit_during_a_run(rebpp, monkeypatch, root):
+    import reproduce_common as rc
+
+    a_bar, _ = rc.read_instance(0, 20, 20)
+    a_bar, a_hat, V, c, Omega = rc.build_instance(a_bar)
+    for name, value in SETTINGS.items():
+        monkeypatch.setattr(rebpp, name, value)
+    assign, timeL, runTime, _, bins, _, theta, _, _ = rebpp.solve_instance(a_bar, a_hat, V, c, Omega, 3)
+    assert timeL and runTime < 30
+    assert len(assign) == len(a_bar) and bins >= 1 and theta >= 0
