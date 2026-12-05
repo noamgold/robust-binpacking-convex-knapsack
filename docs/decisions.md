@@ -56,7 +56,7 @@ Iteration counts depend on the Gurobi version, the thread count and on which of 
 separation returns. The tests therefore check values: the 2PCK optimum, the worst-case cost of an assignment and the
 robust optimum on instances small enough to enumerate (`tests/reference.py`), and exact stopping on a few benchmark
 instances.
-| `HEAD` of this entry | A bin with a gain below 1e-6 (cost per unit below about 1e-6) is no longer treated as having no gain | No (benchmark costs are above 0.0017) |
+| `7490425` (code) | A bin with a gain below 1e-6 (cost per unit below about 1e-6) is no longer treated as having no gain | No (benchmark costs are above 0.0017) |
 
 The `cfc97fb` fix was found because the test suite sometimes crashed at exit after all tests had passed. The tests now
 compile the kernels with array bounds checking, so an index outside a table fails the test that causes it.
