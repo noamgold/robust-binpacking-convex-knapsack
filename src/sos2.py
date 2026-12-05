@@ -374,6 +374,10 @@ def convex_pw_knapsack_profit_dp(
     profit_array = p[:, m - 1].astype(np.int64)
     b_array = b[:, m - 1]
 
+    # Without budget every function stays at zero.
+    if W <= 0:
+        return float(initialP), origIdxs[:0], int(-1)
+
     # Ratio ordering is reused only to build a stable upper bound for profit-state DP width.
     ratios = np.divide(profit_array, b_array)
     indexes = np.argsort(ratios)
@@ -417,18 +421,15 @@ def convex_pw_knapsack_profit_dp(
         # Profit 0 is the state in which only the pivot receives budget.
         p_min = 0
 
-        if min(np.delete(b_array, i)) > W:
+        if n > 1 and min(np.delete(b_array, i)) > W:
             p_max = 0
 
-        # Enumerate candidate profit states and test whether residual capacity
-        # can host the distinguished piecewise item.
+        # Enumerate candidate profit states of the other items and give the pivot
+        # the budget they leave, at most its length u_i.
         for pp in range(p_min, p_max + 1):
-            # Feasibility filters:
-            # 1) backbone solution must fit capacity,
-            # 2) residual capacity must not exceed pivot's terminal breakpoint.
-            if B[pp] > W or W - B[pp] > b_array[i]:
+            if B[pp] > W:
                 continue
-            merged_val = float(pp) + p_eval(b[i, :], p[i, :], W - B[pp])
+            merged_val = float(pp) + p_eval(b[i, :], p[i, :], min(W - B[pp], b_array[i]))
             if merged_val > max_val:
                 max_val = merged_val
                 p_best = pp

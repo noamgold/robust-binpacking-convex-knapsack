@@ -82,10 +82,16 @@ def P_upper_bound(
         weight = w_array[index]
         profit = p_array[index]
 
+        # Items without profit add nothing; items without weight are always taken.
+        if profit <= 0:
+            continue
+        if weight <= 0:
+            p_bar += profit
+            continue
+
         if curr_total_weight + weight < W:
-            if profit > 0:
-                curr_total_weight += weight
-                p_bar += profit
+            curr_total_weight += weight
+            p_bar += profit
 
         else:
             remaining_space = W - curr_total_weight

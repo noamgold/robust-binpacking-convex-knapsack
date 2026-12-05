@@ -40,6 +40,18 @@ def test_omega_dp_solution_attains_its_value(kind):
     assert not wrong_solution, "%d of %d wrong, first: %s" % (len(wrong_solution), CASES, wrong_solution[0])
 
 
+@pytest.mark.parametrize("kind", ["general", "table1"])
+def test_profit_dp_value_is_optimal(kind):
+    wrong_value, _ = failures(kind, sos2.convex_pw_knapsack_profit_dp, seed=12, integer_profits=True)
+    assert not wrong_value, "%d of %d wrong, first: %s" % (len(wrong_value), CASES, wrong_value[0])
+
+
+@pytest.mark.parametrize("kind", ["general", "table1"])
+def test_profit_dp_solution_attains_its_value(kind):
+    _, wrong_solution = failures(kind, sos2.convex_pw_knapsack_profit_dp, seed=13, integer_profits=True)
+    assert not wrong_solution, "%d of %d wrong, first: %s" % (len(wrong_solution), CASES, wrong_solution[0])
+
+
 @pytest.mark.gurobi
 @pytest.mark.parametrize("kind", ["general", "equal", "table1"])
 def test_sos2_model_value_and_solution(kind):
