@@ -38,6 +38,8 @@ VALIDINEQ = True  # m inequalities added during initialization
 SYMBREAK = True  # symmetry breaking by ordering bins
 ITEMSYMBREAK = False  # symmetry breaking by ordering equal-sized bins
 # With SYMBREAK: if no more bins are opened than now, Theta is at least its current value (False here, True on main).
+# Only valid if the master is solved to optimality: with a positive gap the current Theta can be above the
+# minimum for that number of bins, and the cut then excludes the optimum (tests/test_algorithm1.py).
 MONOTONICITY_CUT = False
 BRANCH_AND_CUT = False
 NO_VAR_GEN = False
@@ -517,7 +519,9 @@ def create_sos_instance(
             p[j, 1] = c[j] * max(f[j] - V, 0)  # 0 if started neg
             # p[j,2] = c[j] * max(u[j] - V + f[j], 0)
             p[j, 2] = c[j] * (b[j, 2] - b[j, 1] + max(f[j] - V, 0))
-            if abs(p[j, 2]) <= EPS:  # if b[j,1]=u[j] < f[j] - V
+            # A bin that cannot reach overtime has no gain; it is passed as an all-zero function. The test is
+            # exact, so that a small cost c[j] is not mistaken for no gain.
+            if p[j, 2] <= 0:
                 b[j, 1] = 0
                 b[j, 2] = 0
             assert p[j, 2] >= p[j, 1]

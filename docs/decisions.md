@@ -56,9 +56,15 @@ Iteration counts depend on the Gurobi version, the thread count and on which of 
 separation returns. The tests therefore check values: the 2PCK optimum, the worst-case cost of an assignment and the
 robust optimum on instances small enough to enumerate (`tests/reference.py`), and exact stopping on a few benchmark
 instances.
+| `HEAD` of this entry | A bin with a gain below 1e-6 (cost per unit below about 1e-6) is no longer treated as having no gain | No (benchmark costs are above 0.0017) |
 
-The last fix was found because the test suite sometimes crashed at exit after all tests had passed. The tests now
+The `cfc97fb` fix was found because the test suite sometimes crashed at exit after all tests had passed. The tests now
 compile the kernels with array bounds checking, so an index outside a table fails the test that causes it.
+
+**Known and not fixed: `MONOTONICITY_CUT`.** The cut assumes that the master was solved to optimality. With a
+positive gap tau0 it can exclude the optimum; `tests/test_algorithm1.py` has an instance (expected failure) on
+which Algorithm 1 then returns 2.7727 instead of 2.5455. The switch is off here and in the reproduction scripts,
+and on by default on `main`. Changing the cut is a mathematical change and is left to the authors.
 
 ## 6. No restructuring before the tables are reproduced
 

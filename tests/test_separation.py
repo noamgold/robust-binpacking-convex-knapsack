@@ -68,6 +68,11 @@ def test_different_costs_per_bin(rebpp):
     run_cases(rebpp, seed=22, cost=lambda rng, m, V: rng.integers(1, 6, m) / (4.0 * V))
 
 
+def test_tiny_and_mixed_costs(rebpp):
+    # Costs down to 1e-7: a gain below 1e-6 is still a gain.
+    run_cases(rebpp, seed=25, cost=lambda rng, m, V: rng.choice([1e-7, 0.003, 1.0, 7.0], m))
+
+
 def test_no_budget(rebpp):
     run_cases(rebpp, seed=23, budget=lambda a_hat: 0)
 

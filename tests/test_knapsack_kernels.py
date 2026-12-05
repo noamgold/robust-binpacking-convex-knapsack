@@ -107,7 +107,6 @@ def test_profit_upper_bound_is_valid():
         n = int(rng.integers(1, 7))
         p = rng.integers(0, 9, n).astype(np.int64)
         w = rng.integers(0, 8, n).astype(np.int64)  # weights of zero occur for functions that cannot gain
-        p[w == 0] = 0
-        W = int(rng.integers(1, 20))
+        W = int(rng.integers(0, 20))  # includes no capacity, and items without weight that still have profit
         best = max(sum(p[list(s)]) for s in subsets(n) if sum(w[list(s)]) <= W)
         assert knapsack.P_upper_bound(w, p, W) >= best

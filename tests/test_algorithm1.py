@@ -90,6 +90,23 @@ def test_optimum_is_found(rebpp, monkeypatch, name):
     run_cases(rebpp, monkeypatch, seed=30, **VARIANTS[name])
 
 
+def test_cuts_without_new_variables_are_used(rebpp, monkeypatch):
+    calls = []
+    add_cut = rebpp.add_cut
+    monkeypatch.setattr(rebpp, "add_cut", lambda *args: (calls.append(1), add_cut(*args))[1])
+    instance = (np.array([2, 5, 6, 7]), np.array([1, 2, 3, 3]), 11, np.ones(3) * (1.5 / 11), 4)
+    result = solve(rebpp, monkeypatch, instance, NO_VAR_GEN=True)
+    assert not problems(rebpp, instance, result)
+    assert result["iterations"] > 0 and len(calls) == result["iterations"]
+
+
+@pytest.mark.xfail(strict=True, reason="MONOTONICITY_CUT is not valid when a master is accepted with a positive gap")
+def test_monotonicity_cut_with_a_positive_first_gap(rebpp, monkeypatch):
+    instance = (np.array([2, 5, 6, 7]), np.array([1, 2, 3, 3]), 11, np.ones(3) * (1.5 / 11), 4)
+    result = solve(rebpp, monkeypatch, instance, SYMBREAK=True, MONOTONICITY_CUT=True, TAU0=0.4, TAU1=0.0)
+    assert not problems(rebpp, instance, result)
+
+
 def test_two_phase_gaps_reach_the_final_gap(rebpp, monkeypatch):
     # tau0 = 0.4 followed by tau1 = 0: the second phase must still end at the optimum.
     run_cases(rebpp, monkeypatch, seed=31, TAU0=0.4, TAU1=0.0)
