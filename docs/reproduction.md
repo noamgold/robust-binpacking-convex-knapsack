@@ -34,18 +34,61 @@ The manuscript and the repository do not state the following; the values used ar
    master solve) differ from the paper in some cells. Without the solver version, thread count and gap of the
    published runs, or the published schedules themselves, equal numbers cannot be expected.
 
-## Runs of 5 December 2026: all tables (in progress)
+## Status per table
 
-Folder `results/paper_tables/20261205/` (its README explains how to follow and continue the runs).
+| Table | Protocol verified | Published values reproduced | Changed on `TEST` |
+|---|---|---|---|
+| 1 | Instances, seeds, time limit and aggregation: yes, from the authors' script. Threads: the manuscript says one, the script and the published times use Gurobi's default (the authors' note: logged CPU time about 32 times the elapsed time). | With the script's protocol: yes, all 9 rows (38 runs at the limit, the same number in every row; times within a few percent). With one thread: runs in progress. | Values: no. DP times: runs in progress. |
+| 2 | Yes, from the authors' script (no inequalities; master with `f[j]` for tau1 = 0.01). | By `main`: yes on the 6 rows finished (m = 20, 30 with tau1 = 0.05); the other 9 rows are running. | Yes: exact stopping, other iteration counts. |
+| 3 | Yes, from the authors' script. | By `main`: yes on the 6 rows finished; the other 9 rows are running. | Yes, as Table 2. |
+| 4 | No: shift lengths are inferred, gaps, inequalities and time limit are assumed. | Actual rows: 6 of 6. Nominal: 4 of 6. Robust: 3 of 18. | Not comparable: `main` has no code for the table. |
 
-- **Candidate:** this branch at commit `28bf936`, all four tables.
-- **Baseline:** `main` at `25ef433`, Tables 2 and 3, because the correctness fixes change those results. Table 1 does
-  not depend on the fixes and is run with the candidate only. `main` has no Table 4 code.
-- Three queues run side by side, each with one Gurobi process (default threads, at most 32), on a shared 96-core
-  machine. Times are therefore comparable between candidate and baseline only roughly, and with the paper only as an
-  order of magnitude.
-- Expected duration by the published times: about 2.3 days. `results/paper_tables/20261205/tables.md` is generated
-  from the finished runs and shows unfinished rows as such.
+Results that depend on confirmation by the authors: all nominal and robust cells of Table 4; which thread count
+Table 1 is meant to report; which code the tables of the paper are meant to describe.
+
+## Protocol of the runs
+
+**Serial runs (the ones to report), `results/paper_tables/20261205_serial/`.** One solver job at a time, started
+5 December 2026 20:37 UTC, in this order: Table 2 with `TEST` and then `main`; Table 3 with `TEST` and then `main`;
+Table 1 with `TEST` and one Gurobi thread; the two DPs of Table 1 with `main` (its SOS2 model is the same as on
+`TEST`). `TEST` is at `791aa6b`, `main` at `25ef433`; `CODE_TREES` in that folder holds the Git tree hashes of `src/` and
+`data/` of both, which identify the code independently of commit IDs. Expected duration by the published times:
+about 7 days. `tables.md` in that folder is generated from the finished runs and marks unfinished rows.
+
+- Machine: AMD EPYC 9655P, 96 cores and 192 threads, 754 GB, Ubuntu 24.04; Python 3.12.3, Gurobi 13.0.3, Pyomo 6.10.1
+  (per label in `environment.jsonl`). The machine is shared; every record holds the load average at its start and
+  end.
+- Gurobi's default on this machine is 32 threads. Tables 2 and 3 use it, as the authors' scripts do.
+- Time limits: 1800 s (Table 1, SOS2 only) and 7200 s (Tables 2-4). Avg and Max are over the runs that ended before
+  the limit, Avg w/lim over all runs, as in the authors' scripts.
+
+**Table 1, protocol of the authors' script (default threads), `results/test_verification/table1/`.** Run on
+2-3 November 2026 with commit `a49bb8d`, alone on the machine, by the Table 1 block of `sos2.py`. It covers all 270
+instances (and the 90 of the n = 50 block). The SOS2 model and the instance generator of that commit are identical to
+the current ones; the profit DP has changed since (section 1.5 of [changes_vs_main.md](changes_vs_main.md)), so its
+DP times are those of the earlier code. Shown in the generated table as "script protocol, earlier run". Result: 38
+SOS2 runs at the limit, as published, with the same number in each of the 9 rows; Avg w/l within 0.8% of the
+published values in every row.
+
+**Parallel runs (superseded for timing), `results/paper_tables/20261205/`.** Three queues side by side from 19:31 to
+20:36 UTC with `TEST` at `28bf936` (the same algorithm code as `791aa6b`): Table 4 complete; 61, 89 and 65 runs of
+Tables 2, 3 and 1. They were stopped in favour of the serial runs. Iterations and objective of the runs that exist in
+both sets are identical so far, and the run times of the parallel set are about 4% higher. Table 4 reports no run
+times and no run reached its limit, so its results are taken from this set.
+
+## Row-level comparison
+
+Generated from the records, not transcribed:
+
+- Tables 1-3: [results/paper_tables/20261205_serial/tables.md](../results/paper_tables/20261205_serial/tables.md) and
+  the CSV files next to it (`table<k>_<label>.csv`); records in `<label>/records/`.
+- Table 4: [results/paper_tables/20261205/tables.md](../results/paper_tables/20261205/tables.md), records in
+  `candidate/records/t4_*.json`.
+
+To regenerate: `python src/make_paper_tables.py --out results/paper_tables/20261205_serial --table1-script-times
+results/test_verification/table1`.
+
+## Table 4
 
 **Table 4 with the candidate is finished** (24 runs; none at the time limit, the longest 723 s; every run stops at
 the exact worst case). Each cell is utilization Avg / Min (%) and overtime Avg / Max (minutes):
@@ -148,7 +191,7 @@ One pass over Tables 1-3 takes about 90 hours of run time. It is the sum of 570 
 
 ## Open points
 
-- The full runs are in progress; rows without results are open until `tables.md` shows them.
+- The serial runs are in progress; rows without results are open until the generated `tables.md` shows them.
 - Table 4: the three details above.
 - The average iterations of `main` differ from the published ones in 7 of the 12 cheap rows by up to 1.7. Whether the
   Gurobi version explains this (13.0.3 here) has not been tested.
