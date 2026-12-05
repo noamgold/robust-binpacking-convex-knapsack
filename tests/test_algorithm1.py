@@ -80,6 +80,8 @@ VARIANTS = {
     "SOS2 separation": dict(SOS_SOLVE=True),
     "MIP start": dict(MIP_START_OR_HINT=1),
     "no warm start": dict(MIP_START_OR_HINT=0),
+    "cuts without new variables": dict(NO_VAR_GEN=True),
+    "branch and cut": dict(BRANCH_AND_CUT=True),
 }
 
 

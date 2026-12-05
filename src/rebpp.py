@@ -31,7 +31,7 @@ from pyomo.opt import SolverStatus, TerminationCondition, SolutionStatus
 import math
 import time
 from numba import jit
-from typing import Any, List, Tuple
+from typing import Any, List, Optional, Tuple
 
 VALIDINEQ2 = False  # inequalities added dynamically
 VALIDINEQ = True  # m inequalities added during initialization
@@ -215,10 +215,10 @@ def add_cut(mdl: Any, a_bar: np.ndarray, a: np.ndarray) -> None:
                 if mdl.z[i, j].value >= 1 - INT_TOL:
                     binItems.append(i)
                     filledCapacity += a_bar[i] + a[i]
-        if filledCapacity > V:
-            sum_expression -= c[j] * V * mdl.y[j]
+        if filledCapacity > mdl.V:
+            sum_expression -= mdl.c[j] * mdl.V * mdl.y[j]
             for i in binItems:
-                sum_expression += c[j] * (a_bar[i] + a[i]) * mdl.z[i, j]
+                sum_expression += mdl.c[j] * (a_bar[i] + a[i]) * mdl.z[i, j]
     cons = mdl.scuts.add(sum_expression <= mdl.theta)
     if DEBUG_INEQ_NOVAR:
         print("found cut, theta: ", mdl.theta.value)
@@ -233,9 +233,14 @@ def update_rebpp_pyomo(
     c: np.ndarray,
     a: np.ndarray,
     scenario_num: int,
-    no_var: bool = NO_VAR_GEN,
+    no_var: Optional[bool] = None,
 ) -> Tuple[Any, Any]:
-    r"""Add scenario-indexed constraints to the finite master model."""
+    r"""Add scenario-indexed constraints to the finite master model.
+
+    ``no_var`` selects the cut without new variables; ``None`` uses the module switch ``NO_VAR_GEN``.
+    """
+    if no_var is None:
+        no_var = NO_VAR_GEN
     if __DEBUG_2:
         print("scenario_num: ", scenario_num)
     m = len(a_bar)
@@ -435,8 +440,8 @@ def my_callback(cb_m: Any, cb_opt: Any, cb_where: int) -> None:
             print(mmodel.getVars())
         Z = callback_helper(mmodel,model)
         pp, bb, _ = create_sos_instance(model.a_bar, model.a_hat, model.V, model.c, [], Z)
-        p_star, a, constant = convex_pw_knapsack_wrapper(pp, bb, model.Omega, Z, model.a_hat)
-        if p_star > thetaVal + INT_TOL:
+        p_star, a, constant = convex_pw_knapsack_wrapper(pp, bb, model.Omega, Z, model.a_hat, SOS_SOLVE)
+        if p_star > thetaVal + VIOL_TOL:
             cons = add_cut_two(Z, model.a_bar, a, model.V, model.c, model)
             if DEBUG_CB:
                 print("found cut, p_star: ", p_star, " theta: ", thetaVal)
@@ -546,6 +551,10 @@ def solve_instance(
     global opt
     opt.set_instance(model,symbolic_solver_labels=True)
 
+    # The solver object is shared by all runs of a process; drop what an earlier branch-and-cut run set.
+    for name in ('LazyConstraints', 'Presolve', 'DisplayInterval'):
+        if name in opt.options:
+            del opt.options[name]
     if BRANCH_AND_CUT or VALIDINEQ2:
         #opt.set_gurobi_param('PreCrush', 1)
         #opt.set_gurobi_param('LazyConstraints', 1)
