@@ -9,7 +9,7 @@ and overtime coefficient ``c = 1.5/V``.  The input files are under
 The driver records the runtime statistics reported in the REBP experiments.
 """
 
-from rebpp import rebppinit_pyomo, print_sol, solve_instance
+from rebpp import solve_instance, TAU0, TAU1
 import numpy as np
 import pandas as pd
 import math
@@ -104,6 +104,7 @@ for sz in num_items:
     print(" & {t1:.1f} & {t2:.1f} & {t3:.1f} & {t4:.1f} & {t5:.1f} & {t6:} & {t9:} ".format(t1=stat.mean(runTimes),t2=max(runTimes),t3=stat.mean(masterTimes), t4=max(masterTimes), t5=stat.mean(runIter), t6=max(runIter), t9=num_tests - len(runTimesWoTL)))
     print("Average bins: {t7:.1f}".format(t7=stat.mean(runBins)))
     print("Maximum bins: {t8:}".format(t8=max(runBins)))
-    print(" & ", stat.mean(runTimesWoTL), " & ", max(runTimesWoTL), " & ", stat.mean(masterTimesWoTL), " & ", max(masterTimesWoTL))
+    # Row in the layout of the paper's tables: m, tau0, tau1, Avg, Max, Avg w/lim, iterations Avg and Max, Limit.
+    print(sz , "&", TAU0, " & ", TAU1, " & ", f"{stat.mean(runTimesWoTL):.2f}", " & ", f"{max(runTimesWoTL):.2f}", " & ", f"{stat.mean(runTimes):.2f}", " & ", f"{stat.mean(runIter):.2f}", " & ", max(runIter), " & ", num_tests - len(runTimesWoTL))
 
     print("cuts_added: ", cuts_added)

@@ -19,7 +19,7 @@ import sys
 import math
 import random
 import pandas as pd
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 # Keep quicksum-based debug print lines compatible with the historical main block.
 quicksum = np.sum
@@ -66,13 +66,14 @@ def sos2(p: np.ndarray, b: np.ndarray, B: int) -> Tuple[float, List[int], int, f
 
 
 def sos2_gurobi(
-    p: np.ndarray, b: np.ndarray, B: int
+    p: np.ndarray, b: np.ndarray, B: int, threads: Optional[int] = None
 ) -> Tuple[float, List[int], int, float, float]:
     """Solve the SOS2 model with Gurobi through Pyomo.
 
     ``p``: profit matrix of shape ``(n, m)``.
     ``b``: breakpoint/weight matrix of shape ``(n, m)``.
     ``B``: total capacity bound, corresponding to ``Omega``.
+    ``threads``: Gurobi ``Threads`` parameter; ``None`` keeps Gurobi's default.
     """
     # Input matrices are expected as n items x m breakpoints.
     n, m = p.shape
@@ -110,6 +111,8 @@ def sos2_gurobi(
     # Solve formulation (16) with Gurobi's SOS2 branching implementation.
     opt = pe.SolverFactory("gurobi_direct")
     opt.options["TimeLimit"] = TIMELIMIT
+    if threads is not None:
+        opt.options["Threads"] = threads
 
     grb_start_process = time.process_time()
     grb_start_elapsed = time.time()
@@ -390,8 +393,6 @@ def convex_pw_knapsack_profit_dp(
         pi = profit_array[i]
         profit_array[i] = 0
         skip_idx = i
-        # Recompute bound after temporary exclusion of candidate pivot item i.
-        Pmaxi = P_upper_bound(b_array, profit_array, W, reversed_indexes)
 
         if i == 0 or i == n - 1:
             skip_idx = -1
@@ -413,10 +414,11 @@ def convex_pw_knapsack_profit_dp(
 
         profit_array[i] = pi
         p_max = Pmax
-        p_min = 1
+        # Profit 0 is the state in which only the pivot receives budget.
+        p_min = 0
 
         if min(np.delete(b_array, i)) > W:
-            p_max = 1
+            p_max = 0
 
         # Enumerate candidate profit states and test whether residual capacity
         # can host the distinguished piecewise item.

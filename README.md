@@ -62,6 +62,9 @@ src/
 	sos2.py           SOS2 model and convex-knapsack DP algorithms
 	rebpp.py          REBP master, separation, and scenario generation
 	rbptest_grb.py    REBP runtime benchmark driver
+	reproduce_table_1.py, reproduce_table_2.py, reproduce_table_3.py
+	                  Scripts from main that run the rows of Tables 1-3 with explicit settings
+	reproduce_common.py  Shared driver of reproduce_table_2.py and reproduce_table_3.py
 data/
 	30/, 60/, 90/    Song et al. benchmark instance families
 	README.md         Canonical repository documentation
@@ -326,6 +329,19 @@ These tables correspond to `src/rbptest_grb.py` and `rebpp.solve_instance`. Tabl
 
 The paper reports that symmetry breaking and inequality (5) can substantially reduce runtime, especially on harder instances. In code, the relevant controls are `SYMBREAK`, `VALIDINEQ`, and `ITEMSYMBREAK`; `GAPVAL1` and `GAPVAL2` correspond to the two-stage master optimality gaps $\tau_0$ and $\tau_1$ in Algorithm 1.
 
+### Reproduction scripts from `main`
+
+`src/reproduce_table_1.py`, `src/reproduce_table_2.py` and `src/reproduce_table_3.py` were written by the authors on the `main` branch. They set every parameter of a table row explicitly instead of relying on hand-edited constants, and print the published values next to the measured ones. Run them from `src/`; results are written to `src/reproduce_out/`.
+
+```bash
+cd src
+../.venv/bin/python reproduce_table_2.py --tau1 0.05 --m 20 30   # a subset of the rows
+../.venv/bin/python reproduce_table_3.py --ineq 4,5 --tau1 0.05
+../.venv/bin/python reproduce_table_1.py --n 100 --R 100
+```
+
+On this branch the scripts use this branch's names (`TAU0`, `TAU1`, `convex_pw_knapsack_omega_dp`, `convex_pw_knapsack_profit_dp`) and its corrected weight-indexed DP. The weight-indexed DP on `main` never assigns the whole budget to one bin, and the published iteration counts of Tables 2 and 3 were obtained with it. Iteration counts from this branch can therefore differ from the published ones; `main` reproduces them.
+
 ### Table 4: Surgery case study
 
 Table 4 compares actual, nominal, and robust schedules for Weeks 3, 7, and 8 under two prediction models, V1 and V2. The quantities are utilization and overtime summaries, evaluated over daily schedules. The model inputs are the case-study vectors $\bar a$, $\hat a$, the shift length $V$, and percentile-derived $\Omega$ values (477, 721, and 971).
@@ -413,9 +429,13 @@ their runtime interfaces are solver-specific.
 The following switches in `rebpp.py` are experiment controls rather than
 independent algorithms: `VALIDINEQ2`, `BRANCH_AND_CUT`, `NO_VAR_GEN`,
 `SOS_SOLVE`, `MIP_START_OR_HINT`, `DEBUG_CB`, `DEBUG_CB_0`, `DEBUG_CB_2`,
-`DEBUG_INEQ_NOVAR`, and `ITEMSYMBREAK`. They are retained because they define
+`DEBUG_INEQ_NOVAR`, `ITEMSYMBREAK`, `MONOTONICITY_CUT`, and
+`PAPER_VERSION_FORMULATION`. They are retained because they define
 the paper's computational variants, but several are disabled in the default
-configuration. They should not be removed without first checking whether a
+configuration. `PAPER_VERSION_FORMULATION` selects the master with the extra
+variables `f[j]` that the authors used for the Table 2 rows with
+$\tau_1 = 0.01$; it and `MONOTONICITY_CUT` are off by default on this branch
+and on by default on `main`. They should not be removed without first checking whether a
 reported experiment depends on them.
 
 The module imports `pyscipopt` for historical compatibility, but the active

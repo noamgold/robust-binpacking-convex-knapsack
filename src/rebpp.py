@@ -37,8 +37,13 @@ VALIDINEQ2 = False  # inequalities added dynamically
 VALIDINEQ = True  # m inequalities added during initialization
 SYMBREAK = True  # symmetry breaking by ordering bins
 ITEMSYMBREAK = False  # symmetry breaking by ordering equal-sized bins
+# With SYMBREAK: if no more bins are opened than now, Theta is at least its current value (False here, True on main).
+MONOTONICITY_CUT = False
 BRANCH_AND_CUT = False
 NO_VAR_GEN = False
+# Master with extra variables f[j] and the matching constant shift in the separation, as used for the paper's
+# Table 2 rows with tau1 = 0.01 (False here, True on main).
+PAPER_VERSION_FORMULATION = False
 #
 SOS_SOLVE = False
 MIP_START_OR_HINT = 2  # 2: hint, 1: start, 0: none
@@ -49,6 +54,7 @@ MIP_START_OR_HINT = 2  # 2: hint, 1: start, 0: none
 
 VIOL_TOL = 1e-3
 INT_TOL = 1e-1
+NZ_TOL = 1e-2
 TAU0 = 0.2
 TAU1 = 0.01
 TIME_LIMIT = 7200
@@ -117,7 +123,9 @@ def rebppinit_pyomo(
 
     model.sn = pe.Param(initialize = 1,domain=pe.NonNegativeIntegers,mutable=True)
     #mdl.scenarios = pe.Set(initialize=mdl.sn[])
-    model.alpha_bar = pe.Var(model.J,domain=pe.NonNegativeReals,dense=False, bounds=(0,BOUND_OVERFILL))
+    model.alpha_bar = pe.Var(model.J,domain=pe.NonNegativeReals)
+    if PAPER_VERSION_FORMULATION:
+        model.f = pe.Var(model.J,domain=pe.NonNegativeReals)
     model.alpha = pe.Var(model.J,pe.NonNegativeIntegers,domain=pe.NonNegativeReals,bounds=(0,BOUND_OVERFILL),dense=False)
 
     def assignRule(mdl,i):
@@ -127,8 +135,16 @@ def rebppinit_pyomo(
 
     def capacityRule(mdl, j):
         # Eq. (1d): nominal load plus scenario deviation is extensible.
+        if PAPER_VERSION_FORMULATION:
+            return sum(a_bar[i]*mdl.z[i, j] for i in mdl.I) <= mdl.f[j]
         return sum(a_bar[i]*mdl.z[i, j] for i in mdl.I) <= V*mdl.y[j]+mdl.alpha_bar[j]
     model.capacityCons = pe.Constraint(model.J, rule=capacityRule)
+
+    if PAPER_VERSION_FORMULATION:
+        # f[j] carries the nominal load of bin j into Eq. (1d) and into every scenario constraint.
+        def capacityRule2(mdl, j):
+            return mdl.f[j] <= V*mdl.y[j]+mdl.alpha_bar[j]
+        model.capacityCons2 = pe.Constraint(model.J, rule=capacityRule2)
 
     def indRule(mdl,i,j):
         # Eq. (1c): assignments imply an opened bin.
@@ -225,8 +241,19 @@ def update_rebpp_pyomo(
         add_cut(mdl,a_bar,a)
     else:
         for j in mdl.J:
-            cons = mdl.scuts.add(sum(mdl.z[i, j] * (a_bar[i] + a[i]) for i in mdl.I) <= V * mdl.y[j] + mdl.alpha[j, scenario_num])
+            if PAPER_VERSION_FORMULATION:
+                cons = mdl.scuts.add(mdl.f[j] + sum(mdl.z[i, j] * a[i] for i in mdl.I) <= V * mdl.y[j] + mdl.alpha[j, scenario_num])
+            else:
+                cons = mdl.scuts.add(sum(mdl.z[i, j] * (a_bar[i] + a[i]) for i in mdl.I) <= V * mdl.y[j] + mdl.alpha[j, scenario_num])
         con = mdl.scuts.add(sum(c[j] * mdl.alpha[j, scenario_num] for j in mdl.J) <= mdl.theta)
+        if SYMBREAK and MONOTONICITY_CUT:
+            # First closed bin of the current solution (bins are ordered by SYMBREAK).
+            jmaxp1 = 0
+            for j in mdl.J:
+                if mdl.y[j].value < INT_TOL:
+                    jmaxp1 = j
+                    break
+            conn = mdl.scuts.add(mdl.theta.value*(1-mdl.y[jmaxp1]) <= mdl.theta)
     return mdl, mdl.alpha
 
 def convex_pw_knapsack_wrapper(
@@ -265,25 +292,28 @@ def convex_pw_knapsack_wrapper(
         # itemsConstant = itemsConstant.difference([i_max])
         # items = itemsConstant.union(items)
             raise ValueError("nonconvex b")
-        if p[i, 0] > INT_TOL:  #and not sos:
-            pp[i,2] = max(pp[i,2]-p[i,0],0)
-                # print("p_star sos = ", p_star, " items=",items, " i_max=", i_max, " p_star_2=", p_star_2, " i_max_2=", i_max_2, " constant=", constant)
-            pp[i,0] = 0
-            pp[i,1] = 0
+        if p[i, 0] > NZ_TOL:  #and not sos:
+            if PAPER_VERSION_FORMULATION:
+                pp[i,2] = max(pp[i,2]-p[i,0],0)
+                pp[i,0] = 0
+                pp[i,1] = 0
+            else:
+                pp[i,2] = pp[i,2]-p[i,0]
+                pp[i,0] = 0
+                pp[i,1] = pp[i,1]-p[i,0]
             constant += p[i,0]
 
             #itemsConstant.add(i)  not needed
-    if sos:
+    if sos or Omega == 0:
         if __DEBUG_3:
             p_star_k, items_k, i_max_k = convex_pw_knapsack_omega_dp(pp, bb, Omega, False)  # true
             print("p_star knapsack = ", p_star_k, " items_k=", items_k, " i_max_k=", i_max_k, " constant=", constant)
-        _star, items, i_max, _, _ = sos2_gurobi(pp, bb, Omega)
+        p_star, items, i_max, _, _ = sos2_gurobi(pp, bb, Omega)
         if __DEBUG_0:
             print("p_star sos = ", p_star, " items=", items, " i_max=", i_max)
 
     else:
-        if Omega > 0:
-            p_star, items, i_max = convex_pw_knapsack_omega_dp(pp,bb,Omega) #,True) # true since y intercept is nonzero
+        p_star, items, i_max = convex_pw_knapsack_omega_dp(pp,bb,Omega) #,True) # true since y intercept is nonzero
     #itemsConstant = itemsConstant.difference([i_max])
     #items = itemsConstant.union(items)
     fullDevSum = 0
@@ -507,7 +537,7 @@ def solve_instance(
     model = rebppinit_pyomo(a_bar, a_hat, V, c,Omega)
     #model.Omega = Omega
 
-    print("solving.. Tau0=", TAU0, " Tau1=", TAU1, " Cuts: ", BRANCH_AND_CUT)
+    print("solving.. Tau0=", TAU0, " Tau1=", TAU1, " Cuts: ", BRANCH_AND_CUT, " Sym break: ", SYMBREAK, " Valid ineq:", VALIDINEQ)
     global opt
     opt.set_instance(model,symbolic_solver_labels=True)
 
