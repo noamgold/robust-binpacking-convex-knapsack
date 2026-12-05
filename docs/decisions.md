@@ -66,6 +66,14 @@ positive gap tau0 it can exclude the optimum; `tests/test_algorithm1.py` has an 
 which Algorithm 1 then returns 2.7727 instead of 2.5455. The switch is off here and in the reproduction scripts,
 and on by default on `main`. Changing the cut is a mathematical change and is left to the authors.
 
+## 5a. Table 4 is run with assumed settings
+
+`src/reproduce_table_4.py` takes the inputs from the `__main__` block of `rebpp.py` and the evaluation on the actual
+durations from the earlier study in `results/test_verification`. Shift lengths of 8, 10 and 7 hours reproduce the six
+"Actual" rows exactly. The gaps, inequalities and time limit are not stated anywhere and are the defaults of
+`rebpp.py`. The published robust and nominal rows are therefore not expected to be matched cell by cell
+([reproduction.md](reproduction.md)).
+
 ## 6. No restructuring before the tables are reproduced
 
 The files keep their names, functions and module-level switches. The per-iteration rebuild of the Gurobi model and

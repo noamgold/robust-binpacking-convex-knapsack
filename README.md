@@ -74,6 +74,9 @@ src/
 	reproduce_table_1.py, reproduce_table_2.py, reproduce_table_3.py
 	                  Scripts from main that run the rows of Tables 1-3 with explicit settings
 	reproduce_common.py  Shared driver of reproduce_table_2.py and reproduce_table_3.py
+	reproduce_table_4.py Case study of Table 4
+	run_paper_tables.py  All rows of Tables 1-4, one process per instance, resumable, with logs
+	make_paper_tables.py Tables 1-4 from the records of run_paper_tables.py, next to the published values
 tests/               Tests against enumeration on small instances (pytest)
 docs/                Architecture, reproduction status, decisions
 data/
