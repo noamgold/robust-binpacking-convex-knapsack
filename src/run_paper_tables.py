@@ -10,7 +10,7 @@ expensive one by the published times.
 
 Settings: Tables 2 and 3 use reproduce_common.configure_rebpp of SRC, exactly as reproduce_table_2.py and
 reproduce_table_3.py (including the master with variables f[j] for the Table 2 rows with tau1 = 0.01); Table 1 follows
-reproduce_table_1.py; Table 4 follows reproduce_table_4.py. Differences to those scripts, none of which is timed:
+reproduce_table_1.py (with --threads 1 for the protocol of the manuscript); Table 4 follows reproduce_table_4.py. Differences to those scripts, none of which is timed:
 the Numba code is compiled before the run, Gurobi's log of every master solve is written to the log, and after a
 run of Algorithm 1 the exact worst-case overtime cost of the returned assignment is computed and recorded.
 """
@@ -147,15 +147,20 @@ def run_table1(task):
     sos2.TIMELIMIT = 1800
     p, b, W, _, _ = t1.generate_all()[(task["n"], task["R"])][task["i"] - 1]
     warm_up(sos2)
-    sos_val, _, _, sos_time, sos_cpu = sos2.sos2_gurobi(p, b, W)
     (dp_val, _, _), dp_time = t1.timed(profit_dp, p, b, W)
     (om_val, _, _), om_time = t1.timed(omega_dp, p, b, W)
+    rec = dict(W=int(W), dp_val=float(dp_val), dp_time=float(dp_time), omdp_val=float(om_val),
+               omdp_time=float(om_time), dp_equal_omdp=bool(abs(dp_val - om_val) <= 1e-6 * max(1.0, abs(om_val))),
+               sos_threads=task.get("threads"), mismatch=False)
+    if task.get("skip_sos"):
+        return rec
+    # threads None keeps Gurobi's default, as the authors' script does; the manuscript states one thread.
+    sos_val, _, _, sos_time, sos_cpu = sos2.sos2_gurobi(p, b, W, task.get("threads"))
     limit = sos_time > 1799
-    return dict(W=int(W), sos_val=float(sos_val), sos_time=float(sos_time), sos_cpu=float(sos_cpu),
-                sos_limit=bool(limit), dp_val=float(dp_val), dp_time=float(dp_time), omdp_val=float(om_val),
-                omdp_time=float(om_time), dp_equal_omdp=bool(abs(dp_val - om_val) <= 1e-6 * max(1.0, abs(om_val))),
-                mismatch=bool(not limit and (abs(sos_val - dp_val) / sos_val > 1e-4
-                                             or abs(sos_val - om_val) / sos_val > 1e-4)))
+    rec.update(sos_val=float(sos_val), sos_time=float(sos_time), sos_cpu=float(sos_cpu), sos_limit=bool(limit),
+               mismatch=bool(not limit and (abs(sos_val - dp_val) / sos_val > 1e-4
+                                            or abs(sos_val - om_val) / sos_val > 1e-4)))
+    return rec
 
 
 def worker(args):
@@ -230,6 +235,10 @@ def main():
     parser.add_argument("--m", type=int, nargs="*", help="Tables 2 and 3: only these numbers of items")
     parser.add_argument("--n", type=int, nargs="*", help="Table 1: only these numbers of functions")
     parser.add_argument("--tau1", type=float, nargs="*", help="Tables 2 and 3: only these final gaps")
+    parser.add_argument("--threads", type=int, default=None,
+                        help="Table 1: Gurobi threads of the SOS2 runs (default: Gurobi's default, as the authors' "
+                             "script; the manuscript states 1)")
+    parser.add_argument("--skip-sos", action="store_true", help="Table 1: run only the two DPs")
     parser.add_argument("--list", action="store_true", help="print the selected runs and stop")
     parser.add_argument("--worker", help=argparse.SUPPRESS)
     parser.add_argument("--record", help=argparse.SUPPRESS)
@@ -253,6 +262,8 @@ def main():
         fh.write(json.dumps(environment(args.src)) + "\n")
     env = dict(os.environ, PYTHONUNBUFFERED="1")
     for number, task in enumerate(todo, start=1):
+        if args.table == 1:
+            task.update(threads=args.threads, skip_sos=args.skip_sos)
         record = os.path.join(base, "records", task["id"] + ".json")
         if os.path.exists(record):
             continue

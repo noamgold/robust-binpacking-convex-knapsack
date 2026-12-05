@@ -110,20 +110,22 @@ def table1(data, labels, lines, out):
             if not runs:
                 line += " -" + " | -" * 8 + " |"
                 continue
-            solved = [r["sos_time"] for r in runs if not r["sos_limit"]]
+            sos = [r for r in runs if "sos_time" in r]
+            solved = [r["sos_time"] for r in sos if not r["sos_limit"]]
             s = dict(done=len(runs), sos_avg=mean(solved), sos_max=max(solved, default=None),
-                     sos_avg_wl=mean([r["sos_time"] for r in runs]), sos_limit=len(runs) - len(solved),
+                     sos_avg_wl=mean([r["sos_time"] for r in sos]), sos_limit=len(sos) - len(solved) if sos else None,
                      dp_avg=mean([r["dp_time"] for r in runs]), dp_max=max(r["dp_time"] for r in runs),
                      omdp_avg=mean([r["omdp_time"] for r in runs]), omdp_max=max(r["omdp_time"] for r in runs),
-                     different=sum(r["mismatch"] or not r["dp_equal_omdp"] for r in runs))
+                     different=sum(r["mismatch"] or not r.get("dp_equal_omdp", True) for r in runs))
             mark = "" if len(runs) == 30 else " (%d/30)" % len(runs)
-            line += " %s | %s | %s | %d | %s | %s | %s | %s | %d |" % (
-                fmt(s["sos_avg"]), fmt(s["sos_max"]), fmt(s["sos_avg_wl"]) + mark, s["sos_limit"], fmt(s["dp_avg"]),
+            line += " %s | %s | %s | %s | %s | %s | %s | %s | %d |" % (
+                fmt(s["sos_avg"]), fmt(s["sos_max"]), fmt(s["sos_avg_wl"]) + mark,
+                "-" if s["sos_limit"] is None else s["sos_limit"], fmt(s["dp_avg"]),
                 fmt(s["dp_max"]), fmt(s["omdp_avg"]), fmt(s["omdp_max"]), s["different"])
             rows_csv[label].append(dict(n=n, R=R, **s))
         lines.append(line)
     for label in labels:
-        write_csv(os.path.join(out, "table1_%s.csv" % label), rows_csv[label])
+        write_csv(os.path.join(out, "table1_%s.csv" % label.split(",")[0].replace(" ", "_")), rows_csv[label])
 
 
 def table4(data, labels, lines, out):
@@ -165,6 +167,19 @@ def table4(data, labels, lines, out):
         write_csv(os.path.join(out, "table4_%s.csv" % label), rows_csv[label])
 
 
+def script_times(folder):
+    """Records from the times_<n>_<R>.csv files that the Table 1 block of sos2.py writes (SOS, profit DP, weight DP)."""
+    records = {}
+    for path in glob.glob(os.path.join(folder, "times_*_*.csv")):
+        n, R = (int(x) for x in os.path.basename(path)[6:-4].split("_"))
+        rows = [line.split(",") for line in open(path) if line.strip() and not line.startswith("#")]
+        for i, (sos, dp, omdp) in enumerate(rows, start=1):
+            rid = "t1_n%d_R%d_i%02d" % (n, R, i)
+            records[rid] = dict(id=rid, status="ok", sos_time=float(sos), sos_limit=float(sos) > 1799,
+                                dp_time=float(dp), omdp_time=float(omdp), mismatch=False)
+    return records
+
+
 def write_csv(path, rows):
     if not rows:
         return
@@ -177,10 +192,13 @@ def write_csv(path, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", required=True)
-    parser.add_argument("--labels", nargs="*", default=["candidate", "main"])
+    parser.add_argument("--labels", nargs="*", help="sub-directories of --out to show (default: all with records)")
+    parser.add_argument("--table1-script-times", help="folder with times_<n>_<R>.csv of an earlier run of the "
+                                                      "Table 1 block of sos2.py, shown as an extra column group")
     args = parser.parse_args()
     out = os.path.abspath(args.out)
-    labels = [label for label in args.labels if os.path.isdir(os.path.join(out, label, "records"))]
+    names = args.labels or sorted(os.listdir(out))
+    labels = [label for label in names if os.path.isdir(os.path.join(out, label, "records"))]
     data = {label: load(os.path.join(out, label)) for label in labels}
     lines = ["# Tables 1-4: published values and runs", ""]
     for label in labels:
@@ -190,10 +208,18 @@ def main():
         lines.append("- `%s`: commit %s, %d runs recorded (%d failed), Gurobi %s, %s, %s logical CPUs." % (
             label, env.get("src_commit") or env.get("runner_commit"), len(recs),
             sum(r["status"] != "ok" for r in recs), env.get("gurobi"), env.get("cpu"), env.get("logical_cpus")))
-    table1(data, labels, lines, out)
-    table23(2, data, labels, lines, out)
-    table23(3, data, labels, lines, out)
-    table4(data, labels, lines, out)
+    if args.table1_script_times:
+        label = "script protocol, earlier run"
+        data[label] = script_times(args.table1_script_times)
+        labels.append(label)
+
+    def having(prefix):
+        return [label for label in labels if any(i.startswith(prefix) for i in data[label])]
+
+    table1(data, having("t1_"), lines, out)
+    table23(2, data, having("t2_"), lines, out)
+    table23(3, data, having("t3_"), lines, out)
+    table4(data, having("t4_"), lines, out)
     with open(os.path.join(out, "tables.md"), "w") as fh:
         fh.write("\n".join(lines) + "\n")
     print("written", os.path.join(out, "tables.md"))
