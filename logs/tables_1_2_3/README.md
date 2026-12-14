@@ -17,7 +17,7 @@ Order of the queue: Table 2 `test`, Table 2 `main`, Table 3 `test`, Table 3 `mai
 are not committed); finished runs are skipped when it is started again.
 
 ```bash
-../../../.venv/bin/python ../../../src/make_paper_tables.py --out . --table1-script-times ../20261102_table1_script_protocol
+../../.venv/bin/python ../../src/make_paper_tables.py --out . --table1-script-times ../table_1_default_threads
 ```
 
 `<label>/records/<run>.json`: settings, iterations, times, Theta, objective, exact worst case of the returned

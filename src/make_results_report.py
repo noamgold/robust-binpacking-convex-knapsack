@@ -3,9 +3,9 @@
 For each table: a finding, the published table, the TEST runs and a comparison. All numbers, including those in the
 text, are computed from the records written by run_paper_tables.py.
 
-  python src/make_results_report.py --serial results/paper_tables/20261205_serial \\
-      --table4 results/paper_tables/20261205_table4 \\
-      --table1-script-times results/paper_tables/20261102_table1_script_protocol --out reports/source
+  python src/make_results_report.py --serial logs/tables_1_2_3 \\
+      --table4 logs/table_4 \\
+      --table1-script-times logs/table_1_default_threads --out reports/source
   tectonic -o reports reports/source/results.tex          # or pdflatex; gives reports/results.pdf
 
 --with-main adds the tables of the runs of main (results_with_main.tex).
@@ -316,7 +316,7 @@ PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
 This report puts the published Tables 1--4 next to re-runs with the branch \texttt{TEST} (commit \texttt{@test@}),
 in the layout of the paper, with a comparison and a finding for each table. What \texttt{TEST} changes in the code,
 and why, is in the second report, \texttt{reports/changes.pdf}. The numbers are generated from the run records in
-\texttt{results/} by \texttt{src/make\_results\_report.py}.
+\texttt{logs/} by \texttt{src/make\_results\_report.py}.
 
 \section*{Summary}
 {\small
@@ -348,7 +348,7 @@ Tables 2 and 3 of the paper are meant to describe.
 @pyomo@, NumPy @numpy@, Numba @numba@.
 \item One solver job at a time for everything that reports time (Tables 1--3), 5 to 13 December 2026. The code of
 \texttt{main} (commit \texttt{@main@}) ran the same instances with the same settings as a baseline; its tables are
-in \texttt{results/paper\_tables/20261205\_serial/tables.md}.
+in \texttt{logs/tables\_1\_2\_3/tables.md}.
 \item Settings of the authors' scripts: Tables 2 and 3 with $\Omega$-DP separation, 7200\,s limit and Gurobi's
 default threads (32 on this machine), no inequalities in Table 2; Table 1 with a 1800\,s limit for SOS and the
 instances generated from NumPy seed 0.

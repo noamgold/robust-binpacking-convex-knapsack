@@ -17,4 +17,4 @@ __pycache__/
 *.tmp
 
 # Exports of the commits that a set of table runs uses (recreated by its launch.sh)
-/results/paper_tables/*/code_*/
+/logs/*/code_*/

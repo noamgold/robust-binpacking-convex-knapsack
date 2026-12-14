@@ -9,10 +9,8 @@ Research-code documentation for the paper:
 | Question | Document |
 |---|---|
 | How do I install, test and run it? | [Section 11](#11-installation-and-execution) |
-| Which function implements which part of the paper, and how does a run proceed? | [docs/architecture.md](docs/architecture.md) |
 | What has been reproduced, with which code, and how long does it take? | [reports/results.pdf](reports/results.pdf) |
 | What differs from `main`, and which bugs were fixed? | [reports/changes.pdf](reports/changes.pdf) |
-| Why does this branch differ from `main`, and what was decided? | [docs/decisions.md](docs/decisions.md) |
 
 
 ## Abstract / Overview
@@ -79,9 +77,8 @@ src/
 	make_paper_tables.py Tables 1-4 from the records of run_paper_tables.py, next to the published values
 	make_results_report.py  The report reports/results.pdf: tables in the layout of the paper, comparison, findings
 tests/               Tests against enumeration on small instances (pytest)
-docs/                Architecture, decisions, text of the pull request
 reports/             results.pdf (Tables 1-4 next to the published ones) and changes.pdf (changes and bugs); source/ has their sources
-results/             Experiment records, solver logs and generated CSVs behind the reports
+logs/                Experiment records, solver logs and generated tables behind the reports
 data/
 	30/, 60/, 90/    Song et al. benchmark instance families
 	...               Auxiliary benchmark and case-study resources
@@ -101,7 +98,7 @@ The reference environment uses Python 3.12 and `.venv`. The code depends on:
 - Optimization modeling: Pyomo.
 - Optimization solver: Gurobi Optimizer through `gurobipy`.
 
-The versions the code was last run with are listed in `requirements.txt`; `requirements-dev.txt` adds `pytest`.
+The versions the code was last run with are listed in `requirements.txt`, including `pytest` for the tests.
 No module imports PySCIPOpt.
 
 The SOS2 formulation and REBP master require a valid Gurobi installation and
@@ -373,7 +370,7 @@ The repository uses Python 3.12 and a virtual environment `.venv` in the reposit
 
 ```bash
 python3.12 -m venv .venv
-.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/pip install -r requirements.txt
 ```
 
 ### Tests
@@ -392,9 +389,9 @@ The tests compare the solvers and Algorithm 1 with plain enumeration on small in
 See [reports/results.pdf](reports/results.pdf) for the commands and the expected values. The two reports are rebuilt with
 
 ```bash
-P=results/paper_tables
-python src/make_results_report.py --serial $P/20261205_serial --table4 $P/20261205_table4 \
-    --table1-script-times $P/20261102_table1_script_protocol --out reports/source
+P=logs
+python src/make_results_report.py --serial $P/tables_1_2_3 --table4 $P/table_4 \
+    --table1-script-times $P/table_1_default_threads --out reports/source
 tectonic -o reports reports/source/results.tex            # or pdflatex
 pandoc reports/source/changes.md --columns=60 --pdf-engine=tectonic -o reports/changes.pdf
 ```

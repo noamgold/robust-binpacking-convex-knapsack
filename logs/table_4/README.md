@@ -9,5 +9,5 @@ assumed (`reports/results.pdf`). The table reports no times; the runs were made 
 `tables.md`, `table4_candidate.csv`:
 
 ```bash
-../../../.venv/bin/python ../../../src/make_paper_tables.py --out .
+../../.venv/bin/python ../../src/make_paper_tables.py --out .
 ```

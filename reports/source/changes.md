@@ -4,7 +4,7 @@ Base: `main` at `25ef433`. `TEST` contains that commit. This report groups the d
 the trigger, the old behaviour, the fix, how it was verified, and what is known about its effect on the tables of the
 paper. "Unknown" means that the evidence at hand does not establish the effect. The tables of `TEST` next to the
 published ones are in the first report, `reports/results.pdf`; the tables of the runs of `main` are in
-`results/paper_tables/20261205_serial/tables.md`.
+`logs/tables_1_2_3/tables.md`.
 
 ## Summary
 
@@ -50,7 +50,7 @@ on `main` and `False` on `TEST`; the reproduction scripts set all of them explic
 - **Fix:** the range is `max(W - u, 0) .. W`.
 - **Verification:** `tests/test_two_piece_knapsack.py` (value against enumeration on 1,200 instances);
   the exact worst case of every returned assignment is recomputed in the table runs.
-- **Worked example** (`results/worked_case_early_stop/`): Table 2, m = 20, tau0 = 0.4, tau1 = 0.05,
+- **Worked example** (`logs/worked_case_early_stop/`): Table 2, m = 20, tau0 = 0.4, tau1 = 0.05,
   instance 4. V = 38, Omega = 10, c = 1.5/38. `main` stops after 26 iterations with 6 bins loaded 35, 35, 33, 37, 37,
   37 and Theta = 0.3158 (8 units of overtime). Bin 9 has load 37 and total deviation 16: with all 10 units of budget
   it runs 9 units over, cost 0.3553. The DP of `main` reports 0.3158, the test passes, and the run reports objective
@@ -179,13 +179,11 @@ and the scripts. The compiled kernels are tested with array bounds checking. One
 
 ## 5. Documentation and organisation
 
-- `README.md` (the mathematical description, from earlier work on `TEST`), `docs/architecture.md`,
-  `docs/decisions.md`, `.github/pull_request_template.md`; the two reports in `reports/` (`results.pdf`, `changes.pdf`).
-- `.gitignore`, `requirements.txt`, `requirements-dev.txt`, `pytest.ini`; `.DS_Store` files removed.
-- `results/` (17 MB): `paper_tables/` with the records, packed logs and tables of the runs reported here, and
-  `worked_case_early_stop/`. Removed from the branch before the pull request: the study of October and November 2026
-  (`results/test_verification`, 1,256 files) and the checks of 5 December (`results/upstream_main`), both superseded
-  by the serial runs, and the unfinished parallel runs of Tables 1-3. They remain in the history of the branch.
+- Layout: `src/` and `data/` as on `main`; added are `tests/`, `reports/` (this report and `results.pdf`, with their
+  sources), `logs/` (run records, packed solver logs and generated tables of the runs reported, 17 MB), `README.md`,
+  `requirements.txt`, `pytest.ini` and `.gitignore`. `.DS_Store` files are removed.
+- Earlier studies (October and November 2026, checks of 5 December, unfinished parallel runs) were superseded by the
+  serial runs and are not on the branch tip; they remain in its history.
 - `data/`: the same files as on `main`. Five files that `main` had removed were still on `TEST` and are removed:
   `Department 13300_English_Lean.xlsx` (one row per surgery case), `omega.rtf` (19 MB),
   `Distributions Sum Surgery Times for Rolling windows of Weeks.pdf`, `decision_tree_V1.png`, `decision_tree_V2.png`.

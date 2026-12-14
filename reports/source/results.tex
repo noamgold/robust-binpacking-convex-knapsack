@@ -11,7 +11,7 @@
 This report puts the published Tables 1--4 next to re-runs with the branch \texttt{TEST} (commit \texttt{98a8889}),
 in the layout of the paper, with a comparison and a finding for each table. What \texttt{TEST} changes in the code,
 and why, is in the second report, \texttt{reports/changes.pdf}. The numbers are generated from the run records in
-\texttt{results/} by \texttt{src/make\_results\_report.py}.
+\texttt{logs/} by \texttt{src/make\_results\_report.py}.
 
 \section*{Summary}
 {\small
@@ -43,7 +43,7 @@ Tables 2 and 3 of the paper are meant to describe.
 6.10.1, NumPy 2.5.3, Numba 0.67.0.
 \item One solver job at a time for everything that reports time (Tables 1--3), 5 to 13 December 2026. The code of
 \texttt{main} (commit \texttt{25ef433}) ran the same instances with the same settings as a baseline; its tables are
-in \texttt{results/paper\_tables/20261205\_serial/tables.md}.
+in \texttt{logs/tables\_1\_2\_3/tables.md}.
 \item Settings of the authors' scripts: Tables 2 and 3 with $\Omega$-DP separation, 7200\,s limit and Gurobi's
 default threads (32 on this machine), no inequalities in Table 2; Table 1 with a 1800\,s limit for SOS and the
 instances generated from NumPy seed 0.
