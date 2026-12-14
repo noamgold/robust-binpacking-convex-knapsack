@@ -43,10 +43,8 @@ scripts).
 | 4 | No: shift lengths inferred, gaps and inequalities assumed | Actual 6 of 6, nominal 4 of 6, robust 3 of 18 cells | `main` has no code for it |
 
 Reports:
-- [reports/results_tables.pdf](reports/results_tables.pdf): every table in the layout of the paper, published values and `TEST`, with a comparison.
-- [reports/results_tables_with_main.pdf](reports/results_tables_with_main.pdf): the same with the runs of `main`.
-- [reports/reproduction.md](reports/reproduction.md): protocol, findings and row-by-row comparison, with the records behind each number.
-- [reports/changes_vs_main.md](reports/changes_vs_main.md): each bug with trigger, old behaviour, fix, verification and effect on the tables.
+- [reports/results.pdf](reports/results.pdf): Tables 1-4 in the layout of the paper, published values next to `TEST`, with a comparison, a finding per table and the open points.
+- [reports/changes.pdf](reports/changes.pdf): each change and bug with trigger, old behaviour, fix, verification and effect on the tables.
 
 ## Tests
 
@@ -62,7 +60,7 @@ regenerates the tables from the committed records.
 - Which of the fixes contributes how much to the changes in Tables 2 and 3 was not separated; only the budget fix was
   shown to act on its own.
 - The four core files show as almost fully changed in the diff because of earlier documentation and renaming on
-  `TEST`; `reports/changes_vs_main.md` lists the functional differences.
+  `TEST`; `reports/changes.pdf` lists the functional differences.
 - No performance work or restructuring was done. The profit DP needs integer profits; this is not checked at run time.
 
 ## Decisions requested

@@ -8,7 +8,7 @@ table reports the average and minimum utilization and the average and maximum ov
 
 Inputs, as in the ``__main__`` block of rebpp.py: a_bar = round(a), a_hat = round(ahat), 5 bins, cost c = 4/V.
 
-Settings that the manuscript and the repository do not state (see reports/reproduction.md):
+Settings that the manuscript and the repository do not state (see reports/results.pdf):
   * shift length V per week: 8, 10 and 7 hours for Weeks 3, 7 and 8. With these values the "Actual" rows computed
     here equal the published ones;
   * master gaps tau0 = 0.2 and tau1 = 0.01, inequalities (4) and (5), time limit 7200 s: the defaults of rebpp.py.

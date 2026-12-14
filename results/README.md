@@ -1,6 +1,6 @@
 # Experiment records and logs
 
-The runs behind the reports in [`../reports/`](../reports). Each folder has a README with code, settings and machine.
+The runs behind [`../reports/results.pdf`](../reports/results.pdf). Each folder has a README with code, settings and machine.
 
 | Folder | Content |
 |---|---|

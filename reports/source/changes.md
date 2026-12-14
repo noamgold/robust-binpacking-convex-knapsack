@@ -1,15 +1,15 @@
-# What `TEST` changes relative to `main`
+# Changes in `TEST` relative to `main`, and the bugs found
 
 Base: `main` at `25ef433`. `TEST` contains that commit. This report groups the differences, and for each bug states
 the trigger, the old behaviour, the fix, how it was verified, and what is known about its effect on the tables of the
-paper. "Unknown" means that the evidence at hand does not establish the effect. Results per row are in
-[reproduction.md](reproduction.md) and, in the layout of the paper, in [results_tables.pdf](results_tables.pdf) (published values and `TEST`) and
-[results_tables_with_main.pdf](results_tables_with_main.pdf) (with the runs of `main`).
+paper. "Unknown" means that the evidence at hand does not establish the effect. The tables of `TEST` next to the
+published ones are in the first report, `reports/results.pdf`; the tables of the runs of `main` are in
+`results/paper_tables/20261205_serial/tables.md`.
 
 ## Summary
 
 | | `main` (`25ef433`) | `TEST` |
-|---|---|---|
+|------------------|-------------|-------------|
 | Algorithm 1 stops at the exact worst case of the assignment it returns | 108 of 150 runs in Table 2, 114 of 150 in Table 3 | all 300 runs |
 | Error of the reported objective in the other runs | 0.14% to 0.77% (Table 2), 0.03% to 0.16% (Table 3) too low | none |
 | Runs at the 7200 s limit, Table 2 / Table 3 (published 4 / 9) | 2 / 8 | 14 / 8 |
@@ -166,9 +166,8 @@ of `rebpp.py` use the default of the branch. The cut was not changed, because th
 - `run_paper_tables.py` (new): all rows of Tables 1-4, one process per instance, resumable, with Gurobi's log and
   the exact worst case of every returned assignment; runs the code of `TEST` or an export of `main`.
 - `make_paper_tables.py` (new): the tables from the records, next to the published values.
-- `make_results_report.py` (new): the tables in the layout of the paper (`reports/results_tables.tex`, `.pdf`, `.md`: published values and `TEST`; with `--with-main`,
-  `reports/results_tables_with_main.*` adds the runs of `main`)
-  and the numbers quoted in the reports (`reports/results_summary.json`).
+- `make_results_report.py` (new): the report `reports/results.pdf` (tables in the layout of the paper with a
+  comparison and findings), generated from the records.
 
 ## 4. Tests
 
@@ -181,7 +180,7 @@ and the scripts. The compiled kernels are tested with array bounds checking. One
 ## 5. Documentation and organisation
 
 - `README.md` (the mathematical description, from earlier work on `TEST`), `docs/architecture.md`,
-  `reports/reproduction.md`, `reports/results_tables.pdf`, `docs/decisions.md`, this file, `AGENTS.md`, `CLAUDE.md`, `.github/pull_request_template.md`.
+  `docs/decisions.md`, `.github/pull_request_template.md`; the two reports in `reports/` (`results.pdf`, `changes.pdf`).
 - `.gitignore`, `requirements.txt`, `requirements-dev.txt`, `pytest.ini`; `.DS_Store` files removed.
 - `results/` (17 MB): `paper_tables/` with the records, packed logs and tables of the runs reported here, and
   `worked_case_early_stop/`. Removed from the branch before the pull request: the study of October and November 2026

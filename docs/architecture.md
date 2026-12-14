@@ -91,4 +91,4 @@ flowchart TD
 - In `rebpp.py`, `n` is the number of items and `m` the number of bins; the README and the paper use the opposite.
 - The Gurobi model of the master is rebuilt from the Pyomo model in every iteration (`opt.set_instance`), and the
   Pyomo model is deep-copied once per iteration for a disabled debugging block. Both cost time and neither changes
-  the result; see [reproduction.md](../reports/reproduction.md).
+  the result.

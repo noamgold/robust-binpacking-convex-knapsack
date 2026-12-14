@@ -1,13 +1,14 @@
 """Write the results report: Tables 1-4 in the layout of the paper for the published values and TEST.
 
-With --with-main the runs of main are added and the files are named results_tables_with_main.*.
+For each table: a finding, the published table, the TEST runs and a comparison. All numbers, including those in the
+text, are computed from the records written by run_paper_tables.py.
 
-    python make_results_report.py --serial DIR --table4 DIR --table1-script-times DIR --out docs
+  python src/make_results_report.py --serial results/paper_tables/20261205_serial \\
+      --table4 results/paper_tables/20261205_table4 \\
+      --table1-script-times results/paper_tables/20261102_table1_script_protocol --out reports/source
+  tectonic -o reports reports/source/results.tex          # or pdflatex; gives reports/results.pdf
 
-DIR are folders written by run_paper_tables.py (labels test, main, test_threads1, main_dp in --serial; label
-candidate in --table4) and the folder with the times_<n>_<R>.csv files of the Table 1 block of sos2.py. Writes
-<out>/results_tables.tex (compile with pdflatex or tectonic), <out>/results_tables.md and <out>/results_summary.json
-(the numbers quoted in the reports). Every number is computed from the records.
+--with-main adds the tables of the runs of main (results_with_main.tex).
 """
 import argparse
 import json
@@ -70,6 +71,7 @@ def build(args):
                    + [r"\end{table}", ""])
 
     # ------------------------------------------------------------------ Table 1
+    tex.append("@SECTION1@")
     import reproduce_table_1 as t1
 
     def t1_stats(records, n, R):
@@ -144,6 +146,7 @@ def build(args):
 
     # ------------------------------------------------------------------ Tables 2 and 3
     for t in (2, 3):
+        tex.append("@SECTION%d@" % t)
         rows = table23_rows(t)
         first = r"$m$ & $\tau_0$ & $\tau_1$" if t == 2 else r"$m$ & $\tau_1$ & Ineq."
         head = [first + r" & \multicolumn{3}{c}{Elapsed time} & \multicolumn{2}{c}{Iterations} & Limit & Early \\",
@@ -228,6 +231,7 @@ def build(args):
             test_fewer_iterations_rows=sum(s["test"]["it_avg"] < s["main"]["it_avg"] for s in stats))
 
     # ------------------------------------------------------------------ Table 4
+    tex.append("@SECTION4@")
     import reproduce_table_4 as t4mod
 
     head4 = [r"Week & Schedule & \multicolumn{2}{c}{Utilization (\%)} & \multicolumn{2}{c}{Overtime (min)} & "
@@ -260,7 +264,14 @@ def build(args):
               "Bold: differs from the published value. Schedules (week, model, row) equal to the published in all four "
               "measures: Actual %d of 6, Nominal %d of 6, Robust %d of 18." % (
                   equal["Actual"], equal["Nominal"], equal["Robust"]) if k == 1 else None)
-    summary["table4"] = dict(equal_cells=equal, runs=len(t4), at_limit=sum(r["time_limit"] for r in t4.values()),
+    better = 0
+    for week in sorted(t4mod.SHIFT_HOURS):
+        for model in (1, 2):
+            actual = t4mod.actual_metrics(week, model)
+            for _, omega in t4mod.OMEGAS[1:]:
+                m = t4["t4_w%d_V%d_omega%d" % (week, model, omega)]["metrics"]
+                better += m[0] > actual[0] and m[1] > actual[1] and m[2] < actual[2] and m[3] < actual[3]
+    summary["table4"] = dict(robust_better_than_actual=better, equal_cells=equal, runs=len(t4), at_limit=sum(r["time_limit"] for r in t4.values()),
                              early=sum(bool(r.get("stops_early")) for r in t4.values()),
                              longest_seconds=max(r["run_time"] for r in t4.values()))
     summary["environment"] = {k: env.get(k) for k in ("cpu", "logical_cpus", "memory_gb", "os", "python", "gurobi",
@@ -294,21 +305,161 @@ def without_main_columns(md):
 
 PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.2cm]{geometry}
-\usepackage{booktabs,multirow,float,caption}
+\usepackage{booktabs,multirow,float,caption,array}
 \captionsetup{font=small,labelformat=empty}
-\title{Robust Extensible Bin Packing and a Convex Knapsack Problem:\\ Tables 1--4, published values and re-runs with
-%s}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\title{Robust Extensible Bin Packing and a Convex Knapsack Problem:\\ reproduction of Tables 1--4 with \texttt{TEST}}
 \author{}
-\date{%s}
+\date{@date@}
 \begin{document}
 \maketitle
-\noindent Every table is in the layout of the paper. For each table the published values come first, then the
-re-runs%s. All runs were made one solver job at a time on one machine (%s, %s logical CPUs, Gurobi %s); %s. Avg and Max are over the runs that ended before the time
-limit, Avg w/l (w/lim) over all runs, Limit is the number of runs at the limit. The numbers are generated from the
-run records by \texttt{src/make\_results\_report.py}; the reports \texttt{reports/reproduction.md} and
-\texttt{reports/changes\_vs\_main.md} explain the differences.
+This report puts the published Tables 1--4 next to re-runs with the branch \texttt{TEST} (commit \texttt{@test@}),
+in the layout of the paper, with a comparison and a finding for each table. What \texttt{TEST} changes in the code,
+and why, is in the second report, \texttt{reports/changes.pdf}. The numbers are generated from the run records in
+\texttt{results/} by \texttt{src/make\_results\_report.py}.
+
+\section*{Summary}
+{\small
+\begin{tabular}{@{}l >{\raggedright}p{4.3cm} >{\raggedright}p{4.9cm} >{\raggedright\arraybackslash}p{4.9cm}@{}}
+\toprule
+Table & Protocol of the paper verified & Published values reproduced & Effect of the changes in \texttt{TEST} \\ \midrule
+1 & Yes, except the thread count: the manuscript says one Gurobi thread, the authors' script uses Gurobi's default &
+Script protocol: yes (@t1script@ runs at the limit, published @t1paper@, the same in every row; Avg w/l within
+@t1dev@\%). One thread: no (@t1one@ at the limit) & No value changes; the profit DP is @dplo@\% to @dphi@\% slower \\
+\addlinespace
+2 & Yes, from the authors' script & No: @t2more@ of 15 rows need more iterations, @t2lim@ runs at the limit
+(published @t2plim@). The code of \texttt{main} does reproduce them & Exact stopping instead of @t2early@ early
+stops in 150 runs; @t2hours@\,h instead of @t2mhours@\,h \\ \addlinespace
+3 & Yes, from the authors' script & Closely: @t3lim@ runs at the limit (published @t3plim@), iterations
+@t3itlo@ to @t3ithi@ times the published & Exact stopping instead of @t3early@ early stops in 150 runs;
+@t3hours@\,h instead of @t3mhours@\,h \\ \addlinespace
+4 & No: shift lengths inferred; gaps, inequalities and time limit assumed & Actual @t4a@ of 6 schedules, nominal
+@t4n@ of 6, robust @t4r@ of 18 & Not comparable: \texttt{main} has no code for this table \\
+\bottomrule
+\end{tabular}}
+
+The conclusions that the paper draws from the tables hold with \texttt{TEST}. Results that depend on confirmation by
+the authors: the nominal and robust rows of Table 4, the thread count that Table 1 is meant to report, and which code
+Tables 2 and 3 of the paper are meant to describe.
+
+\section*{Protocol}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Machine and software: @cpu@, @cpus@ logical CPUs, @mem@ GB, @os@; Python @python@, Gurobi @gurobi@, Pyomo
+@pyomo@, NumPy @numpy@, Numba @numba@.
+\item One solver job at a time for everything that reports time (Tables 1--3), 5 to 13 December 2026. The code of
+\texttt{main} (commit \texttt{@main@}) ran the same instances with the same settings as a baseline; its tables are
+in \texttt{results/paper\_tables/20261205\_serial/tables.md}.
+\item Settings of the authors' scripts: Tables 2 and 3 with $\Omega$-DP separation, 7200\,s limit and Gurobi's
+default threads (32 on this machine), no inequalities in Table 2; Table 1 with a 1800\,s limit for SOS and the
+instances generated from NumPy seed 0.
+\item Avg and Max are over the runs that ended before the time limit, Avg w/l (w/lim) over all runs, Limit is the
+number of runs at the limit, as in the authors' scripts.
+\item Every expected run has a valid record (270 per protocol for Table 1, 150 for Table 2, 150 for Table 3, 24 for
+Table 4); no run failed.
+\item For every run of Algorithm 1 the exact worst-case cost of the returned assignment was computed afterwards,
+independently of the separation code. ``Early'' counts finished runs that stop below it by more than $10^{-3}$.
+\end{itemize}
+
+{\small
+\begin{tabular}{@{}l >{\raggedright}p{6.3cm} >{\raggedright\arraybackslash}p{8.2cm}@{}}
+\toprule
+Table & Rows and instances & Command for one row (from \texttt{src/}) \\ \midrule
+1 & 9 rows, 30 random instances each & \texttt{python reproduce\_table\_1.py -{}-n 100 -{}-R 100 -{}-threads 1} \\
+2 & 15 rows, 10 instances each ($a_{\max}=20$) & \texttt{python reproduce\_table\_2.py -{}-m 20 -{}-tau0 0.1 -{}-tau1 0.05} \\
+3 & 15 rows, 10 instances each ($a_{\max}=100$) & \texttt{python reproduce\_table\_3.py -{}-m 20 -{}-tau1 0.05 -{}-ineq 4,5} \\
+4 & Weeks 3, 7, 8; models V1, V2; four budgets & \texttt{python reproduce\_table\_4.py -{}-weeks 8 -{}-models 1} \\
+\midrule
+all & resumable, with logs & \texttt{python run\_paper\_tables.py -{}-table 2 -{}-out DIR} \\
+\bottomrule
+\end{tabular}}
 
 """
+
+SECTIONS = {1: r"""\section*{Table 1}
+\textbf{Finding.} With the protocol of the authors' script (Gurobi's default threads) the published SOS columns are
+reproduced: @t1script@ runs at the 1800\,s limit, as published, with the same number in every row. With the protocol
+stated in the manuscript (one thread) SOS is slower: @t1one@ runs at the limit, and Avg w/l is @t1r1@ and @t1r2@
+times the published value for $n=100$ with $R=10^2$ and $10^3$. The comparison of the paper, DP faster than SOS,
+holds under both protocols. SOS, DP and $\Omega$-DP give the same value on every instance on which SOS finished. The
+$\Omega$-DP times equal the published ones; the profit DP (Algorithm 2) of \texttt{TEST} is @dplo@\% to @dphi@\%
+slower than that of \texttt{main}, whose times are within a few percent of the published ones. The likely cause is
+that it now evaluates states that the old code skipped; this was not isolated.
+
+\textbf{Open.} Which thread count the paper intends.
+""", 2: r"""\section*{Table 2}
+\textbf{Finding.} \texttt{TEST} does not reproduce the published numbers: it needs more iterations than published in
+@t2more@ of 15 rows and fewer in @t2fewer@, has @t2lim@ runs at the 7200\,s limit (published @t2plim@) and takes
+@t2hours@\,h in total (published @t2phours@\,h). The largest changes are in the three rows with $\tau_1=0.01$. The
+reason is established: the code of \texttt{main} reproduces the published table (maximum iterations equal in
+@t2mmax@ of 15 rows, average in @t2mavg@), but @t2early@ of its 150 runs stop before the worst case of the
+assignment they return and report an objective @t2slo@\% to @t2shi@\% too low. \texttt{TEST} stops at the exact
+worst case in every run and therefore iterates longer, and late iterations are the expensive ones. The assignments
+returned by the two codes are of the same quality: the row means of their true cost differ by at most @t2cost@\%.
+
+\textbf{Open.} In the $m=20$ rows \texttt{main} differs slightly from the published counts; the cause was not
+established. Which of the fixes in \texttt{TEST} contributes how much was not separated.
+""", 3: r"""\section*{Table 3}
+\textbf{Finding.} \texttt{TEST} is close to the published table: @t3lim@ runs at the limit (published @t3plim@),
+average iterations between @t3itlo@ and @t3ithi@ times the published ones, @t3hours@\,h in total (published
+@t3phours@\,h). The code of \texttt{main} reproduces the published counts (maximum iterations equal in @t3mmax@ of
+15 rows) with @t3early@ early stops in 150 runs (objective @t3slo@\% to @t3shi@\% too low); \texttt{TEST} has none.
+The conclusion of the paper holds with \texttt{TEST}: inequalities (4) and (4)+(5) reduce the time in every group of
+rows, most strongly for $m=90$.
+
+\textbf{Open.} $m=20$, $\tau_1=0.01$ without inequalities: \texttt{main} has 1 run at the limit, the paper 2.
+""", 4: r"""\section*{Table 4}
+\textbf{Finding.} With shift lengths of 8, 10 and 7 hours for weeks 3, 7 and 8 the six ``Actual'' schedules equal
+the published ones exactly, which supports these lengths. Of the schedules computed by Algorithm 1, @t4n@ of 6
+nominal and @t4r@ of 18 robust ones equal the published in all four measures. All @t4runs@ runs end before the time
+limit (the longest takes @t4long@\,s) and stop at the exact worst case. The comparison that the paper draws holds: in
+@t4better@ of 18 robust runs the average and minimum utilization are higher, and the average and maximum overtime
+lower, than in the actual schedule of the week.
+
+\textbf{Needed from the authors to resolve the differences.} (1) The shift length per week. (2) $\tau_0$, $\tau_1$,
+the inequalities and the time limit of the published runs; 0.2, 0.01, (4)+(5) and 7200\,s were assumed. (3) Which
+schedule was reported: the master has many assignments within the gap and the table evaluates one of them on the
+actual durations, so equal numbers cannot be expected without the published schedules or the solver version.
+"""}
+
+
+def tokens(summary, date):
+    """Values for the @name@ placeholders of the text, all computed from the summary of the runs."""
+    env, t1, t4 = summary["environment"], summary["table1"], summary["table4"]
+    dp = [v["test_dp"] / v["main_dp"] for v in t1.values()]
+    out = dict(date=date, test=summary["commits"]["test"][:7], main=summary["commits"]["main"][:7],
+               cpu=env["cpu"], cpus=env["logical_cpus"], mem=env["memory_gb"], os=env["os"], python=env["python"],
+               gurobi=env["gurobi"], pyomo=env["pyomo"], numpy=env["numpy"], numba=env["numba"],
+               t1paper=summary["table1_limits"]["paper"], t1script=summary["table1_limits"]["script"],
+               t1one=summary["table1_limits"]["one_thread"],
+               t1dev="%.1f" % max(abs(v["script_avg_wl"] / v["paper_avg_wl"] - 1) * 100 for v in t1.values()),
+               t1r1="%.0f" % (t1["100_100"]["one_thread_avg_wl"] / t1["100_100"]["paper_avg_wl"]),
+               t1r2="%.1f" % (t1["100_1000"]["one_thread_avg_wl"] / t1["100_1000"]["paper_avg_wl"]),
+               dplo="%.0f" % (100 * min(dp) - 100), dphi="%.0f" % (100 * max(dp) - 100),
+               t4a=t4["equal_cells"]["Actual"], t4n=t4["equal_cells"]["Nominal"], t4r=t4["equal_cells"]["Robust"],
+               t4runs=t4["runs"], t4long="%.0f" % t4["longest_seconds"], t4better=t4["robust_better_than_actual"])
+    for t in (2, 3):
+        s, k = summary["table%d" % t], "t%d" % t
+        ratio = [r["test"]["it_avg"] / r["paper"][3] for r in s["rows"]]
+        cost = [abs(r["cost_test"] - r["cost_main"]) / r["cost_main"] * 100 for r in s["rows"] if r["cost_main"]]
+        out.update({k + "more": sum(x > 1.0005 for x in ratio), k + "fewer": sum(x < 0.9995 for x in ratio),
+                    k + "itlo": "%.2f" % min(ratio), k + "ithi": "%.2f" % max(ratio),
+                    k + "lim": s["limits"]["test"], k + "plim": s["limits"]["paper"],
+                    k + "hours": "%.0f" % s["hours"]["test"], k + "mhours": "%.0f" % s["hours"]["main"],
+                    k + "phours": "%.0f" % s["hours"]["paper"], k + "early": s["early"]["main"],
+                    k + "mmax": s["main_it_max_equal"], k + "mavg": s["main_it_avg_equal"],
+                    k + "slo": "%.2f" % s["early"]["objective_shortfall_percent"][0],
+                    k + "shi": "%.2f" % s["early"]["objective_shortfall_percent"][1], k + "cost": "%.2f" % max(cost)})
+    groups = [summary["table3"]["rows"][i:i + 3] for i in range(0, 15, 3)]
+    assert all(g[0]["test"]["avg_wlim"] > g[1]["test"]["avg_wlim"] > g[2]["test"]["avg_wlim"] for g in groups), \
+        "Table 3: the inequalities no longer reduce the time in every group; revise the text of the finding"
+    return out
+
+
+def fill(text, values):
+    for name, value in values.items():
+        text = text.replace("@%s@" % name, str(value).replace("_", r"\_"))
+    assert "@t" not in text and "@SECTION" not in text, "unfilled placeholder"
+    return text
 
 
 def main():
@@ -319,31 +470,30 @@ def main():
     parser.add_argument("--out", required=True)
     parser.add_argument("--date", default="December 2026")
     parser.add_argument("--with-main", action="store_true",
-                        help="add the runs of main and write results_tables_with_main.* instead of results_tables.*")
+                        help="add the tables of the runs of main and write results_with_main.tex")
+    parser.add_argument("--markdown", action="store_true", help="also write the comparison tables as Markdown")
+    parser.add_argument("--summary", action="store_true", help="also write the numbers of the text as JSON")
     args = parser.parse_args()
     for name in ("serial", "table4", "table1_script_times", "out"):
         setattr(args, name, os.path.abspath(getattr(args, name)))
     tex, md, summary = build(args)
-    env, commits = summary["environment"], summary["commits"]
-    base = "results_tables_with_main" if args.with_main else "results_tables"
-    test_commit = r"\texttt{TEST} is commit \texttt{%s}" % commits["test"][:7]
-    if args.with_main:
-        who, extra = r"\texttt{main} and \texttt{TEST}", ""
-        code = r"\texttt{main} is commit \texttt{%s} and %s" % (commits["main"][:7], test_commit)
-    else:
-        who, extra, code = r"\texttt{TEST}", " and a comparison of the two", test_commit
+    base = "results_with_main" if args.with_main else "results"
+    body = "\n".join(tex)
+    for k, section in SECTIONS.items():
+        body = body.replace("@SECTION%d@" % k, section)
     with open(os.path.join(args.out, base + ".tex"), "w") as fh:
-        fh.write(PREAMBLE % (who, args.date, extra, env["cpu"], env["logical_cpus"], env["gurobi"], code)
-                 + "\n".join(tex) + "\n\\end{document}\n")
-    if not args.with_main:
-        md = without_main_columns(md)
-    with open(os.path.join(args.out, base + ".md"), "w") as fh:
-        fh.write("# Tables 1-4: published values%s and `TEST`\n\nGenerated by `src/make_results_report.py` from the "
-                 "run records; the same tables in the layout of the paper are in `%s.pdf`.\n\n"
-                 % (", `main`" if args.with_main else "", base) + "\n".join(md) + "\n")
-    with open(os.path.join(args.out, "results_summary.json"), "w") as fh:
-        json.dump(summary, fh, indent=1)
-    print("written %s.tex, %s.md, results_summary.json in %s" % (base, base, args.out))
+        fh.write(fill(PREAMBLE + body, tokens(summary, args.date)) + "\n\\end{document}\n")
+    written = [base + ".tex"]
+    if args.markdown:
+        with open(os.path.join(args.out, base + ".md"), "w") as fh:
+            fh.write("# Tables 1-4: published values%s and `TEST`\n\n" % (", `main`" if args.with_main else "")
+                     + "\n".join(md if args.with_main else without_main_columns(md)) + "\n")
+        written.append(base + ".md")
+    if args.summary:
+        with open(os.path.join(args.out, "results_summary.json"), "w") as fh:
+            json.dump(summary, fh, indent=1)
+        written.append("results_summary.json")
+    print("written %s in %s" % (", ".join(written), args.out))
 
 
 if __name__ == "__main__":
