@@ -1,6 +1,15 @@
-#from pyscipopt import Model, quicksum, SCIP_PARAMSETTING
-#from knapsack import rebppinit, update_rebpp
-from rebpp import solve_instance, GAPVAL1, GAPVAL2
+"""Runtime benchmark for the REBP algorithm on Song et al. instances.
+
+The experiment uses the paper's benchmark protocol: instances with 20, 30,
+60, or 90 items, deviation ``a_hat = 0.4 a_bar``, uncertainty budget
+``Omega = 0.1 sum(a_hat)``, capacity ``V = (sum(a_bar) + sum(a_hat))/8``,
+and overtime coefficient ``c = 1.5/V``.  The input files are under
+``data/{30,60,90}`` and are consumed by ``read_instance``.
+
+The driver records the runtime statistics reported in the REBP experiments.
+"""
+
+from rebpp import solve_instance, TAU0, TAU1
 import numpy as np
 import pandas as pd
 import math
@@ -9,19 +18,22 @@ import statistics as stat
 import pyomo.environ as pe
 from pyomo.opt import SolverStatus, TerminationCondition
 
+# Legacy debug switch retained from the main benchmark driver.
 __DEBUG = False
-#if __name__ == "__main__":
+# The benchmark can be run for the 20-, 30-, 60-, or 90-item families.
 NUM_ITEMS = 90 #20 #90
-num_items = [20] #20,30,60,90] #[30,60,90] #[60,90]
+num_items = [20,30,60,90] #[20,30,60,90] #[30,60,90] #[60,90]
 TIME_LIMIT = 7200
 #3600
 devProp = 0.4
 c_const = 1.5 #2 #1.5
 
 num_tests = 10
-# Five robustness levels are considered, either 0%, 5%, 10%, 15% or 20% of sum(a_hat)
+
+# Five robustness levels are considered: 0%, 5%, 10%, 15%, or 20% of sum(a_hat).
 rob_level_mult = 0.1 #0 #0.05
-# Four deadlines are generated for each instance, which are equal to a fraction of the sum of the worst-case job processing times; the fractions considered are 1/4, 1/6,1/8 and 1/10
+# Four deadlines are generated as fractions of the worst-case total duration:
+# 1/4, 1/6, 1/8, and 1/10.
 V_mult = 1/8
 #NZ_TOl = 1e-7
 #GAPVAL1 = 0.4
@@ -29,17 +41,31 @@ V_mult = 1/8
 
 
 
-def read_instance(i,sz,ss):
-    #fileName = "../data/" + str(sz) + "/" + str(sz) + "_(1,100)_"+ str(i) +".txt"
-    fileName = "../data/" + str(sz) + "/" + str(sz) + "_(1,20)_"+ str(i) +".txt"
+def read_instance(i: int, sz: int, ss: int) -> np.ndarray:
+    r"""Load one Song et al. benchmark instance.
+
+    Parameters
+    ----------
+    i : int
+        Instance identifier.
+    sz : int
+        Benchmark family size, such as 30, 60, or 90.
+    ss : int
+        Number of rows to retain.
+
+    Returns
+    -------
+    numpy.ndarray
+        Sorted nominal durations ``\bar a``.
+    """
+    fileName = "../data/" + str(sz) + "/" + str(sz) + "_(1,100)_"+ str(i) +".txt"
     print("opening: ", fileName)
     test_data = pd.read_csv(fileName,skiprows=[1])
-    #test_data = pd.read_csv("../data/" + str(sz) + "/" + str(sz) + "_(1,20)_"+ str(i) +".txt",skiprows=[1])
     a_bar = np.sort(test_data.iloc[range(ss),0])
     return a_bar
 
 #test_data = pd.read_csv("../data/ma30.csv")
-for sz in num_items: # [30, 60,90]:
+for sz in num_items:
     runTimes = []
     masterTimes = []
     runIter = []
@@ -47,20 +73,19 @@ for sz in num_items: # [30, 60,90]:
     runTimesWoTL = []
     masterTimesWoTL = []
     for instNum in range(num_tests):
-        #test_data = pd.read_csv("../data/ma30.csv")
-        #a_bar = test_data["a_bar_" + str(instNum)]
-        # The processing-time deviation is 0.2 times the processing time, rounded to the nearest higher integer;
         a_bar = []
         if sz < 30:
             a_bar = read_instance(instNum, 30, min(NUM_ITEMS, sz))
         else:
             a_bar = read_instance(instNum,sz,min(NUM_ITEMS,sz))
 
+        # The maximum processing-time deviation is devProp times the nominal duration.
         a_hat = (np.ceil(devProp*a_bar)).astype(int)
         a_bar = np.asarray(a_bar, dtype='int')
         Omega = int(math.ceil(rob_level_mult*sum(a_hat)))
         V = int(V_mult*(sum(a_hat)+sum(a_bar)))
-        c_mult = c_const / V  # 3/(2*V) #2 / V  # 0.05
+        # Overtime cost per unit duration, normalized by the deadline V.
+        c_mult = c_const / V
 
         n = len(a_bar)
         m = int(math.ceil(2*(sum(a_bar)+Omega)/V))
@@ -76,16 +101,10 @@ for sz in num_items: # [30, 60,90]:
         masterTimes.append(masterTime)
         runBins.append(numBins)
 
-    print(" & {t1:.1f} & {t2:.1f} & {t3:.1f} & {t4:.1f} & {t5:.1f} & {t6:} & {t7:.1f} & {t8:} & {t9:} ".format(t1=stat.mean(runTimes),t2=max(runTimes),t3=stat.mean(masterTimes), t4=max(masterTimes), t5=stat.mean(runIter), t6=max(runIter),t7=stat.mean(runBins), t8=max(runBins), t9=num_tests - len(runTimesWoTL)))
-    print(sz , "&", GAPVAL1, " & ", GAPVAL2, " & ", f"{stat.mean(runTimesWoTL):.2f}", " & ", f"{max(runTimesWoTL):.2f}", " & ", f"{stat.mean(runTimes):.2f}", " & ", f"{stat.mean(runIter):.2f}", " & ", max(runIter), " & ", num_tests - len(runTimesWoTL))
+    print(" & {t1:.1f} & {t2:.1f} & {t3:.1f} & {t4:.1f} & {t5:.1f} & {t6:} & {t9:} ".format(t1=stat.mean(runTimes),t2=max(runTimes),t3=stat.mean(masterTimes), t4=max(masterTimes), t5=stat.mean(runIter), t6=max(runIter), t9=num_tests - len(runTimesWoTL)))
+    print("Average bins: {t7:.1f}".format(t7=stat.mean(runBins)))
+    print("Maximum bins: {t8:}".format(t8=max(runBins)))
+    # Row in the layout of the paper's tables: m, tau0, tau1, Avg, Max, Avg w/lim, iterations Avg and Max, Limit.
+    print(sz , "&", TAU0, " & ", TAU1, " & ", f"{stat.mean(runTimesWoTL):.2f}", " & ", f"{max(runTimesWoTL):.2f}", " & ", f"{stat.mean(runTimes):.2f}", " & ", f"{stat.mean(runIter):.2f}", " & ", max(runIter), " & ", num_tests - len(runTimesWoTL))
 
-    print("cuts_added: ",cuts_added)
-#print(" & ", stat.mean(runTimes), " & ", max(runTimes), " & ", stat.mean(runIter), " & ", max(runIter), " & ", stat.mean(runBins), " & ", max(runBins))
-
-#runTimesWoTL = list(filter(lambda x: x<TIME_LIMIT,runTimes))
-#masterTimesWoTL = list(filter(lambda x: x<TIME_LIMIT, masterTimes))
-
-      #sum(x >= TIME_LIMIT-0.2 for x in runTimes))
-
-        # model.writeLP("after_update_model.lp")
-        # def update_rebpp(model, a_bar, V, c, a, theta, y, f_bar,z):
+    print("cuts_added: ", cuts_added)

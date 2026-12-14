@@ -1,303 +1,315 @@
-from pyscipopt import Model, quicksum
-from numba import jit
-from numba.typed import List
+"""Binary-knapsack dynamic programs used by the convex-knapsack algorithms.
 
-import random
-import time
-import numpy as np
+Notation from the paper:
+    ``w[i]`` is the integer weight ``u_i``; ``p[i]`` is the profit
+    ``\bar p_i``; and ``W`` is the capacity ``Omega`` for weight-indexed DP
+    or ``P``/``Pmax`` for profit-indexed DP.  The routines returning ``B``
+    implement the recurrences for ``Pi_f(U,k)`` or ``zeta_f(P,k)`` after the
+    excluded item and breakpoint convention have been encoded by the caller.
+
+The module supplies the pseudo-polynomial building blocks used by Algorithm 2
+and Appendix A of the paper. It does not solve the REBP master problem.
+"""
+
 import math
+import random
 import sys
+import time
+from typing import List, Tuple
+
+import numpy as np
+from numba import jit
+from gurobipy import GRB
+import pyomo.environ as pe
+
 np.random.seed(0)
-W = 8
-w = [1,2,6, 2]
-p = [2,3,6, 3]
-#k = 3
-P = sum(p)
-
-def RandomBinPacking(n, B):
-    fin = []
-    for _ in range(n):
-        fin.append(random.random()*B)
-    return fin, B
-
-def BinPackingExample():
-    B = 9
-    w = [2,3,4,5,6,7,8]
-    q = [4,2,6,6,2,2,2]
-    s=[]
-    for j in range(len(w)):
-        for i in range(q[j]):
-            s.append(w[j])
-    return s,B
-
-def FFD(s, B):
-    remain = [B]
-    sol = [[]]
-    for item in sorted(s, reverse=True):
-        for j,free in enumerate(remain):
-            if free >= item:
-                remain[j] -= item
-                sol[j].append(item)
-                break
-        else:
-            sol.append([item])
-            remain.append(B-item)
-    return sol
 
 
-def bpp(s,B):
-    n = len(s)
-    U = len(FFD(s,B))
-    model = Model("bpp")
-    x,y = {},{}
-    for i in range(n):
-        for j in range(U):
-            x[i,j] = model.addVar(vtype="B", name="x(%s,%s)"%(i,j))
-    for j in range(U):
-        y[j] = model.addVar(vtype="B", name="y(%s)"%j)
-    for i in range(n):
-        model.addCons(quicksum(x[i,j] for j in range(U)) == 1, "Assign(%s)"%i)
-    for j in range(U):
-        model.addCons(quicksum(s[i]*x[i,j] for i in range(n)) <= B*y[j], "Capac(%s)"%j)
-    for j in range(U):
-        for i in range(n):
-            model.addCons(x[i,j] <= y[j], "Strong(%s,%s)"%(i,j))
-    model.setObjective(quicksum(y[j] for j in range(U)), "minimize")
-    model.data = x,y
-    return model
-
-def solveBinPacking(s,B):
-    n = len(s)
-    U = len(FFD(s,B))
-    model = bpp(s,B)
-    x,y = model.data
-    print(U+1)
-    model.setObjlimit(U+1)
-    model.optimize()
-    bins = [[] for i in range(int(model.getObjVal()))]
-
-    for (i,j) in x:
-        if model.getVal(x[i,j]) > .5:
-            bins[j].append(s[i])
-
-    for i in range(bins.count([])):
-        bins.remove([])
-
-    for b in bins:
-        b.sort()
-
-    bins.sort()
-
-    return bins
-
-def min_weight(P,k,w,p):
-    if P == 0:
-        return 0
-    if k == 0:
-        if P == p[0]:
-            return w[0]
-        else:
-            return float('inf')
-    else:
-        new_k = k-1
-        if p[k-1] > P and k > 0:
-            return min_weight(P,new_k, w,p)
-        return min(min_weight(P,new_k,w,p), min_weight(P-p[k-1], new_k, w,p) + w[k-1])
-
-def p_star(p_bar,w,p):
-    print(p_bar)
-    fin = []
-    for i in range(p_bar):
-        print(i)
-        if min_weight(i,len(w),w,p) <= W:
-            fin.append(i)
-    print(fin)
-    return fin[-1]
-
-def f(P,k,w,p):
-    # print(P,k)
-    if P <= 0:
-        return 0
-    if k == 1:
-        if P <= p[0]:
-            return w[0]
-        else:   # P>p[0]
-            return float('inf')
-    else:
-        new_k = k-1
-        # if k>=2:
-        #     return min_weight(P,new_k, w,p)
-        if k >= 2:
-            return min(f(P,new_k,w,p), f(P-p[k-1], new_k, w,p) + w[k-1])
-        
-    
-def p_opt(P,k,w,p,W):
-    l = 1
-    r = P
-
-    while l < r:
-        x = (r-l+1)/2
-        # print(x)
-        mid = math.floor(l + x)
-        print("mid: ", mid)
-        print("f: ", f(mid,k,w,p))
-        print("W: ", W)
-        if f(mid,k,w,p) == W:
-            return mid
-        
-        if f(mid,k,w,p) <= W:
-            # print("<")
-            l = mid
-        
-        elif f(mid,k,w,p) > W:
-            # print(">")
-            r = mid - 1
-    #     print("l: ",l)
-    #     print("r: ",r)
-    # print("P=1318: ", f(1318,k,w,p))
-    return l
-    
-def knapsack(w,p,W):
-
-    m = len(w)
-    knapsack = Model("KP")
-    y = {}
-    for i in range(m):
-        y[i] = knapsack.addVar(vtype="B", name="y[%d]"%i)
-    knapsack.addCons(quicksum(w[i]*y[i] for i in range(m)) <= W, "width")
-    knapsack.setObjective(quicksum(p[i]*y[i] for i in range(m)), "maximize")
-    knapsack.optimize()
-    fin = []
-    for i in range(m):
-        x = knapsack.getVal(y[i])
-        if x != 0:
-            fin.append(i)
-
-    # if knapsack.getStatus() == "optimal":
-        # print("Optimal value: ", knapsack.getObjVal())
-        # print("objects: ", fin)
-    return knapsack.getObjVal()
-
-# compute upper bound based on relaxation and optional decreasing ratio ordering
 @jit(nopython=True)
-def P_upper_bound(w,p,W,indexes = []):
+def P_upper_bound(
+    w: np.ndarray,
+    p: np.ndarray,
+    W: int,
+    indexes: np.ndarray = np.array([], dtype=np.int64),
+) -> int:
+    r"""Compute a fractional-knapsack upper bound.
+
+    Here ``w`` and ``p`` are the binary-knapsack weights and profits and ``W``
+    is the capacity.  The bound is used to limit the profit-indexed state
+    space ``Pmax`` in the convex-knapsack DP.
+    Parameters
+    ----------
+    w, p : numpy.ndarray
+        Binary-knapsack weights ``u`` and profits ``\bar p``.
+    W : int
+        Capacity, corresponding to ``Omega`` in the weight-indexed relaxation.
+    indexes : numpy.ndarray, optional
+        Item order. If empty, items are sorted by decreasing ``p[i] / w[i]``.
+
+    Returns
+    -------
+    int
+        An upper bound on the attainable binary-knapsack profit.
+
+    Notes
+    -----
+    This bound determines a finite ``Pmax`` for the profit-indexed DP in
+    Algorithm 2 of the paper. The typed empty-array default avoids a Numba
+    fingerprinting failure caused by a Python list default.
+    """
+    # curr_total_weight = total weight currently packed into the knapsack
+    # p_bar = running upper-bound estimate of attainable profit
     curr_total_weight = 0
     p_bar = 0
-    n = len(p)
-    w_array = w #np.array(w)
-    p_array = p #np.array(p)
 
-    #assert(ratios[0] >= ratios[1] and ratios[1] >= ratios[n-1])
+    # n = number of items in the instance
+    n = len(p)
+
+    # Use the original arrays for readability. These are 1D vectors: one value per item.
+    w_array = w  # np.array(w)
+    p_array = p  # np.array(p)
+
+    # The fractional relaxation supplies a finite upper bound for P_max.
     if len(indexes) < n:
-        ratios = np.divide(p_array,w_array)
+        ratios = np.divide(p_array, w_array)
+
         indexes = np.argsort(ratios)
+
         reversed_indexes = np.flip(indexes)
         indexes = reversed_indexes
-    for index in indexes: #reversed_indexes:
+
+    for index in indexes:
         weight = w_array[index]
         profit = p_array[index]
-        # if W - curr_total_weight > 0:
+
+        # Items without profit add nothing; items without weight are always taken.
+        if profit <= 0:
+            continue
+        if weight <= 0:
+            p_bar += profit
+            continue
+
         if curr_total_weight + weight < W:
-            if profit > 0:
-                curr_total_weight += weight
-                p_bar += profit
+            curr_total_weight += weight
+            p_bar += profit
+
         else:
-            fraction = (W - curr_total_weight)/weight
+            remaining_space = W - curr_total_weight
+            fraction = remaining_space / weight
             p_bar += profit * fraction
             return int(math.floor(p_bar))
+
     return int(math.floor(p_bar))
 
 
-
 @jit(nopython=True)
-def for_loop_method_all_w_save_all(p,w,W,B_all):
+def for_loop_method_all_w_save_all(
+    p: np.ndarray, w: np.ndarray, W: int, B_all: np.ndarray
+) -> None:
+    r"""Build all prefix states of the weight-indexed DP.
+
+    The table stores ``Pi_f(U,k)``, the maximum profit achievable with weight
+    at most ``U`` using the first ``k`` items. The table is mutated in place.
+    """
     n = len(p)
-    #B_all = np.zeros((W+1,n),dtype=float)
+    # Populate all prefix states of the capacity-indexed recurrence Pi_f(U, k).
     for k in range(0, n):
         if k >= 1:
-            #np.copyto(B_all[k,:],B_all[k-1,:])
-            B_all[k, :] = B_all[k-1,:].copy()
+            B_all[k, :] = B_all[k - 1, :].copy()
+
         if p[k] > 0:
             for weight in range(w[k], W + 1):
                 if k == 0:
-                    B_all[0,weight] = p[0]
+                    B_all[0, weight] = p[0]
                 else:
-                    if B_all[k-1,weight - w[k]] + p[k] > B_all[k-1,weight]:
-                        B_all[k,weight] = B_all[k-1,weight - w[k]] + p[k]
+                    if B_all[k - 1, weight - w[k]] + p[k] > B_all[k - 1, weight]:
+                        B_all[k, weight] = B_all[k - 1, weight - w[k]] + p[k]
+
 
 @jit(nopython=True)
-def for_loop_method_all_p_save_all(p,w,Pmax,B_all):
+def for_loop_method_all_p_save_all(
+    p: np.ndarray, w: np.ndarray, Pmax: int, B_all: np.ndarray
+) -> None:
+    r"""Build all prefix states of the profit-indexed DP.
+
+    The table stores ``zeta_f(P,k)``, the minimum weight required to attain
+    profit ``P`` with the first ``k`` items. The table is mutated in place.
+    """
     n = len(p)
-    #B_all = np.zeros((W+1,n),dtype=float)
-    B_all[0,0]=0
+    # Populate all prefix states of the profit-indexed recurrence zeta_f(P, k).
+    B_all[0, 0] = 0
+
     for k in range(n):
         if k >= 1:
-            #np.copyto(B_all[k,:],B_all[k-1,:])
-            B_all[k, :] = B_all[k-1,:].copy()
-        if p[k] > 0:
-            if k==0:      
-                #for profit in range(1,p[k]+1):
-                #for profit in range(0,p[k]+1):
-                profit= p[k]
-                B_all[0,profit] = w[0]
-            else:
-                for profit in range(p[k],Pmax+1):
-                    if B_all[k-1,profit - p[k]] < sys.maxsize and B_all[k-1,profit - p[k]] + w[k] < B_all[k-1,profit]:
-                        B_all[k,profit] = B_all[k-1, profit - p[k]] + w[k]
+            B_all[k, :] = B_all[k - 1, :].copy()
 
-# vector implementation of DP - cost version
-# save B and items after item i in addition to final ones, start from i_skip + 1 and save at
+        if p[k] > 0:
+            if k == 0:
+                # A profit above Pmax is not attainable within the budget and has no column.
+                if p[0] <= Pmax:
+                    B_all[0, p[0]] = w[0]
+            else:
+                for profit in range(p[k], Pmax + 1):
+                    if B_all[k - 1, profit - p[k]] < sys.maxsize and B_all[k - 1, profit - p[k]] + w[k] < B_all[k - 1, profit]:
+                        B_all[k, profit] = B_all[k - 1, profit - p[k]] + w[k]
+
+
 @jit(nopython=True)
-def for_loop_method_all_w(p,w,W, B_in = np.array([]), i_skip = int(-1), return_items = True, sorted_two_piece = False):
-#def for_loop_method_all_w(p, w, W, B_in=np.array([],dtype=float), items_in=[List().append(-1) for _ in range(W+1)], i_skip=int(-1)):
+def for_loop_method_all_w(
+    p: np.ndarray,
+    w: np.ndarray,
+    W: int,
+    B_in: np.ndarray = np.array([]),
+    i_skip: int = int(-1),
+    return_items: bool = True,
+    sorted_two_piece: bool = False,
+) -> Tuple[np.ndarray, List[List[int]]]:
+    r"""Solve the capacity-indexed binary-knapsack recurrence.
+
+    The returned value is the implementation of ``Pi_f(W,k)`` from Appendix A.
+    Parameters
+    ----------
+    p, w : numpy.ndarray
+        Profits ``\bar p`` and weights ``u``.
+    W : int
+        Capacity, usually ``Omega``.
+    B_in : numpy.ndarray, optional
+        Previously computed DP state for reuse across pivot exclusions.
+    i_skip : int, optional
+        Pivot item ``f`` excluded from the binary backbone.
+    return_items : bool, optional
+        Whether to reconstruct selected item indices.
+    sorted_two_piece : bool, optional
+        Restrict the scan to the ordered two-piece shortcut.
+
+    Returns
+    -------
+    tuple[numpy.ndarray, list[list[int]]]
+        Profit table and item reconstructions for each capacity.
+    """
     n = len(p)
     nn = len(w)
+
     assert W >= 0
     if n != nn:
         raise Exception("n!=n")
-    B = np.zeros(W+1) #[0] * (W + 1)
-    items = [[i for i in range(0)] for _ in range(W+1)] #used to initialize a 2d array
-    #items_all = np.full([W+1,n],[-1])  #[[[i for i in range(0)] for _ in range(W+1)] for _ in range(n)]
 
+    B = np.zeros(W + 1)
+
+    items = [[i for i in range(0)] for _ in range(W + 1)]
+
+    # Reuse the backbone table when evaluating an excluded pivot item f.
     if np.min(w) <= W:
         if len(B_in) > 0 and i_skip >= 0:
-           B = B_in.copy()
-        #else:
-        #  i_skip = -1
+            B = B_in.copy()
+
         i_max = n
         if sorted_two_piece:
-            i_max = i_skip+2
-        for k in range(i_skip+1,i_max):
+            i_max = i_skip + 2
+
+        for k in range(i_skip + 1, i_max):
             if p[k] == 0:
                 continue
+
             A = B.copy()
             items_tmp = items.copy()
+
+            # The 0/1 transition reads the previous layer before updating B.
             for weight in range(w[k], W + 1):
                 if A[weight - w[k]] + p[k] > A[weight]:
                     B[weight] = A[weight - w[k]] + p[k]
+
                     if return_items:
-                        items[weight] = items_tmp[weight-w[k]] + [k] #[*items[weight-w[k]], k]  # items[weight-w[k]] + [k]#[*items[weight-w[k]], k]
-            #if save_all:
-            #    B_all[:,i] = B.copy()
-            #    items_all[i] = items.copy()
-    return B, items#, B_all, items_all
+                        items[weight] = items_tmp[weight - w[k]] + [k]
+
+    return B, items
+
+
+def generate_random_instance(
+    k_random: int, R: int, inversely_cor: bool = True
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Generate an inverse-correlated knapsack benchmark instance.
+
+    Parameters
+    ----------
+    k_random : int
+        Number of items ``n``.
+    R : int
+        Upper scale of generated profits.
+    inversely_cor : bool, optional
+        If true, use the hard inverse-correlation construction from the paper.
+
+    Returns
+    -------
+    tuple[numpy.ndarray, numpy.ndarray]
+        Profit vector ``\bar p`` and weight vector ``u``.
+    """
+    b_random = np.zeros(k_random, dtype=int)
+    p_random = np.zeros(k_random, dtype=int)
+
+    if inversely_cor:
+        p_random = np.random.rand(k_random) * R
+        p_random = np.ceil(p_random)
+        for j in range(k_random):
+            b_random[j] = p_random[j] + int(R / 10)
+    else:
+        b_random = np.random.rand(k_random) * (R - 1)
+        b_random = 1 + (np.ceil(b_random)).astype(int)
+        for j in range(k_random):
+            p_random[j] = random.randint(
+                math.floor(b_random[j] + R / 10 - R / 500),
+                math.ceil(b_random[j] + R / 10 + R / 500),
+            )
+
+    return p_random, b_random
 
 
 @jit(nopython=True)
-def for_loop_method_all_p(p,w,P,B_in = np.array([],dtype=np.int64), i_skip = int(-1), return_items = True, sorted_two_piece = False):
+def for_loop_method_all_p(
+    p: np.ndarray,
+    w: np.ndarray,
+    P: int,
+    B_in: np.ndarray = np.array([], dtype=np.int64),
+    i_skip: int = int(-1),
+    return_items: bool = True,
+    sorted_two_piece: bool = False,
+) -> Tuple[np.ndarray, List[List[int]]]:
+    r"""Solve the profit-indexed binary-knapsack recurrence.
+
+    This is the implementation of the ``zeta_f(P,k)`` recurrence in Eq. (10).
+    Parameters
+    ----------
+    p, w : numpy.ndarray
+        Profits ``\bar p`` and weights ``u``.
+    P : int
+        Maximum profit state ``Pmax``.
+    B_in : numpy.ndarray, optional
+        Previously computed state for DP reuse.
+    i_skip : int, optional
+        Pivot item ``f`` excluded from the state.
+    return_items, sorted_two_piece : bool, optional
+        Reconstruction and ordered-shortcut controls.
+
+    Returns
+    -------
+    tuple[numpy.ndarray, list[list[int]]]
+        Minimum-weight table ``zeta_f(P,k)`` and reconstructions.
+    """
     n = len(p)
-    B = np.full(P+1,sys.maxsize) #np.iinfo(np.int64).max) #[0] * (W + 1)
-    items = [[i for i in range(0)] for _ in range(P+1)]
-    #B = [float('inf')] * (P + 1)
+    B = np.full(P + 1, sys.maxsize)
+    items = [[i for i in range(0)] for _ in range(P + 1)]
+
     if len(B_in) > 0 and i_skip >= 0:
         B = B_in.copy()
+
     i_max = n
     if sorted_two_piece:
-        i_max = i_skip+2
+        i_max = i_skip + 2
+
     B[0] = int(0)
-    for k in range(i_skip+1,i_max):
-        #k in range(n):
-        if p[k]==0:
+    # Store minimum weight for each attainable profit state.
+    for k in range(i_skip + 1, i_max):
+        if p[k] == 0:
             continue
         A = B.copy()
         items_tmp = items.copy()
@@ -314,41 +326,26 @@ def for_loop_method_all_p(p,w,P,B_in = np.array([],dtype=np.int64), i_skip = int
     return B, items #max_p
 
 
-#@jit(nopython=True)
-#def for_loop_method(p,w,W):
-#    B, items = for_loop_method_all_w(p,w,W)
-#    return B[W]
-
-def generate_random_instance(k_random, R, inversely_cor=True):
-    b_random = np.zeros(k_random, dtype=int)
-    p_random = np.zeros(k_random, dtype=int)
-    if inversely_cor:
-        p_random = np.random.rand(k_random)*R
-        p_random = np.ceil(p_random) #np.array(np.ceil(p_random), dtype='i')
-        for j in range(k_random):
-            b_random[j] = p_random[j] + int(R / 10)  # inverse strongly correlated
-    else:  # almost strongly correlated   #mstr
-        d = 6
-        k1 = 3*R/10
-        k2 = 2*R/10
-        b_random = np.random.rand(k_random)*(R-1)
-        b_random = 1+(np.ceil(b_random)).astype(int)
-        for j in range(k_random):
-            p_random[j] = random.randint(math.floor(b_random[j]+R/10-R/500),math.ceil(b_random[j]+R/10+R/500))
-    return p_random,b_random
-
-def for_loop_method_profit(P,p,w,W):
+def for_loop_method_profit(
+    P: int, p: np.ndarray, w: np.ndarray, W: int
+) -> np.ndarray:
+    """Return the legacy profit-state DP table up to capacity ``W``."""
+    # Legacy profit-state DP helper:
+    # B[profit] stores the minimum weight required to realize that profit.
     n = len(p)
     B = [float('inf')] * (P + 1)
     B[0] = 0
 
     for k in range(n):
+        # Snapshot previous stage to preserve 0/1 choice semantics per item.
         A = B.copy()
 
         for profit in range(p[k], P + 1):
+            # Transition: include item k if it improves the minimum weight for `profit`.
             if A[profit - p[k]] + w[k] < A[profit]:
                 B[profit] = A[profit - p[k]] + w[k]
 
+    # Extract the largest profit that fits within capacity W.
     for p in range(P+1):
         if B[p] <= W:
             max_p = p
@@ -356,14 +353,26 @@ def for_loop_method_profit(P,p,w,W):
     return max_p
 
 
+def knapsack(w: np.ndarray, p: np.ndarray, W: int) -> float:
+    """Return the best binary-knapsack value at capacity ``W``.
+
+    This compatibility wrapper is retained for historical benchmark callers;
+    new code should call one of the explicitly weight- or profit-indexed DP
+    routines above.
+    """
+    B, _ = for_loop_method_all_w(np.array(p), np.array(w), int(W), np.array([], dtype=float), int(-1), False)
+    return B[int(W)]
+
+
+
 
 if __name__ == "__main__":
-
+    
     """
     Code below used to track run times for the for loop method vs the scip method
     and can also be used to track run times for the f method vs g method (profit vs weight)
     """
-
+    
     st = time.time()
 
     fin_g = []
@@ -386,18 +395,18 @@ if __name__ == "__main__":
         k_random = 50 #500 # number of items
         n = k_random
         w_random = []
-        
+
 
         p_random = np.random.rand(k_random)
         p_random *= R
         p_random = np.array(np.rint(p_random), dtype='i')
 
-        
+
 
         for j in range(k_random):
             adjusted_weight_j = p_random[j] + int(R/10)
             w_random.append(adjusted_weight_j)
-        
+
 
         W_random = int(20/101 * sum(w_random))
         P_max = P_upper_bound(w_random, p_random, W_random)

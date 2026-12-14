@@ -28,7 +28,7 @@ import time
 import numpy as np
 
 import sos2
-from sos2 import sos2_gurobi, convex_pw_knapsack_dp, convex_pw_knapsack_dp_profit
+from sos2 import sos2_gurobi, convex_pw_knapsack_omega_dp, convex_pw_knapsack_profit_dp
 from knapsack import generate_random_instance
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -96,8 +96,8 @@ def check_instances(inst):
 def jit_warmup():
     """Compile the numba DPs on a tiny instance (in the original run this happened on n=50)."""
     p, b = make_pb(np.array([5.0, 7.0, 3.0]), np.array([15, 17, 13]))
-    convex_pw_knapsack_dp_profit(p, b, 20)
-    convex_pw_knapsack_dp(p, b, 20)
+    convex_pw_knapsack_profit_dp(p, b, 20)
+    convex_pw_knapsack_omega_dp(p, b, 20)
 
 
 def timed(fn, *a):
@@ -149,8 +149,8 @@ def main():
                     sos_val, st = float("nan"), float("nan")
                 else:
                     (sos_val, _, _, st, _) = sos2_gurobi(p, b, W, args.threads)
-                (dp_val, _, _), dt = timed(convex_pw_knapsack_dp_profit, p, b, W)
-                (om_val, _, _), ot = timed(convex_pw_knapsack_dp, p, b, W)
+                (dp_val, _, _), dt = timed(convex_pw_knapsack_profit_dp, p, b, W)
+                (om_val, _, _), ot = timed(convex_pw_knapsack_omega_dp, p, b, W)
                 bad = (not args.no_sos and st <= lim and
                        (abs(sos_val - dp_val) / sos_val > 1e-4 or abs(sos_val - om_val) / sos_val > 1e-4))
                 mism += bad

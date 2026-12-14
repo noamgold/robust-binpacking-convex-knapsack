@@ -58,8 +58,8 @@ def build_instance(a_bar):
 
 
 def configure_rebpp(tau0, tau1, symbreak, validineq, warm_start=2, time_limit=TIME_LIMIT, paper_version=False):
-    rebpp.GAPVAL1 = tau0
-    rebpp.GAPVAL2 = tau1
+    rebpp.TAU0 = tau0
+    rebpp.TAU1 = tau1
     rebpp.SYMBREAK = symbreak          # inequalities (4)
     rebpp.VALIDINEQ = validineq        # inequalities (5) (also adds (4) inside rebpp)
     rebpp.ITEMSYMBREAK = False
