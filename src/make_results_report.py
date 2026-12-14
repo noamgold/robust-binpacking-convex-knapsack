@@ -223,9 +223,9 @@ def build(args):
                              longest_seconds=max(r["run_time"] for r in t4.values()))
     summary["environment"] = {k: env.get(k) for k in ("cpu", "logical_cpus", "memory_gb", "os", "python", "gurobi",
                                                       "pyomo", "numpy", "numba")}
-    summary["commits"] = dict(test=env.get("src_commit"),
-                              main=json.loads(open(os.path.join(args.serial, "main", "environment.jsonl")).readline())
-                              .get("src_commit"))
+    main_env = json.loads(open(os.path.join(args.serial, "main", "environment.jsonl")).readline())
+    summary["commits"] = dict(test=mk.published_commit(env.get("src_commit"), args.serial),
+                              main=mk.published_commit(main_env.get("src_commit"), args.serial))
     return tex, md, summary
 
 

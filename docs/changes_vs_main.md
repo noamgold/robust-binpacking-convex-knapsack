@@ -28,7 +28,7 @@ the numbers in the tables do not stay the same. One known issue is left unchange
 (about 3,500 changed lines), because `TEST` had earlier added docstrings, type annotations and formatting to these
 files and renamed three names: `GAPVAL1`/`GAPVAL2` became `TAU0`/`TAU1`, `convex_pw_knapsack_dp` became
 `convex_pw_knapsack_omega_dp`, and `convex_pw_knapsack_dp_profit` became `convex_pw_knapsack_profit_dp`. The
-functional differences are the ones listed below. At the merge (`014f50f`) the code of `TEST` was compared with
+functional differences are the ones listed below. At the merge (`85b54a0`) the code of `TEST` was compared with
 `main` function by function after removing comments, docstrings and annotations: `rebpp.py` was identical apart
 from default values, and with the weight DP of `main` substituted `TEST` gave the same iterations, Theta and objective
 as `main` in 120 of 120 runs.
@@ -72,7 +72,7 @@ on `main` and `False` on `TEST`; the reproduction scripts set all of them explic
 
 ### 1.2 Weight DP returns the solution of the wrong pivot
 
-- **Where:** `convex_pw_knapsack_omega_dp`; the same statement is in `convex_pw_knapsack_dp` on `main`. Fix `15be6a2`.
+- **Where:** `convex_pw_knapsack_omega_dp`; the same statement is in `convex_pw_knapsack_dp` on `main`. Fix `1a153f7`.
 - **Trigger:** the best pivot is not the last one examined.
 - **Old behaviour:** the index `w_max` of the best split was reset for every pivot, so the "full" functions returned
   belonged to the last pivot. The value was right; the scenario built from the returned solution could cost less.
@@ -89,7 +89,7 @@ on `main` and `False` on `TEST`; the reproduction scripts set all of them explic
 ### 1.3 Nominal overtime below a threshold was left inside the knapsack
 
 - **Where:** `convex_pw_knapsack_wrapper` in `rebpp.py` (threshold `NZ_TOL = 0.01` on `main`, `INT_TOL = 0.1` on
-  `TEST` before the merge). Fix `2f4663c`.
+  `TEST` before the merge). Fix `77ab0c5`.
 - **Trigger:** a bin that is over capacity already without deviations, by a cost of at most the threshold. One unit
   of overtime costs 1.5/V, which is below 0.01 when V >= 150: all instances with a_max = 100, those with a_max = 20
   and m = 90, and the case study.
@@ -103,14 +103,14 @@ on `main` and `False` on `TEST`; the reproduction scripts set all of them explic
 
 ### 1.4 Bins with a gain below 1e-6 were treated as having no gain
 
-- **Where:** `create_sos_instance`. Fix `7490425`. **Trigger:** cost per unit of about 1e-6 or less.
+- **Where:** `create_sos_instance`. Fix `a710f1e`. **Trigger:** cost per unit of about 1e-6 or less.
 - **Old behaviour:** error "uses more than the budget" or a scenario that does not attain the value.
 - **Effect on the tables:** none (benchmark costs are above 0.0017).
 
 ### 1.5 Profit DP: degenerate instances and a write outside its table
 
-- **Where:** `convex_pw_knapsack_profit_dp`, `P_upper_bound`, `for_loop_method_all_p_save_all`. Fixes `c0c48c8`,
-  `cfc97fb`; part of it came from `main` in the merge (start at profit 0).
+- **Where:** `convex_pw_knapsack_profit_dp`, `P_upper_bound`, `for_loop_method_all_p_save_all`. Fixes `6a7da49`,
+  `d5fb587`; part of it came from `main` in the merge (start at profit 0).
 - **Trigger:** budget 0; budget at least the total length; one function; and, for the stray write, a first item whose
   profit exceeds the bound on the attainable profit. The stray write is also in the kernel on `main`.
 - **Old behaviour:** wrong value (0), an exception, or a write into another row of the table or past its end. The
@@ -124,7 +124,7 @@ on `main` and `False` on `TEST`; the reproduction scripts set all of them explic
 
 ### 1.6 Inequality (5), symmetry constraints, unequal costs
 
-- **Where:** `rebppinit_pyomo`. Fix `aa731d1`.
+- **Where:** `rebppinit_pyomo`. Fix `12d093f`.
 - **Trigger and old behaviour:** (5) assumed a total deviation of Omega and cut off the optimum when Omega exceeds the
   sum of all deviations; the item symmetry constraints failed with more bins than items; equal item sizes or a single
   item raised an error; with different costs per bin, (4) and (5) are not valid and now raise an error.
@@ -133,7 +133,7 @@ on `main` and `False` on `TEST`; the reproduction scripts set all of them explic
 
 ### 1.7 Time limit and failed master solves
 
-- **Where:** `solve_instance`. Fix `1229cc0`.
+- **Where:** `solve_instance`. Fix `bf7c7cc`.
 - **Old behaviour:** the Gurobi time limit could become zero or negative after the master was rebuilt, which aborts
   the run with an error; a run stopped by the elapsed-time check was not flagged as a time-limit run and reported 0
   bins; a failed master solve was ignored.
@@ -143,7 +143,7 @@ on `main` and `False` on `TEST`; the reproduction scripts set all of them explic
 ### 1.8 Variants not used for the tables
 
 `NO_VAR_GEN` had no effect when set after import and its cut used undefined names; branch and cut accepted a violation
-of up to 0.1 (`368fb42`). Effect on the tables: none.
+of up to 0.1 (`ad2efbb`). Effect on the tables: none.
 
 ## 2. Known issue, not changed: `MONOTONICITY_CUT`
 

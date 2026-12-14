@@ -14,9 +14,8 @@ gh pr create --base main --head TEST \
 
 Without `gh`: push, then open
 `https://github.com/noamgold/robust-binpacking-convex-knapsack/compare/main...TEST` and paste the body below.
-Before the first push, decide whether to rewrite the unpushed history: 541 log files of commit `7b74e85` contain the
-number of the Gurobi academic license (the files were later redacted and then removed, but the commit stays in the
-history).
+The unpushed history was rewritten on 14 December 2026 so that no commit contains the Gurobi license number;
+`results/paper_tables/COMMIT_MAP` maps the commit IDs stored in the run records to the published ones.
 
 <!-- body -->
 ## What changed in the algorithm, and does it change the paper's results?

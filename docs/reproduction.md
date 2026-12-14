@@ -25,9 +25,11 @@ thread count that Table 1 is meant to report; and which code Tables 2 and 3 of t
 - **One solver job at a time** for everything that reports time (Tables 1-3). The load average of the shared machine
   at the start of a run had a median of 2.1; every record holds it. `main` and `TEST` ran the same instances with the
   same settings, one after the other.
-- **Code:** `main` at `25ef433`; `TEST` at `791aa6b` (Tables 1-3) and `28bf936` (Table 4). `knapsack.py`, `sos2.py`,
+- **Code:** `main` at `25ef433`; `TEST` at `98a8889` (Tables 1-3) and `c069b88` (Table 4). `knapsack.py`, `sos2.py`,
   `rebpp.py` and the reproduction scripts are identical in these two commits and in the final branch;
   `results/paper_tables/20261205_serial/CODE_TREES` holds the Git tree hashes of `src/` and `data/`.
+  The run records name these two commits by the IDs they had before the unpushed history was rewritten to remove a
+  license number (`791aa6b`, `28bf936`; the files are unchanged): `results/paper_tables/COMMIT_MAP`.
 - **Settings:** those of the authors' scripts (table below). Gurobi's default on this machine is 32 threads.
 - **Aggregation:** Avg and Max over the runs that ended before the time limit, Avg w/lim over all runs, Limit = runs
   at the limit, as in the authors' scripts.

@@ -6,7 +6,7 @@ decided, why, and what it means for results. The evidence is in the commit named
 
 ## 1. `main` was merged by porting its changes into this branch's files
 
-Commit `014f50f`, 5 December 2026.
+Commit `85b54a0`, 5 December 2026.
 
 - **Situation.** `main` (`25ef433`) added the reproduction scripts and changed the four core files. This branch had
   rewritten those files (documentation, names, fixes), so Git could not merge them.
@@ -39,13 +39,13 @@ Each fix has a test that failed before it. The last column is about the benchmar
 
 | Commit | Fix | Can change benchmark results |
 |---|---|---|
-| `15be6a2` | The weight DP returns the solution of its best pivot, so the scenario attains eta* | Scenarios and iteration counts; not eta* |
-| `c0c48c8` | The profit DP is exact when the budget is 0, at least the total length, or there is one function | No (Table 1 instances are not of these kinds) |
-| `2f4663c` | Every positive nominal overtime cost is moved out of the knapsack (the threshold was 0.01) | eta* when V >= 150: the rows with a_max = 100, and m = 90 with a_max = 20 |
-| `aa731d1` | Inequality (5) uses min(Omega, sum of deviations); item symmetry constraints with more bins than items; equal item sizes; error for different costs per bin with (4), (5) | No |
-| `1229cc0` | Time limit that is zero or negative after rebuilding the master; time-limit flag and bins of a time-limit run; a failed master solve raises | Only runs at the limit |
-| `368fb42` | `NO_VAR_GEN` works when set after import; branch and cut uses `VIOL_TOL` instead of 0.1 | No (variants not used for the tables) |
-| `cfc97fb` | The profit DP no longer writes outside its table when the first item alone exceeds the budget | No (does not occur on the 360 Table 1 instances; Algorithm 1 does not use this DP) |
+| `1a153f7` | The weight DP returns the solution of its best pivot, so the scenario attains eta* | Scenarios and iteration counts; not eta* |
+| `6a7da49` | The profit DP is exact when the budget is 0, at least the total length, or there is one function | No (Table 1 instances are not of these kinds) |
+| `77ab0c5` | Every positive nominal overtime cost is moved out of the knapsack (the threshold was 0.01) | eta* when V >= 150: the rows with a_max = 100, and m = 90 with a_max = 20 |
+| `12d093f` | Inequality (5) uses min(Omega, sum of deviations); item symmetry constraints with more bins than items; equal item sizes; error for different costs per bin with (4), (5) | No |
+| `bf7c7cc` | Time limit that is zero or negative after rebuilding the master; time-limit flag and bins of a time-limit run; a failed master solve raises | Only runs at the limit |
+| `ad2efbb` | `NO_VAR_GEN` works when set after import; branch and cut uses `VIOL_TOL` instead of 0.1 | No (variants not used for the tables) |
+| `d5fb587` | The profit DP no longer writes outside its table when the first item alone exceeds the budget | No (does not occur on the 360 Table 1 instances; Algorithm 1 does not use this DP) |
 
 On the 120 cheap-row runs the fixes together changed the iteration count in 9 of the 60 Table 3 runs and in none of
 the 60 Table 2 runs. Which fix caused each change was not separated.
@@ -56,9 +56,9 @@ Iteration counts depend on the Gurobi version, the thread count and on which of 
 separation returns. The tests therefore check values: the 2PCK optimum, the worst-case cost of an assignment and the
 robust optimum on instances small enough to enumerate (`tests/reference.py`), and exact stopping on a few benchmark
 instances.
-| `7490425` (code) | A bin with a gain below 1e-6 (cost per unit below about 1e-6) is no longer treated as having no gain | No (benchmark costs are above 0.0017) |
+| `a710f1e` (code) | A bin with a gain below 1e-6 (cost per unit below about 1e-6) is no longer treated as having no gain | No (benchmark costs are above 0.0017) |
 
-The `cfc97fb` fix was found because the test suite sometimes crashed at exit after all tests had passed. The tests now
+The `d5fb587` fix was found because the test suite sometimes crashed at exit after all tests had passed. The tests now
 compile the kernels with array bounds checking, so an index outside a table fails the test that causes it.
 
 **Known and not fixed: `MONOTONICITY_CUT`.** The cut assumes that the master was solved to optimality. With a

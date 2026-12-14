@@ -1,6 +1,6 @@
 # Tables 1-4: published values and runs
 
-- `candidate`: commit 28bf93661df91775b27aeb7da0632012141a78d8, 24 runs recorded (0 failed), Gurobi 13.0.3, AMD EPYC 9655P 96-Core Processor, 192 logical CPUs.
+- `candidate`: commit c069b88a186451f4b299acbb068a2c8312cf531a, 24 runs recorded (0 failed), Gurobi 13.0.3, AMD EPYC 9655P 96-Core Processor, 192 logical CPUs.
 
 ## Table 1
 

@@ -19,6 +19,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 INEQ_NAME = {"none": "none", "4": "(4)", "4,5": "(4),(5)"}
 
 
+def published_commit(commit, out):
+    """Commit ID of the published branch for a commit ID stored in a run record.
+
+    The unpushed history was rewritten once after the runs; ``COMMIT_MAP`` next to the run folders lists
+    "recorded published" pairs. IDs that are not listed are returned unchanged.
+    """
+    path = os.path.join(os.path.dirname(os.path.abspath(out)), "COMMIT_MAP")
+    if commit and os.path.exists(path):
+        for line in open(path):
+            pair = line.split()
+            if len(pair) == 2 and not line.startswith("#") and pair[0] == commit:
+                return pair[1]
+    return commit
+
+
 def load(base):
     records = {}
     for path in glob.glob(os.path.join(base, "records", "*.json")):
@@ -206,7 +221,7 @@ def main():
         env_file = os.path.join(out, label, "environment.jsonl")
         env = json.loads(open(env_file).readline()) if os.path.exists(env_file) else {}
         lines.append("- `%s`: commit %s, %d runs recorded (%d failed), Gurobi %s, %s, %s logical CPUs." % (
-            label, env.get("src_commit") or env.get("runner_commit"), len(recs),
+            label, published_commit(env.get("src_commit") or env.get("runner_commit"), out), len(recs),
             sum(r["status"] != "ok" for r in recs), env.get("gurobi"), env.get("cpu"), env.get("logical_cpus")))
     if args.table1_script_times:
         label = "script protocol, earlier run"

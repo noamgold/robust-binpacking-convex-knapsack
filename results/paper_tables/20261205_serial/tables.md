@@ -2,8 +2,8 @@
 
 - `main`: commit 25ef4337fa3b8c94b775deabe4c95f664532c11b, 300 runs recorded (0 failed), Gurobi 13.0.3, AMD EPYC 9655P 96-Core Processor, 192 logical CPUs.
 - `main_dp`: commit 25ef4337fa3b8c94b775deabe4c95f664532c11b, 270 runs recorded (0 failed), Gurobi 13.0.3, AMD EPYC 9655P 96-Core Processor, 192 logical CPUs.
-- `test`: commit 791aa6bff2abc58280c7a5a7ed20a61e9dac94f4, 300 runs recorded (0 failed), Gurobi 13.0.3, AMD EPYC 9655P 96-Core Processor, 192 logical CPUs.
-- `test_threads1`: commit 791aa6bff2abc58280c7a5a7ed20a61e9dac94f4, 270 runs recorded (0 failed), Gurobi 13.0.3, AMD EPYC 9655P 96-Core Processor, 192 logical CPUs.
+- `test`: commit 98a888971cfe1b76e4938bb303774c9930cff99e, 300 runs recorded (0 failed), Gurobi 13.0.3, AMD EPYC 9655P 96-Core Processor, 192 logical CPUs.
+- `test_threads1`: commit 98a888971cfe1b76e4938bb303774c9930cff99e, 270 runs recorded (0 failed), Gurobi 13.0.3, AMD EPYC 9655P 96-Core Processor, 192 logical CPUs.
 
 ## Table 1
 
