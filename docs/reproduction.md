@@ -1,9 +1,10 @@
 # Reproduction of Tables 1-4
 
 Published values next to re-runs with `main` (`25ef433`) and `TEST`, with the protocol of each run, the findings per
-table and what is open. The tables in the layout of the paper are in [results_tables.pdf](results_tables.pdf); the
+table and what is open. The tables in the layout of the paper are in [results_tables.pdf](results_tables.pdf) (published
+values and `TEST`) and [results_tables_with_main.pdf](results_tables_with_main.pdf) (with the runs of `main`); the
 tables below are generated from the run records by `src/make_results_report.py` (also in
-[results_tables.md](results_tables.md)), not transcribed. Bugs and their effects:
+[results_tables_with_main.md](results_tables_with_main.md)), not transcribed. Bugs and their effects:
 [changes_vs_main.md](changes_vs_main.md). Runs finished 13 December 2026.
 
 ## Summary

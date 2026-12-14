@@ -3,7 +3,8 @@
 Base: `main` at `25ef433`. `TEST` contains that commit. This report groups the differences, and for each bug states
 the trigger, the old behaviour, the fix, how it was verified, and what is known about its effect on the tables of the
 paper. "Unknown" means that the evidence at hand does not establish the effect. Results per row are in
-[reproduction.md](reproduction.md) and, in the layout of the paper, in [results_tables.pdf](results_tables.pdf).
+[reproduction.md](reproduction.md) and, in the layout of the paper, in [results_tables.pdf](results_tables.pdf) (published values and `TEST`) and
+[results_tables_with_main.pdf](results_tables_with_main.pdf) (with the runs of `main`).
 
 ## Summary
 
@@ -165,7 +166,8 @@ of `rebpp.py` use the default of the branch. The cut was not changed, because th
 - `run_paper_tables.py` (new): all rows of Tables 1-4, one process per instance, resumable, with Gurobi's log and
   the exact worst case of every returned assignment; runs the code of `TEST` or an export of `main`.
 - `make_paper_tables.py` (new): the tables from the records, next to the published values.
-- `make_results_report.py` (new): the tables in the layout of the paper (`docs/results_tables.tex`, `.pdf`, `.md`)
+- `make_results_report.py` (new): the tables in the layout of the paper (`docs/results_tables.tex`, `.pdf`, `.md`: published values and `TEST`; with `--with-main`,
+  `docs/results_tables_with_main.*` adds the runs of `main`)
   and the numbers quoted in the reports (`docs/results_summary.json`).
 
 ## 4. Tests

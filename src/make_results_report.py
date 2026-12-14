@@ -1,4 +1,6 @@
-"""Write the results report: Tables 1-4 in the layout of the paper for the published values, main and TEST.
+"""Write the results report: Tables 1-4 in the layout of the paper for the published values and TEST.
+
+With --with-main the runs of main are added and the files are named results_tables_with_main.*.
 
     python make_results_report.py --serial DIR --table4 DIR --table1-script-times DIR --out docs
 
@@ -83,11 +85,12 @@ def build(args):
              r"\multicolumn{2}{c}{$\Omega$-DP} \\", r"\cmidrule(lr){3-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}",
              r" & & Avg & Max & Avg w/l & Limit & Avg & Max & Avg & Max \\"]
     variants = [("Published values.", None),
-                ("Protocol of the authors' script (Gurobi's default threads): run of 2--3 November 2026, commit "
-                 r"\texttt{a49bb8d}. The DP times are those of that commit.", script),
-                (r"Protocol of the manuscript (one Gurobi thread): \texttt{TEST}.", serial["test_threads1"]),
-                (r"The two DPs with the code of \texttt{main} (its SOS model is the one of \texttt{TEST}).",
-                 serial["main_dp"])]
+                (r"Protocol of the authors' script (Gurobi's default threads): \texttt{TEST}, run of 2--3 November "
+                 r"2026, commit \texttt{a49bb8d}. The DP times are those of that commit.", script),
+                (r"Protocol of the manuscript (one Gurobi thread): \texttt{TEST}.", serial["test_threads1"])]
+    if args.with_main:
+        variants.append((r"The two DPs with the code of \texttt{main} (its SOS model is the one of \texttt{TEST}).",
+                         serial["main_dp"]))
     summary["table1"] = {}
     md += ["## Table 1", "", "Seconds. SOS Avg w/l and number of runs at the 1800 s limit (of 30); DP and Omega-DP "
            "average.", "", "| n | R | Paper SOS | Lim. | Script protocol SOS | Lim. | One thread SOS | Lim. | Paper DP | "
@@ -116,6 +119,23 @@ def build(args):
                                                    script_avg_wl=a["sos_avg_wl"], one_thread_avg_wl=b["sos_avg_wl"],
                                                    paper_dp=p[4], main_dp=c["dp_avg"], test_dp=b["dp_avg"],
                                                    paper_omdp=p[7], main_omdp=c["om_avg"], test_omdp=b["om_avg"])
+    if not args.with_main:
+        body = []
+        for (n, R), p in t1.PAPER.items():
+            a, b = t1_stats(script, n, R), t1_stats(serial["test_threads1"], n, R)
+            cells = [num(p[2]), num(a["sos_avg_wl"]), num(b["sos_avg_wl"]), str(p[3]), str(a["sos_limit"]),
+                     str(b["sos_limit"]), num(p[4]), num(b["dp_avg"]), num(p[7]), num(b["om_avg"])]
+            lead = r"\multirow{3}{*}{%d}" % n if R == 100 else ""
+            body.append("%s & $10^{%d}$ & %s \\\\" % (lead, len(str(R)) - 1, " & ".join(cells))
+                        + (r" \midrule" if R == 10000 and n != 500 else ""))
+        table(r"Table 1 (d). Comparison: published values (Paper) and \texttt{TEST} with the protocol of the authors' "
+              "script (Script) and with one Gurobi thread (1 thr.). DP times of the one-thread run.",
+              "ll rrr rrr rr rr",
+              [r"$n$ & $R$ & \multicolumn{3}{c}{SOS Avg w/l} & \multicolumn{3}{c}{SOS Limit} & "
+               r"\multicolumn{2}{c}{DP Avg} & \multicolumn{2}{c}{$\Omega$-DP Avg} \\",
+               r"\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}",
+               r" & & Paper & Script & 1 thr. & Paper & Script & 1 thr. & Paper & \texttt{TEST} & Paper & "
+               r"\texttt{TEST} \\"], body)
     t1runs = list(serial["test_threads1"].values()) + list(serial["main_dp"].values())
     summary["table1_value_differences"] = sum(bool(r["mismatch"]) or not r["dp_equal_omdp"] for r in t1runs)
     summary["table1_limits"] = dict(paper=sum(p[3] for p in t1.PAPER.values()),
@@ -132,8 +152,10 @@ def build(args):
                    r"Song et al.\ data, $a_{\max}=100$, $\tau_0=0.2$")
         note = (r"Early: finished runs that stop below the exact worst case of the returned assignment by more than "
                 r"$10^{-3}$.")
-        for k, (name, label) in enumerate((("Published values", None), (r"\texttt{main}", "main"),
-                                           (r"\texttt{TEST}", "test"))):
+        versions = [("Published values", None), (r"\texttt{main}", "main"), (r"\texttt{TEST}", "test")]
+        if not args.with_main:
+            del versions[1]
+        for k, (name, label) in enumerate(versions):
             body = []
             for j, row in enumerate(rows):
                 if label is None:
@@ -147,6 +169,22 @@ def build(args):
                             + (r" \midrule" if j % 3 == 2 and j != len(rows) - 1 else ""))
             table("Table %d (%s). %s: elapsed time in seconds for Algorithm 1 (%s), 10 instances per row, 7200 s "
                   "limit." % (t, "abc"[k], name, setting), "lll rrr rr r r", head, body, note if label else None)
+        if not args.with_main:
+            body = []
+            for j, row in enumerate(rows):
+                p, s = row["paper"], alg1(serial["test"], row["prefix"])
+                cells = [num(p[2]), num(s["avg_wlim"]), "%.2f" % (s["avg_wlim"] / p[2]), num(p[3], 1),
+                         num(s["it_avg"], 1), "%+.1f" % (s["it_avg"] - p[3]), str(p[4]), str(s["it_max"]), str(p[5]),
+                         str(s["limit"])]
+                body.append("%d & %s & %s & %s \\\\" % (row["m"], row["c2"], row["c3"], " & ".join(cells))
+                            + (r" \midrule" if j % 3 == 2 and j != len(rows) - 1 else ""))
+            table(r"Table %d (c). Comparison of \texttt{TEST} with the published values. Ratio: \texttt{TEST} divided by "
+                  "published; Diff.: \\texttt{TEST} minus published." % t, "lll rrr rrr rr rr",
+                  [first + r" & \multicolumn{3}{c}{Avg w/lim (s)} & \multicolumn{3}{c}{Iterations Avg} & "
+                   r"\multicolumn{2}{c}{Iterations Max} & \multicolumn{2}{c}{Limit} \\",
+                   r"\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-11}\cmidrule(lr){12-13}",
+                   r" & & & Paper & \texttt{TEST} & Ratio & Paper & \texttt{TEST} & Diff. & Paper & \texttt{TEST} & "
+                   r"Paper & \texttt{TEST} \\"], body)
         md += ["", "## Table %d" % t, "", "Avg w/lim in seconds, average iterations, runs at the 7200 s limit, and "
                "finished runs that stop below the exact worst case (Early). Cost: mean of bins + exact worst-case "
                "overtime cost over the instances that both codes finished (their number in brackets).", "",
@@ -208,7 +246,8 @@ def build(args):
                     paper = list(t4mod.PAPER[(week, sched)][model - 1])
                     mine = (t4mod.actual_metrics(week, model) if omega is None
                             else t4["t4_w%d_V%d_omega%d" % (week, model, omega)]["metrics"])
-                    cells += [str(x) for x in (paper if k == 0 else mine)]
+                    cells += ([str(x) for x in paper] if k == 0 else
+                              [str(x) if x == y else r"\textbf{%s}" % x for x, y in zip(mine, paper)])
                     if k == 1:
                         equal[sched.split()[0]] += mine == paper
                         mdcells += [" / ".join(map(str, paper)), "equal" if mine == paper else " / ".join(map(str, mine))]
@@ -217,7 +256,10 @@ def build(args):
                 if k == 1:
                     md.append("| %d | %s | %s |" % (week, sched, " | ".join(mdcells)))
         table("Table 4 (%s). %s: weekly schedules of the case study evaluated on the actual durations." % (
-            "ab"[k], name), "ll rrrr rrrr", head4, body)
+            "ab"[k], name), "ll rrrr rrrr", head4, body,
+              "Bold: differs from the published value. Schedules (week, model, row) equal to the published in all four "
+              "measures: Actual %d of 6, Nominal %d of 6, Robust %d of 18." % (
+                  equal["Actual"], equal["Nominal"], equal["Robust"]) if k == 1 else None)
     summary["table4"] = dict(equal_cells=equal, runs=len(t4), at_limit=sum(r["time_limit"] for r in t4.values()),
                              early=sum(bool(r.get("stops_early")) for r in t4.values()),
                              longest_seconds=max(r["run_time"] for r in t4.values()))
@@ -229,19 +271,39 @@ def build(args):
     return tex, md, summary
 
 
+def without_main_columns(md):
+    """Drop the columns of main, and the cost columns that compare the two codes, from the Markdown tables."""
+    out, drop = [], None
+    for line in md:
+        if not line.startswith("|"):
+            drop = None
+            out.append(line.replace(" Cost: mean of bins + exact worst-case overtime cost over the instances that both "
+                                    "codes finished (their number in brackets).", ""))
+            continue
+        cells = line.strip().strip("|").split("|")
+        if drop is None:
+            drop, code = set(), None
+            for k, cell in enumerate(cells):  # a header "main: ..." also owns the unnamed columns after it
+                name = cell.strip()
+                code = "main" if name.startswith("main") else None if ":" in name or name.startswith(("TEST", "Paper", "Cost")) else code
+                if code == "main" or name.startswith("Cost"):
+                    drop.add(k)
+        out.append("|" + "|".join(c for k, c in enumerate(cells) if k not in drop) + "|")
+    return out
+
+
 PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.2cm]{geometry}
 \usepackage{booktabs,multirow,float,caption}
 \captionsetup{font=small,labelformat=empty}
 \title{Robust Extensible Bin Packing and a Convex Knapsack Problem:\\ Tables 1--4, published values and re-runs with
-\texttt{main} and \texttt{TEST}}
+%s}
 \author{}
 \date{%s}
 \begin{document}
 \maketitle
 \noindent Every table is in the layout of the paper. For each table the published values come first, then the
-re-runs. All runs were made one solver job at a time on one machine (%s, %s logical CPUs, Gurobi %s); \texttt{main} is
-commit \texttt{%s} and \texttt{TEST} is commit \texttt{%s}. Avg and Max are over the runs that ended before the time
+re-runs%s. All runs were made one solver job at a time on one machine (%s, %s logical CPUs, Gurobi %s); %s. Avg and Max are over the runs that ended before the time
 limit, Avg w/l (w/lim) over all runs, Limit is the number of runs at the limit. The numbers are generated from the
 run records by \texttt{src/make\_results\_report.py}; the reports \texttt{docs/reproduction.md} and
 \texttt{docs/changes\_vs\_main.md} explain the differences.
@@ -256,21 +318,32 @@ def main():
     parser.add_argument("--table1-script-times", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--date", default="December 2026")
+    parser.add_argument("--with-main", action="store_true",
+                        help="add the runs of main and write results_tables_with_main.* instead of results_tables.*")
     args = parser.parse_args()
     for name in ("serial", "table4", "table1_script_times", "out"):
         setattr(args, name, os.path.abspath(getattr(args, name)))
     tex, md, summary = build(args)
     env, commits = summary["environment"], summary["commits"]
-    with open(os.path.join(args.out, "results_tables.tex"), "w") as fh:
-        fh.write(PREAMBLE % (args.date, env["cpu"], env["logical_cpus"], env["gurobi"], commits["main"][:7],
-                             commits["test"][:7]) + "\n".join(tex) + "\n\\end{document}\n")
-    with open(os.path.join(args.out, "results_tables.md"), "w") as fh:
-        fh.write("# Tables 1-4: published values, `main` and `TEST`\n\nGenerated by `src/make_results_report.py` from the "
-                 "run records; the same tables in the layout of the paper are in `results_tables.pdf`.\n\n"
-                 + "\n".join(md) + "\n")
+    base = "results_tables_with_main" if args.with_main else "results_tables"
+    test_commit = r"\texttt{TEST} is commit \texttt{%s}" % commits["test"][:7]
+    if args.with_main:
+        who, extra = r"\texttt{main} and \texttt{TEST}", ""
+        code = r"\texttt{main} is commit \texttt{%s} and %s" % (commits["main"][:7], test_commit)
+    else:
+        who, extra, code = r"\texttt{TEST}", " and a comparison of the two", test_commit
+    with open(os.path.join(args.out, base + ".tex"), "w") as fh:
+        fh.write(PREAMBLE % (who, args.date, extra, env["cpu"], env["logical_cpus"], env["gurobi"], code)
+                 + "\n".join(tex) + "\n\\end{document}\n")
+    if not args.with_main:
+        md = without_main_columns(md)
+    with open(os.path.join(args.out, base + ".md"), "w") as fh:
+        fh.write("# Tables 1-4: published values%s and `TEST`\n\nGenerated by `src/make_results_report.py` from the "
+                 "run records; the same tables in the layout of the paper are in `%s.pdf`.\n\n"
+                 % (", `main`" if args.with_main else "", base) + "\n".join(md) + "\n")
     with open(os.path.join(args.out, "results_summary.json"), "w") as fh:
         json.dump(summary, fh, indent=1)
-    print("written results_tables.tex, results_tables.md, results_summary.json in", args.out)
+    print("written %s.tex, %s.md, results_summary.json in %s" % (base, base, args.out))
 
 
 if __name__ == "__main__":

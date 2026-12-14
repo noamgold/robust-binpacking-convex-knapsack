@@ -43,7 +43,8 @@ scripts).
 | 4 | No: shift lengths inferred, gaps and inequalities assumed | Actual 6 of 6, nominal 4 of 6, robust 3 of 18 cells | `main` has no code for it |
 
 Reports:
-- [docs/results_tables.pdf](docs/results_tables.pdf): every table in the layout of the paper, published, `main`, `TEST`.
+- [docs/results_tables.pdf](docs/results_tables.pdf): every table in the layout of the paper, published values and `TEST`, with a comparison.
+- [docs/results_tables_with_main.pdf](docs/results_tables_with_main.pdf): the same with the runs of `main`.
 - [docs/reproduction.md](docs/reproduction.md): protocol, findings and row-by-row comparison, with the records behind each number.
 - [docs/changes_vs_main.md](docs/changes_vs_main.md): each bug with trigger, old behaviour, fix, verification and effect on the tables.
 

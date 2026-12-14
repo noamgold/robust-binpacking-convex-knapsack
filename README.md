@@ -78,7 +78,7 @@ src/
 	reproduce_table_4.py Case study of Table 4
 	run_paper_tables.py  All rows of Tables 1-4, one process per instance, resumable, with logs
 	make_paper_tables.py Tables 1-4 from the records of run_paper_tables.py, next to the published values
-	make_results_report.py  The same tables in the layout of the paper (docs/results_tables.pdf)
+	make_results_report.py  The same tables in the layout of the paper (docs/results_tables.pdf; --with-main adds main)
 tests/               Tests against enumeration on small instances (pytest)
 docs/                Architecture, reproduction report and tables, changes relative to main, decisions
 results/             Records, logs and tables of the runs behind docs/reproduction.md
