@@ -51,7 +51,10 @@ All rows at once, resumably and with logs: `run_paper_tables.py --table <k> --ou
 
 Records and logs:
 
-| What | Folder |
+The run records, logs and generated CSVs are not on this branch: they are in `results/` on the branch
+`TEST-results`, which is this branch plus that folder. Paths starting with `results/` below refer to it.
+
+| What | Folder (on `TEST-results`) |
 |---|---|
 | Tables 2 and 3, `TEST` and `main`; Table 1 with one thread; DPs of `main` | `results/paper_tables/20261205_serial/` (`<label>/records/<run>.json`, `logs_<label>.tar.gz`, `table<k>_<label>.csv`) |
 | Table 1, authors' script protocol (2-3 November 2026, commit `a49bb8d`, run alone) | `results/paper_tables/20261102_table1_script_protocol/` |

@@ -15,7 +15,7 @@ gh pr create --base main --head TEST \
 Without `gh`: push, then open
 `https://github.com/noamgold/robust-binpacking-convex-knapsack/compare/main...TEST` and paste the body below.
 The unpushed history was rewritten on 14 December 2026 so that no commit contains the Gurobi license number;
-`results/paper_tables/COMMIT_MAP` maps the commit IDs stored in the run records to the published ones.
+`results/paper_tables/COMMIT_MAP` (branch `TEST-results`) maps the commit IDs stored in the run records to the published ones.
 
 <!-- body -->
 ## What changed in the algorithm, and does it change the paper's results?
@@ -53,7 +53,8 @@ Reports:
 `.venv/bin/python -m pytest`: 68 tests in about 45 s, 67 pass and 1 is an expected failure that documents
 `MONOTONICITY_CUT`. They compare the solvers, the separation and Algorithm 1 with enumeration on small instances. A
 fresh clone installed from `requirements-dev.txt` passes them, reproduces a row with the command in the README, and
-regenerates the tables from the committed records.
+regenerates the tables from the records on the branch `TEST-results` (the run records and logs, 17 MB, are kept
+there and are not part of this pull request).
 
 ## Known limitations
 

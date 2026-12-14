@@ -2,7 +2,7 @@
 
 Decisions that change what the code computes or how the work is organised, newest last. Each entry states what was
 decided, why, and what it means for results. The evidence is in the commit named and, for the runs, in
-`results/paper_tables/` (see [reproduction.md](reproduction.md)).
+`results/paper_tables/` on the branch `TEST-results` (see [reproduction.md](reproduction.md)).
 
 ## 1. `main` was merged by porting its changes into this branch's files
 

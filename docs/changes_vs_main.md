@@ -50,7 +50,7 @@ on `main` and `False` on `TEST`; the reproduction scripts set all of them explic
 - **Fix:** the range is `max(W - u, 0) .. W`.
 - **Verification:** `tests/test_two_piece_knapsack.py` (value against enumeration on 1,200 instances);
   the exact worst case of every returned assignment is recomputed in the table runs.
-- **Worked example** (`results/worked_case_early_stop/`): Table 2, m = 20, tau0 = 0.4, tau1 = 0.05,
+- **Worked example** (`results/worked_case_early_stop/` on `TEST-results`): Table 2, m = 20, tau0 = 0.4, tau1 = 0.05,
   instance 4. V = 38, Omega = 10, c = 1.5/38. `main` stops after 26 iterations with 6 bins loaded 35, 35, 33, 37, 37,
   37 and Theta = 0.3158 (8 units of overtime). Bin 9 has load 37 and total deviation 16: with all 10 units of budget
   it runs 9 units over, cost 0.3553. The DP of `main` reports 0.3158, the test passes, and the run reports objective
@@ -183,8 +183,9 @@ and the scripts. The compiled kernels are tested with array bounds checking. One
 - `README.md` (the mathematical description, from earlier work on `TEST`), `docs/architecture.md`,
   `docs/reproduction.md`, `docs/results_tables.pdf`, `docs/decisions.md`, this file, `AGENTS.md`, `CLAUDE.md`, `.github/pull_request_template.md`.
 - `.gitignore`, `requirements.txt`, `requirements-dev.txt`, `pytest.ini`; `.DS_Store` files removed.
-- `results/` (17 MB): `paper_tables/` with the records, packed logs and tables of the runs reported here, and
-  `worked_case_early_stop/`. Removed from the branch before the pull request: the study of October and November 2026
+- `results/` (17 MB: records, packed logs and tables of the runs reported here, and the worked early-stop case) is
+  kept on the separate branch `TEST-results`, which is `TEST` plus that folder, so that the branch to merge holds
+  only code, tests, input data and reports. Removed earlier: the study of October and November 2026
   (`results/test_verification`, 1,256 files) and the checks of 5 December (`results/upstream_main`), both superseded
   by the serial runs, and the unfinished parallel runs of Tables 1-3. They remain in the history of the branch.
 - `data/`: the same files as on `main`. Five files that `main` had removed were still on `TEST` and are removed:
