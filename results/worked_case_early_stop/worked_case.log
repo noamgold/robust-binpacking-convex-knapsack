@@ -1,0 +1,52 @@
+Active Conda Environment Name: None
+solving.. Tau0= 0.4  Tau1= 0.05  Cuts:  False  Sym break:  False  Valid ineq: False
+Set parameter Username
+Set parameter LicenseID
+Academic license - for non-commercial use only - expires 2027-08-10
+iteration:  0  p_star val:  0.39473684210526316  theta_star:  0.039473684210526314  constant= 0.039473684210526314  obj= 6.0394736842105265  cuts:  0 ******
+iteration:  1  p_star val:  0.35526315789473684  theta_star:  0.0  constant= 0  obj= 6.0  cuts:  0 ******
+iteration:  2  p_star val:  0.35526315789473684  theta_star:  0.039473684210526314  constant= 0  obj= 6.0394736842105265  cuts:  0 ******
+iteration:  3  p_star val:  0.35526315789473684  theta_star:  0.2763157894736842  constant= 0  obj= 6.276315789473684  cuts:  0 ******
+iteration:  4  p_star val:  0.35526315789473684  theta_star:  0.0  constant= 0  obj= 7.0  cuts:  0 ******
+iteration:  5  p_star val:  0.31578947368421045  theta_star:  0.15789473684210525  constant= 0  obj= 7.157894736842105  cuts:  0 ******
+iteration:  6  p_star val:  0.31578947368421045  theta_star:  0.23684210526315788  constant= 0  obj= 7.2368421052631575  cuts:  0 ******
+iteration:  7  p_star val:  1.618421052631579  theta_star:  1.657894736842105  constant= 1.263157894736842  obj= 7.657894736842105  cuts:  0 ******
+setting gapVal:  0.05
+iteration:  8  p_star val:  0.39473684210526316  theta_star:  0.2368421052631579  constant= 0.039473684210526314  obj= 6.2368421052631575  cuts:  0 ******
+iteration:  9  p_star val:  0.3157894736842105  theta_star:  0.19736842105261754  constant= 0  obj= 6.197368421052618  cuts:  0 ******
+iteration:  10  p_star val:  0.3157894736842105  theta_star:  0.19736842105262942  constant= 0  obj= 6.197368421052629  cuts:  0 ******
+iteration:  11  p_star val:  0.35526315789473684  theta_star:  0.23684210526315788  constant= 0  obj= 6.2368421052631575  cuts:  0 ******
+iteration:  12  p_star val:  0.3157894736842105  theta_star:  0.23684208157894188  constant= 0  obj= 6.236842081578942  cuts:  0 ******
+iteration:  13  p_star val:  0.2763157894736842  theta_star:  0.19736842105262598  constant= 0  obj= 6.197368421052626  cuts:  0 ******
+iteration:  14  p_star val:  0.3157894736842105  theta_star:  0.19736842105263158  constant= 0  obj= 6.197368421052632  cuts:  0 ******
+iteration:  15  p_star val:  0.35526315789473684  theta_star:  0.23684210526315788  constant= 0  obj= 6.2368421052631575  cuts:  0 ******
+iteration:  16  p_star val:  0.35526315789473684  theta_star:  0.2368421052631579  constant= 0  obj= 6.2368421052631575  cuts:  0 ******
+iteration:  17  p_star val:  0.35526315789473684  theta_star:  0.2368421052631578  constant= 0  obj= 6.2368421052631575  cuts:  0 ******
+iteration:  18  p_star val:  0.2763157894736842  theta_star:  0.23684209234647688  constant= 0  obj= 6.2368420923464765  cuts:  0 ******
+iteration:  19  p_star val:  0.2763157894736842  theta_star:  0.19736842105262511  constant= 0  obj= 6.197368421052625  cuts:  0 ******
+iteration:  20  p_star val:  0.3157894736842105  theta_star:  0.2368421052631574  constant= 0  obj= 6.2368421052631575  cuts:  0 ******
+iteration:  21  p_star val:  0.3157894736842105  theta_star:  0.23684210526315785  constant= 0  obj= 6.2368421052631575  cuts:  0 ******
+iteration:  22  p_star val:  0.35526315789473684  theta_star:  0.3157894736841962  constant= 0  obj= 6.315789473684196  cuts:  0 ******
+iteration:  23  p_star val:  0.2763157894736842  theta_star:  0.23684210526315783  constant= 0  obj= 6.2368421052631575  cuts:  0 ******
+iteration:  24  p_star val:  0.2763157894736842  theta_star:  0.23684210526315352  constant= 0  obj= 6.236842105263154  cuts:  0 ******
+iteration:  25  p_star val:  0.3157894736842105  theta_star:  0.23684210526315075  constant= 0  obj= 6.23684210526315  cuts:  0 ******
+iteration:  26  p_star val:  0.3157894736842105  theta_star:  0.3157894736842022  constant= 0  obj= 6.315789473684202  cuts:  0 ******
+terminating, could not find a constraint violating by more than tol= 0.001
+ elapsed time:  15.250463247299194
+
+=== WORKED CASE ===
+items a_bar: [2, 2, 3, 4, 5, 6, 7, 7, 9, 11, 12, 13, 13, 14, 15, 16, 17, 18, 20, 20]
+deviations a_hat: [1, 1, 2, 2, 2, 3, 3, 3, 4, 5, 5, 6, 6, 6, 6, 7, 7, 8, 8, 8]
+V = 38, Omega = 10, cost per unit of overtime c = 1.5/V = 0.039474, bins available 12
+Algorithm 1 (main): iterations 26, bins 6, theta* = 0.315789, objective 6.315789
+bin  load  free=V-load  deviation u  overtime if it gets x units
+  0    35     3           15         c*max(x-3,0), x<=15
+  1    35     3           16         c*max(x-3,0), x<=16
+  3    33     5           14         c*max(x-5,0), x<=14
+  6    37     1           16         c*max(x-1,0), x<=16
+  7    37     1           16         c*max(x-1,0), x<=16
+  9    37     1           16         c*max(x-1,0), x<=16
+weight DP of main: eta = 0.315789 = 8.0 units of overtime
+exact worst case by enumeration: eta* = 0.355263 = 9.0 units of overtime, budget per bin {0: 0, 1: 0, 3: 0, 6: 0, 7: 0, 9: 10}
+stopping test of Algorithm 1: eta <= theta* + 0.001:  main's eta 0.315789 -> True;  exact eta* 0.355263 -> False
+reported objective 6.315789; true cost of this assignment 6 + 0.355263 = 6.355263 (difference 0.039474 = 0.62%)

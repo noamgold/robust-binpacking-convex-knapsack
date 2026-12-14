@@ -6,7 +6,7 @@ through one pull request.
 
 Read before changing anything: [README.md](README.md) (model and mathematics),
 [docs/architecture.md](docs/architecture.md) (which function does what, how a run proceeds),
-[docs/reproduction.md](docs/reproduction.md) (what is reproduced, expected values, run times),
+[reports/reproduction.md](reports/reproduction.md) (what is reproduced, expected values, run times),
 [docs/decisions.md](docs/decisions.md) (why the code differs from `main`).
 
 ## Priorities
@@ -65,8 +65,7 @@ Read before changing anything: [README.md](README.md) (model and mathematics),
   must not be interrupted or restarted by an agent without approval.
 - Do not edit `src/` while a run that imports it is active. Run long experiments from an export of a commit
   (`git archive <commit> | tar -x -C <dir>`).
-- Run records and logs are kept on the branch `TEST-results`, not on the branch that is merged. Each run gets its
-  own folder under `results/` there, with a README stating commit, command, settings, machine and software
+- Each run gets its own folder under `results/` with a README stating commit, command, settings, machine and software
   versions. Never overwrite the results of an earlier run.
 - Gurobi's default thread count is used for the tables, as in the paper. Timings of runs that shared the machine
   with other jobs are indicative only; say so.

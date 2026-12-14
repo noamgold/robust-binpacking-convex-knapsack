@@ -305,8 +305,8 @@ PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
 \noindent Every table is in the layout of the paper. For each table the published values come first, then the
 re-runs%s. All runs were made one solver job at a time on one machine (%s, %s logical CPUs, Gurobi %s); %s. Avg and Max are over the runs that ended before the time
 limit, Avg w/l (w/lim) over all runs, Limit is the number of runs at the limit. The numbers are generated from the
-run records by \texttt{src/make\_results\_report.py}; the reports \texttt{docs/reproduction.md} and
-\texttt{docs/changes\_vs\_main.md} explain the differences.
+run records by \texttt{src/make\_results\_report.py}; the reports \texttt{reports/reproduction.md} and
+\texttt{reports/changes\_vs\_main.md} explain the differences.
 
 """
 

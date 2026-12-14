@@ -15,7 +15,7 @@ gh pr create --base main --head TEST \
 Without `gh`: push, then open
 `https://github.com/noamgold/robust-binpacking-convex-knapsack/compare/main...TEST` and paste the body below.
 The unpushed history was rewritten on 14 December 2026 so that no commit contains the Gurobi license number;
-`results/paper_tables/COMMIT_MAP` (branch `TEST-results`) maps the commit IDs stored in the run records to the published ones.
+`results/paper_tables/COMMIT_MAP` maps the commit IDs stored in the run records to the published ones.
 
 <!-- body -->
 ## What changed in the algorithm, and does it change the paper's results?
@@ -43,18 +43,17 @@ scripts).
 | 4 | No: shift lengths inferred, gaps and inequalities assumed | Actual 6 of 6, nominal 4 of 6, robust 3 of 18 cells | `main` has no code for it |
 
 Reports:
-- [docs/results_tables.pdf](docs/results_tables.pdf): every table in the layout of the paper, published values and `TEST`, with a comparison.
-- [docs/results_tables_with_main.pdf](docs/results_tables_with_main.pdf): the same with the runs of `main`.
-- [docs/reproduction.md](docs/reproduction.md): protocol, findings and row-by-row comparison, with the records behind each number.
-- [docs/changes_vs_main.md](docs/changes_vs_main.md): each bug with trigger, old behaviour, fix, verification and effect on the tables.
+- [reports/results_tables.pdf](reports/results_tables.pdf): every table in the layout of the paper, published values and `TEST`, with a comparison.
+- [reports/results_tables_with_main.pdf](reports/results_tables_with_main.pdf): the same with the runs of `main`.
+- [reports/reproduction.md](reports/reproduction.md): protocol, findings and row-by-row comparison, with the records behind each number.
+- [reports/changes_vs_main.md](reports/changes_vs_main.md): each bug with trigger, old behaviour, fix, verification and effect on the tables.
 
 ## Tests
 
 `.venv/bin/python -m pytest`: 68 tests in about 45 s, 67 pass and 1 is an expected failure that documents
 `MONOTONICITY_CUT`. They compare the solvers, the separation and Algorithm 1 with enumeration on small instances. A
 fresh clone installed from `requirements-dev.txt` passes them, reproduces a row with the command in the README, and
-regenerates the tables from the records on the branch `TEST-results` (the run records and logs, 17 MB, are kept
-there and are not part of this pull request).
+regenerates the tables from the committed records.
 
 ## Known limitations
 
@@ -63,7 +62,7 @@ there and are not part of this pull request).
 - Which of the fixes contributes how much to the changes in Tables 2 and 3 was not separated; only the budget fix was
   shown to act on its own.
 - The four core files show as almost fully changed in the diff because of earlier documentation and renaming on
-  `TEST`; `docs/changes_vs_main.md` lists the functional differences.
+  `TEST`; `reports/changes_vs_main.md` lists the functional differences.
 - No performance work or restructuring was done. The profit DP needs integer profits; this is not checked at run time.
 
 ## Decisions requested
