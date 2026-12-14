@@ -2,7 +2,7 @@
 
 Decisions that change what the code computes or how the work is organised, newest last. Each entry states what was
 decided, why, and what it means for results. The evidence is in the commit named and, for the runs, in
-`results/upstream_main/` (see [reproduction.md](reproduction.md)).
+`results/paper_tables/` (see [reproduction.md](reproduction.md)).
 
 ## 1. `main` was merged by porting its changes into this branch's files
 
@@ -69,7 +69,7 @@ and on by default on `main`. Changing the cut is a mathematical change and is le
 ## 5a. Table 4 is run with assumed settings
 
 `src/reproduce_table_4.py` takes the inputs from the `__main__` block of `rebpp.py` and the evaluation on the actual
-durations from the earlier study in `results/test_verification`. Shift lengths of 8, 10 and 7 hours reproduce the six
+durations from the study of November 2026. Shift lengths of 8, 10 and 7 hours reproduce the six
 "Actual" rows exactly. The gaps, inequalities and time limit are not stated anywhere and are the defaults of
 `rebpp.py`. The published robust and nominal rows are therefore not expected to be matched cell by cell
 ([reproduction.md](reproduction.md)).

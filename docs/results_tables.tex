@@ -1,0 +1,348 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs,multirow,float,caption}
+\captionsetup{font=small,labelformat=empty}
+\title{Robust Extensible Bin Packing and a Convex Knapsack Problem:\\ Tables 1--4, published values and re-runs with
+\texttt{main} and \texttt{TEST}}
+\author{}
+\date{14 December 2026}
+\begin{document}
+\maketitle
+\noindent Every table is in the layout of the paper. For each table the published values come first, then the
+re-runs. All runs were made one solver job at a time on one machine (AMD EPYC 9655P 96-Core Processor, 192 logical CPUs, Gurobi 13.0.3); \texttt{main} is
+commit \texttt{25ef433} and \texttt{TEST} is commit \texttt{791aa6b}. Avg and Max are over the runs that ended before the time
+limit, Avg w/l (w/lim) over all runs, Limit is the number of runs at the limit. The numbers are generated from the
+run records by \texttt{src/make\_results\_report.py}; the reports \texttt{docs/reproduction.md} and
+\texttt{docs/changes\_vs\_main.md} explain the differences.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Table 1 (a). Published values.}
+\begin{tabular}{ll rrrr rr rr}
+\toprule
+$n$ & $R$ & \multicolumn{4}{c}{SOS} & \multicolumn{2}{c}{DP (Algorithm 2)} & \multicolumn{2}{c}{$\Omega$-DP} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+ & & Avg & Max & Avg w/l & Limit & Avg & Max & Avg & Max \\
+\midrule
+\multirow{3}{*}{100} & $10^{2}$ & 0.52 & 6.61 & 0.52 & 0 & 0.03 & 0.05 & 0.04 & 0.08 \\
+ & $10^{3}$ & 31.79 & 799.80 & 31.79 & 0 & 0.25 & 0.46 & 0.35 & 0.74 \\
+ & $10^{4}$ & 9.75 & 239.23 & 129.11 & 2 & 2.76 & 5.18 & 4.11 & 9.00 \\ \midrule
+\multirow{3}{*}{250} & $10^{2}$ & 8.82 & 184.42 & 187.94 & 3 & 0.19 & 0.33 & 0.25 & 0.51 \\
+ & $10^{3}$ & 3.53 & 50.67 & 422.72 & 7 & 1.69 & 2.95 & 2.45 & 5.77 \\
+ & $10^{4}$ & 19.49 & 353.96 & 256.90 & 4 & 17.53 & 30.12 & 27.12 & 56.83 \\ \midrule
+\multirow{3}{*}{500} & $10^{2}$ & 31.89 & 757.16 & 326.58 & 5 & 0.71 & 1.46 & 0.93 & 2.07 \\
+ & $10^{3}$ & 83.58 & 1234.7 & 369.66 & 5 & 6.55 & 12.81 & 11.00 & 28.26 \\
+ & $10^{4}$ & 2.65 & 19.65 & 721.61 & 12 & 72.49 & 124.25 & 118.49 & 265.55 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Table 1 (b). Protocol of the authors' script (Gurobi's default threads): run of 2--3 November 2026, commit \texttt{a49bb8d}. The DP times are those of that commit.}
+\begin{tabular}{ll rrrr rr rr}
+\toprule
+$n$ & $R$ & \multicolumn{4}{c}{SOS} & \multicolumn{2}{c}{DP (Algorithm 2)} & \multicolumn{2}{c}{$\Omega$-DP} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+ & & Avg & Max & Avg w/l & Limit & Avg & Max & Avg & Max \\
+\midrule
+\multirow{3}{*}{100} & $10^{2}$ & 0.52 & 6.56 & 0.52 & 0 & 0.03 & 0.05 & 0.04 & 0.08 \\
+ & $10^{3}$ & 31.60 & 795.60 & 31.60 & 0 & 0.26 & 0.47 & 0.35 & 0.74 \\
+ & $10^{4}$ & 9.64 & 236.17 & 129.00 & 2 & 2.80 & 5.25 & 4.14 & 9.14 \\ \midrule
+\multirow{3}{*}{250} & $10^{2}$ & 7.15 & 146.40 & 186.44 & 3 & 0.17 & 0.37 & 0.23 & 0.50 \\
+ & $10^{3}$ & 3.13 & 46.89 & 422.41 & 7 & 1.60 & 2.88 & 2.38 & 5.80 \\
+ & $10^{4}$ & 19.47 & 351.54 & 256.88 & 4 & 17.85 & 30.83 & 27.58 & 57.38 \\ \midrule
+\multirow{3}{*}{500} & $10^{2}$ & 31.74 & 752.89 & 326.46 & 5 & 0.69 & 1.32 & 0.94 & 2.10 \\
+ & $10^{3}$ & 82.01 & 1236.1 & 368.35 & 5 & 6.54 & 12.26 & 10.97 & 27.92 \\
+ & $10^{4}$ & 2.19 & 18.06 & 721.33 & 12 & 70.39 & 123.91 & 114.58 & 261.57 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Table 1 (c). Protocol of the manuscript (one Gurobi thread): \texttt{TEST}.}
+\begin{tabular}{ll rrrr rr rr}
+\toprule
+$n$ & $R$ & \multicolumn{4}{c}{SOS} & \multicolumn{2}{c}{DP (Algorithm 2)} & \multicolumn{2}{c}{$\Omega$-DP} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+ & & Avg & Max & Avg w/l & Limit & Avg & Max & Avg & Max \\
+\midrule
+\multirow{3}{*}{100} & $10^{2}$ & 5.29 & 92.93 & 5.29 & 0 & 0.03 & 0.06 & 0.04 & 0.08 \\
+ & $10^{3}$ & 121.02 & 1680.4 & 176.99 & 1 & 0.29 & 0.55 & 0.35 & 0.75 \\
+ & $10^{4}$ & 12.32 & 277.09 & 191.09 & 3 & 3.27 & 5.97 & 4.13 & 9.18 \\ \midrule
+\multirow{3}{*}{250} & $10^{2}$ & 69.66 & 856.92 & 300.38 & 4 & 0.19 & 0.35 & 0.23 & 0.50 \\
+ & $10^{3}$ & 29.23 & 583.97 & 501.44 & 8 & 1.84 & 3.28 & 2.39 & 5.79 \\
+ & $10^{4}$ & 81.47 & 1770.3 & 482.47 & 7 & 20.67 & 35.96 & 27.45 & 57.62 \\ \midrule
+\multirow{3}{*}{500} & $10^{2}$ & 21.72 & 325.93 & 436.66 & 7 & 0.74 & 1.30 & 0.95 & 2.15 \\
+ & $10^{3}$ & 7.67 & 82.48 & 485.63 & 8 & 7.71 & 14.03 & 11.19 & 28.19 \\
+ & $10^{4}$ & 19.95 & 280.19 & 731.98 & 12 & 84.64 & 150.18 & 117.79 & 270.79 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Table 1 (d). The two DPs with the code of \texttt{main} (its SOS model is the one of \texttt{TEST}).}
+\begin{tabular}{ll rrrr rr rr}
+\toprule
+$n$ & $R$ & \multicolumn{4}{c}{SOS} & \multicolumn{2}{c}{DP (Algorithm 2)} & \multicolumn{2}{c}{$\Omega$-DP} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+ & & Avg & Max & Avg w/l & Limit & Avg & Max & Avg & Max \\
+\midrule
+\multirow{3}{*}{100} & $10^{2}$ & -- & -- & -- & -- & 0.03 & 0.05 & 0.04 & 0.08 \\
+ & $10^{3}$ & -- & -- & -- & -- & 0.25 & 0.48 & 0.35 & 0.75 \\
+ & $10^{4}$ & -- & -- & -- & -- & 2.92 & 5.40 & 4.14 & 9.17 \\ \midrule
+\multirow{3}{*}{250} & $10^{2}$ & -- & -- & -- & -- & 0.16 & 0.31 & 0.23 & 0.49 \\
+ & $10^{3}$ & -- & -- & -- & -- & 1.59 & 2.89 & 2.39 & 5.81 \\
+ & $10^{4}$ & -- & -- & -- & -- & 18.26 & 32.13 & 27.47 & 57.18 \\ \midrule
+\multirow{3}{*}{500} & $10^{2}$ & -- & -- & -- & -- & 0.64 & 1.13 & 0.95 & 2.13 \\
+ & $10^{3}$ & -- & -- & -- & -- & 6.65 & 12.32 & 11.20 & 29.12 \\
+ & $10^{4}$ & -- & -- & -- & -- & 74.58 & 135.69 & 117.30 & 272.74 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Table 2 (a). Published values: elapsed time in seconds for Algorithm 1 (Song et al.\ data, $a_{\max}=20$, $c=1.5/V$), 10 instances per row, 7200 s limit.}
+\begin{tabular}{lll rrr rr r r}
+\toprule
+$m$ & $\tau_0$ & $\tau_1$ & \multicolumn{3}{c}{Elapsed time} & \multicolumn{2}{c}{Iterations} & Limit & Early \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+ & & & Avg & Max & Avg w/lim & Avg & Max & & \\
+\midrule
+20 & 0.1 & 0.01 & 1190.4 & 2507.0 & 1791.3 & 91.6 & 121 & 1 & -- \\
+20 & 0.2 & 0.01 & 1040.2 & 2277.9 & 1656.1 & 87.9 & 131 & 1 & -- \\
+20 & 0.4 & 0.01 & 1196.2 & 2447.6 & 1796.6 & 96.8 & 170 & 1 & -- \\ \midrule
+20 & 0.1 & 0.05 & 11.58 & 31.53 & 11.58 & 22.1 & 32 & 0 & -- \\
+20 & 0.2 & 0.05 & 9.87 & 33.55 & 9.87 & 21.0 & 31 & 0 & -- \\
+20 & 0.4 & 0.05 & 11.75 & 40.70 & 11.75 & 24.2 & 38 & 0 & -- \\ \midrule
+30 & 0.1 & 0.05 & 25.35 & 87.48 & 25.35 & 34.6 & 49 & 0 & -- \\
+30 & 0.2 & 0.05 & 22.69 & 61.17 & 22.69 & 34.8 & 62 & 0 & -- \\
+30 & 0.4 & 0.05 & 16.32 & 34.49 & 16.32 & 37.5 & 73 & 0 & -- \\ \midrule
+60 & 0.1 & 0.05 & 255.69 & 1821.6 & 255.69 & 59.3 & 160 & 0 & -- \\
+60 & 0.2 & 0.05 & 162.72 & 832.15 & 162.72 & 57.3 & 109 & 0 & -- \\
+60 & 0.4 & 0.05 & 1434.0 & 4576.1 & 1434.0 & 232.1 & 521 & 0 & -- \\ \midrule
+90 & 0.1 & 0.05 & 451.02 & 677.95 & 451.02 & 77.5 & 93 & 0 & -- \\
+90 & 0.2 & 0.05 & 898.81 & 2073.6 & 898.81 & 98.0 & 114 & 0 & -- \\
+90 & 0.4 & 0.05 & 1504.3 & 5757.4 & 2073.8 & 139.3 & 207 & 1 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Table 2 (b). \texttt{main}: elapsed time in seconds for Algorithm 1 (Song et al.\ data, $a_{\max}=20$, $c=1.5/V$), 10 instances per row, 7200 s limit.}
+\begin{tabular}{lll rrr rr r r}
+\toprule
+$m$ & $\tau_0$ & $\tau_1$ & \multicolumn{3}{c}{Elapsed time} & \multicolumn{2}{c}{Iterations} & Limit & Early \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+ & & & Avg & Max & Avg w/lim & Avg & Max & & \\
+\midrule
+20 & 0.1 & 0.01 & 1456.1 & 5439.2 & 1456.1 & 91.7 & 121 & 0 & 8 \\
+20 & 0.2 & 0.01 & 1326.2 & 5411.2 & 1326.2 & 88.9 & 136 & 0 & 8 \\
+20 & 0.4 & 0.01 & 1166.7 & 2066.8 & 1770.0 & 101.8 & 170 & 1 & 7 \\ \midrule
+20 & 0.1 & 0.05 & 11.33 & 30.67 & 11.33 & 22.4 & 32 & 0 & 4 \\
+20 & 0.2 & 0.05 & 11.18 & 29.40 & 11.18 & 22.7 & 45 & 0 & 1 \\
+20 & 0.4 & 0.05 & 11.38 & 40.27 & 11.38 & 24.3 & 38 & 0 & 2 \\ \midrule
+30 & 0.1 & 0.05 & 25.32 & 86.81 & 25.32 & 34.4 & 49 & 0 & 1 \\
+30 & 0.2 & 0.05 & 22.10 & 58.86 & 22.10 & 34.8 & 62 & 0 & 4 \\
+30 & 0.4 & 0.05 & 16.69 & 36.38 & 16.69 & 37.5 & 73 & 0 & 2 \\ \midrule
+60 & 0.1 & 0.05 & 254.08 & 1800.7 & 254.08 & 59.3 & 160 & 0 & 1 \\
+60 & 0.2 & 0.05 & 159.02 & 800.07 & 159.02 & 57.3 & 109 & 0 & 2 \\
+60 & 0.4 & 0.05 & 1337.7 & 4282.4 & 1337.7 & 232.1 & 521 & 0 & 1 \\ \midrule
+90 & 0.1 & 0.05 & 446.99 & 670.68 & 446.99 & 77.5 & 93 & 0 & 1 \\
+90 & 0.2 & 0.05 & 828.73 & 1984.9 & 828.73 & 98.0 & 114 & 0 & 0 \\
+90 & 0.4 & 0.05 & 1501.4 & 5737.6 & 2071.2 & 139.3 & 207 & 1 & 0 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Early: finished runs that stop below the exact worst case of the returned assignment by more than $10^{-3}$.
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Table 2 (c). \texttt{TEST}: elapsed time in seconds for Algorithm 1 (Song et al.\ data, $a_{\max}=20$, $c=1.5/V$), 10 instances per row, 7200 s limit.}
+\begin{tabular}{lll rrr rr r r}
+\toprule
+$m$ & $\tau_0$ & $\tau_1$ & \multicolumn{3}{c}{Elapsed time} & \multicolumn{2}{c}{Iterations} & Limit & Early \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+ & & & Avg & Max & Avg w/lim & Avg & Max & & \\
+\midrule
+20 & 0.1 & 0.01 & 2938.5 & 6793.5 & 4642.8 & 160.5 & 283 & 4 & 0 \\
+20 & 0.2 & 0.01 & 2504.4 & 4915.8 & 4382.4 & 161.5 & 280 & 4 & 0 \\
+20 & 0.4 & 0.01 & 2488.5 & 4985.4 & 4372.9 & 157.4 & 278 & 4 & 0 \\ \midrule
+20 & 0.1 & 0.05 & 12.95 & 34.36 & 12.95 & 24.7 & 41 & 0 & 0 \\
+20 & 0.2 & 0.05 & 14.85 & 52.83 & 14.85 & 26.3 & 44 & 0 & 0 \\
+20 & 0.4 & 0.05 & 8.43 & 20.52 & 8.43 & 25.4 & 35 & 0 & 0 \\ \midrule
+30 & 0.1 & 0.05 & 19.11 & 24.95 & 19.11 & 33.0 & 37 & 0 & 0 \\
+30 & 0.2 & 0.05 & 15.29 & 26.50 & 15.29 & 31.7 & 36 & 0 & 0 \\
+30 & 0.4 & 0.05 & 25.16 & 62.63 & 25.16 & 57.2 & 94 & 0 & 0 \\ \midrule
+60 & 0.1 & 0.05 & 340.98 & 2639.4 & 340.98 & 61.4 & 188 & 0 & 0 \\
+60 & 0.2 & 0.05 & 166.88 & 368.19 & 870.18 & 84.5 & 252 & 1 & 0 \\
+60 & 0.4 & 0.05 & 2376.5 & 6450.7 & 2858.9 & 302.6 & 658 & 1 & 0 \\ \midrule
+90 & 0.1 & 0.05 & 568.92 & 1603.6 & 568.92 & 78.2 & 122 & 0 & 0 \\
+90 & 0.2 & 0.05 & 611.74 & 923.06 & 611.74 & 91.1 & 107 & 0 & 0 \\
+90 & 0.4 & 0.05 & 1076.4 & 2824.4 & 1076.4 & 122.6 & 213 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Early: finished runs that stop below the exact worst case of the returned assignment by more than $10^{-3}$.
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Table 3 (a). Published values: elapsed time in seconds for Algorithm 1 (Song et al.\ data, $a_{\max}=100$, $\tau_0=0.2$), 10 instances per row, 7200 s limit.}
+\begin{tabular}{lll rrr rr r r}
+\toprule
+$m$ & $\tau_1$ & Ineq. & \multicolumn{3}{c}{Elapsed time} & \multicolumn{2}{c}{Iterations} & Limit & Early \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+ & & & Avg & Max & Avg w/lim & Avg & Max & & \\
+\midrule
+20 & 0.01 & None & 4064.1 & 5571.8 & 4691.3 & 148.1 & 217 & 2 & -- \\
+20 & 0.01 & (4) & 1389.7 & 3514.7 & 1389.7 & 154.3 & 243 & 0 & -- \\
+20 & 0.01 & (4),(5) & 840.10 & 1514.9 & 840.10 & 135.5 & 202 & 0 & -- \\ \midrule
+20 & 0.05 & None & 17.57 & 36.62 & 17.57 & 29.2 & 40 & 0 & -- \\
+20 & 0.05 & (4) & 2.77 & 6.63 & 2.77 & 20.1 & 34 & 0 & -- \\
+20 & 0.05 & (4),(5) & 1.68 & 6.33 & 1.68 & 16.8 & 28 & 0 & -- \\ \midrule
+30 & 0.05 & None & 19.56 & 48.46 & 19.56 & 33.7 & 50 & 0 & -- \\
+30 & 0.05 & (4) & 9.73 & 27.10 & 9.73 & 31.7 & 56 & 0 & -- \\
+30 & 0.05 & (4),(5) & 3.89 & 6.79 & 3.89 & 27.5 & 39 & 0 & -- \\ \midrule
+60 & 0.05 & None & 264.52 & 451.83 & 264.52 & 66.1 & 80 & 0 & -- \\
+60 & 0.05 & (4) & 108.52 & 442.89 & 108.52 & 60.0 & 116 & 0 & -- \\
+60 & 0.05 & (4),(5) & 39.03 & 58.90 & 39.03 & 69.1 & 86 & 0 & -- \\ \midrule
+90 & 0.05 & None & 1916.1 & 5344.7 & 5614.6 & 132.1 & 161 & 7 & -- \\
+90 & 0.05 & (4) & 349.05 & 1710.0 & 349.05 & 69.3 & 136 & 0 & -- \\
+90 & 0.05 & (4),(5) & 103.56 & 377.89 & 103.56 & 79.5 & 162 & 0 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Table 3 (b). \texttt{main}: elapsed time in seconds for Algorithm 1 (Song et al.\ data, $a_{\max}=100$, $\tau_0=0.2$), 10 instances per row, 7200 s limit.}
+\begin{tabular}{lll rrr rr r r}
+\toprule
+$m$ & $\tau_1$ & Ineq. & \multicolumn{3}{c}{Elapsed time} & \multicolumn{2}{c}{Iterations} & Limit & Early \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+ & & & Avg & Max & Avg w/lim & Avg & Max & & \\
+\midrule
+20 & 0.01 & None & 3681.5 & 5538.8 & 4033.2 & 140.9 & 217 & 1 & 7 \\
+20 & 0.01 & (4) & 1349.8 & 3534.2 & 1349.8 & 150.2 & 243 & 0 & 7 \\
+20 & 0.01 & (4),(5) & 817.90 & 1524.1 & 817.90 & 134.2 & 202 & 0 & 8 \\ \midrule
+20 & 0.05 & None & 17.86 & 34.45 & 17.86 & 29.4 & 40 & 0 & 1 \\
+20 & 0.05 & (4) & 2.66 & 7.01 & 2.66 & 19.7 & 34 & 0 & 2 \\
+20 & 0.05 & (4),(5) & 1.47 & 3.25 & 1.47 & 16.8 & 28 & 0 & 2 \\ \midrule
+30 & 0.05 & None & 18.58 & 48.80 & 18.58 & 32.7 & 50 & 0 & 1 \\
+30 & 0.05 & (4) & 10.29 & 28.13 & 10.29 & 31.7 & 56 & 0 & 2 \\
+30 & 0.05 & (4),(5) & 4.24 & 7.35 & 4.24 & 27.5 & 39 & 0 & 2 \\ \midrule
+60 & 0.05 & None & 263.79 & 450.50 & 263.79 & 66.1 & 80 & 0 & 0 \\
+60 & 0.05 & (4) & 109.36 & 442.81 & 109.36 & 60.0 & 116 & 0 & 1 \\
+60 & 0.05 & (4),(5) & 41.53 & 61.52 & 41.53 & 69.1 & 86 & 0 & 1 \\ \midrule
+90 & 0.05 & None & 1868.6 & 5214.0 & 5600.2 & 133.8 & 166 & 7 & 0 \\
+90 & 0.05 & (4) & 342.88 & 1680.2 & 342.88 & 69.3 & 136 & 0 & 1 \\
+90 & 0.05 & (4),(5) & 105.72 & 374.90 & 105.72 & 79.5 & 162 & 0 & 1 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Early: finished runs that stop below the exact worst case of the returned assignment by more than $10^{-3}$.
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Table 3 (c). \texttt{TEST}: elapsed time in seconds for Algorithm 1 (Song et al.\ data, $a_{\max}=100$, $\tau_0=0.2$), 10 instances per row, 7200 s limit.}
+\begin{tabular}{lll rrr rr r r}
+\toprule
+$m$ & $\tau_1$ & Ineq. & \multicolumn{3}{c}{Elapsed time} & \multicolumn{2}{c}{Iterations} & Limit & Early \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+ & & & Avg & Max & Avg w/lim & Avg & Max & & \\
+\midrule
+20 & 0.01 & None & 4496.3 & 7010.8 & 4766.7 & 160.8 & 219 & 1 & 0 \\
+20 & 0.01 & (4) & 1608.6 & 3618.1 & 1608.6 & 164.4 & 232 & 0 & 0 \\
+20 & 0.01 & (4),(5) & 1030.6 & 1708.5 & 1030.6 & 155.1 & 212 & 0 & 0 \\ \midrule
+20 & 0.05 & None & 18.03 & 96.41 & 18.03 & 26.9 & 62 & 0 & 0 \\
+20 & 0.05 & (4) & 3.34 & 6.66 & 3.34 & 22.5 & 33 & 0 & 0 \\
+20 & 0.05 & (4),(5) & 1.72 & 4.65 & 1.72 & 17.2 & 32 & 0 & 0 \\ \midrule
+30 & 0.05 & None & 19.53 & 55.25 & 19.53 & 33.0 & 53 & 0 & 0 \\
+30 & 0.05 & (4) & 15.42 & 51.83 & 15.42 & 38.1 & 76 & 0 & 0 \\
+30 & 0.05 & (4),(5) & 4.26 & 11.14 & 4.26 & 25.7 & 46 & 0 & 0 \\ \midrule
+60 & 0.05 & None & 536.35 & 2823.6 & 536.35 & 72.9 & 133 & 0 & 0 \\
+60 & 0.05 & (4) & 166.31 & 435.02 & 166.31 & 72.6 & 113 & 0 & 0 \\
+60 & 0.05 & (4),(5) & 34.08 & 103.36 & 34.08 & 56.9 & 109 & 0 & 0 \\ \midrule
+90 & 0.05 & None & 2003.9 & 5545.6 & 5641.0 & 131.6 & 166 & 7 & 0 \\
+90 & 0.05 & (4) & 407.03 & 2225.0 & 407.03 & 61.5 & 144 & 0 & 0 \\
+90 & 0.05 & (4),(5) & 68.60 & 272.80 & 68.60 & 65.5 & 143 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Early: finished runs that stop below the exact worst case of the returned assignment by more than $10^{-3}$.
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Table 4 (a). Published values: weekly schedules of the case study evaluated on the actual durations.}
+\begin{tabular}{ll rrrr rrrr}
+\toprule
+Week & Schedule & \multicolumn{2}{c}{Utilization (\%)} & \multicolumn{2}{c}{Overtime (min)} & \multicolumn{2}{c}{Utilization (\%)} & \multicolumn{2}{c}{Overtime (min)} \\
+ & & \multicolumn{4}{c}{V1} & \multicolumn{4}{c}{V2} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+ & & Avg & Min & Avg & Max & Avg & Min & Avg & Max \\
+\midrule
+3 & Actual & 81 & 24 & 131 & 625 & 81 & 24 & 131 & 625 \\
+ & Nominal (0) & 90 & 68 & 87 & 410 & 96 & 81 & 61 & 200 \\
+ & Robust (80\%) & 96 & 86 & 61 & 170 & 97 & 86 & 53 & 160 \\
+ & Robust (90\%) & 95 & 84 & 62 & 310 & 97 & 86 & 53 & 160 \\
+ & Robust (95\%) & 95 & 86 & 62 & 310 & 97 & 86 & 53 & 125 \\ \midrule
+7 & Actual & 75 & 10 & 66 & 210 & 75 & 10 & 66 & 210 \\
+ & Nominal (0) & 79 & 48 & 38 & 105 & 79 & 44 & 38 & 105 \\
+ & Robust (80\%) & 83 & 67 & 16 & 80 & 86 & 78 & 0 & 0 \\
+ & Robust (90\%) & 82 & 52 & 22 & 105 & 86 & 73 & 1 & 5 \\
+ & Robust (95\%) & 86 & 67 & 0 & 0 & 81 & 38 & 30 & 85 \\ \midrule
+8 & Actual & 57 & 10 & 399 & 1640 & 57 & 10 & 399 & 1640 \\
+ & Nominal (0) & 83 & 57 & 290 & 1225 & 91 & 76 & 254 & 1000 \\
+ & Robust (80\%) & 90 & 56 & 260 & 1225 & 91 & 54 & 256 & 1075 \\
+ & Robust (90\%) & 88 & 57 & 267 & 1230 & 97 & 93 & 230 & 1030 \\
+ & Robust (95\%) & 82 & 46 & 294 & 1055 & 89 & 65 & 261 & 1205 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Table 4 (b). \texttt{TEST}: weekly schedules of the case study evaluated on the actual durations.}
+\begin{tabular}{ll rrrr rrrr}
+\toprule
+Week & Schedule & \multicolumn{2}{c}{Utilization (\%)} & \multicolumn{2}{c}{Overtime (min)} & \multicolumn{2}{c}{Utilization (\%)} & \multicolumn{2}{c}{Overtime (min)} \\
+ & & \multicolumn{4}{c}{V1} & \multicolumn{4}{c}{V2} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+ & & Avg & Min & Avg & Max & Avg & Min & Avg & Max \\
+\midrule
+3 & Actual & 81 & 24 & 131 & 625 & 81 & 24 & 131 & 625 \\
+ & Nominal (0) & 94 & 84 & 69 & 320 & 90 & 62 & 89 & 170 \\
+ & Robust (80\%) & 96 & 86 & 59 & 170 & 100 & 99 & 41 & 100 \\
+ & Robust (90\%) & 96 & 84 & 61 & 295 & 97 & 86 & 53 & 160 \\
+ & Robust (95\%) & 98 & 95 & 48 & 180 & 97 & 86 & 53 & 125 \\ \midrule
+7 & Actual & 75 & 10 & 66 & 210 & 75 & 10 & 66 & 210 \\
+ & Nominal (0) & 79 & 48 & 38 & 105 & 79 & 44 & 38 & 105 \\
+ & Robust (80\%) & 83 & 66 & 16 & 80 & 86 & 68 & 0 & 0 \\
+ & Robust (90\%) & 82 & 66 & 21 & 105 & 86 & 76 & 0 & 0 \\
+ & Robust (95\%) & 84 & 66 & 13 & 63 & 81 & 38 & 30 & 85 \\ \midrule
+8 & Actual & 57 & 10 & 399 & 1640 & 57 & 10 & 399 & 1640 \\
+ & Nominal (0) & 83 & 57 & 290 & 1225 & 91 & 76 & 254 & 1000 \\
+ & Robust (80\%) & 87 & 50 & 270 & 1075 & 87 & 46 & 273 & 1230 \\
+ & Robust (90\%) & 90 & 82 & 258 & 1145 & 86 & 57 & 276 & 1215 \\
+ & Robust (95\%) & 87 & 38 & 271 & 1170 & 92 & 60 & 250 & 995 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

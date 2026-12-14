@@ -1,68 +1,76 @@
 # Pull request `TEST` into `main`
 
-Title and body for the pull request, and the commands to publish it. Status of 5 December 2026: the serial runs of
-Tables 1-3 are in progress; complete the summary table from
-`results/paper_tables/20261205_serial/tables.md` before asking for review.
+Title and body for the pull request, and the commands to publish it. The pull request is for review by the authors;
+it is not to be merged by the submitter.
 
 ## Commands
 
 ```bash
 git push origin TEST
-gh pr create --base main --head TEST --draft \
+gh pr create --base main --head TEST \
   --title "Exact separation, tests and reproduction of Tables 1-4" \
   --body-file <(sed -n '/^<!-- body -->$/,$p' docs/pull_request.md | tail -n +2)
 ```
 
 Without `gh`: push, then open
 `https://github.com/noamgold/robust-binpacking-convex-knapsack/compare/main...TEST` and paste the body below.
-Before pushing, decide items 5 and 7 of "Decisions requested".
+Before the first push, decide whether to rewrite the unpushed history: 541 log files of commit `7b74e85` contain the
+number of the Gurobi academic license (the files were later redacted and then removed, but the commit stays in the
+history).
 
 <!-- body -->
 ## What changed in the algorithm, and does it change the paper's results?
 
 The weight DP that solves the separation problem never assigned the whole budget to one bin, so its value could be
 one unit of overtime cost too low and Algorithm 1 could stop before the worst case. `TEST` fixes this and five
-smaller defects of the separation step. With `main`, 24 of the 120 runs of the twelve cheapest rows of Tables 2 and 3
-stop early; the reported objective is then 0.08% to 0.63% below the true cost of the returned assignment, and the
-number of bins is unaffected. With `TEST` every run stops at the exact worst case, and the iteration counts differ
-from the published ones (30.1 against 27.8 on average over these rows). The conclusions drawn from the tables are
-not affected on the rows finished so far; the published counts are those of `main`.
+smaller defects of the separation step, adds tests against enumeration, a script for Table 4, and a re-run of every
+table with `main` and `TEST` under the same conditions (one solver job at a time, the settings of the authors'
+scripts).
+
+- `main` reproduces the published Tables 2 and 3 (maximum iterations equal in 13 and 14 of 15 rows), so the published
+  numbers were made with this defect: 42 of 150 runs of Table 2 and 36 of 150 of Table 3 stop early, and the reported
+  objective is then 0.03% to 0.77% below the true cost of the returned assignment.
+- With `TEST` every run stops at the exact worst case. The numbers of the tables change: Table 2 needs more
+  iterations in 11 rows, has 14 runs at the time limit instead of 2 and takes 55 h instead of 27 h; Table 3 changes
+  little (8 runs at the limit with both, 40 h against 35 h).
+- The conclusions drawn from the tables hold: DP faster than SOS (Table 1), inequalities (4) and (5) reduce the time
+  (Table 3), robust schedules better than the actual ones on all four measures (Table 4).
 
 | Table | Protocol verified | Published values reproduced | Changed on `TEST` |
 |---|---|---|---|
-| 1 | Yes, except the thread count: manuscript one thread, script and published times Gurobi's default | Yes with the script's protocol (38 runs at the limit, the same in all 9 rows; times within a few percent). One-thread runs: in progress | Values no; DP times in progress |
-| 2 | Yes, from the authors' script | By `main`: yes on the 6 rows finished; 9 rows in progress | Exact stopping; other iteration counts |
-| 3 | Yes, from the authors' script | By `main`: yes on the 6 rows finished; 9 rows in progress | As Table 2 |
+| 1 | Yes, except the thread count: manuscript one thread, script and published times Gurobi's default | Script protocol: yes (38 runs at the limit, the same in all 9 rows, times within 0.8%). One thread: no (50 at the limit) | Values no; profit DP 12% to 16% slower |
+| 2 | Yes, from the authors' script | By `main`: yes | Exact stopping (42 early stops on `main`); 14 runs at the limit against 2; 55 h against 27 h |
+| 3 | Yes, from the authors' script | By `main`: yes | Exact stopping (36 early stops on `main`); 8 runs at the limit with both; 40 h against 35 h |
 | 4 | No: shift lengths inferred, gaps and inequalities assumed | Actual 6 of 6, nominal 4 of 6, robust 3 of 18 cells | `main` has no code for it |
 
-Reports: [docs/reproduction.md](docs/reproduction.md) (every row, published values next to the runs, protocols) and
-[docs/changes_vs_main.md](docs/changes_vs_main.md) (each bug: trigger, old behaviour, fix, verification, effect).
+Reports:
+- [docs/results_tables.pdf](docs/results_tables.pdf): every table in the layout of the paper, published, `main`, `TEST`.
+- [docs/reproduction.md](docs/reproduction.md): protocol, findings and row-by-row comparison, with the records behind each number.
+- [docs/changes_vs_main.md](docs/changes_vs_main.md): each bug with trigger, old behaviour, fix, verification and effect on the tables.
 
 ## Tests
 
 `.venv/bin/python -m pytest`: 68 tests in about 45 s, 67 pass and 1 is an expected failure that documents
 `MONOTONICITY_CUT`. They compare the solvers, the separation and Algorithm 1 with enumeration on small instances. A
-fresh clone installed from `requirements-dev.txt` passes them and reproduces a row with the command in the README.
+fresh clone installed from `requirements-dev.txt` passes them, reproduces a row with the command in the README, and
+regenerates the tables from the committed records.
 
 ## Known limitations
 
-- Iteration counts and times depend on the Gurobi version, the thread count and the load of the shared machine.
+- Iteration counts and times depend on the Gurobi version (13.0.3 here), the thread count and the machine. In a few
+  m = 20 rows `main` differs slightly from the published counts; the cause was not established.
+- Which of the fixes contributes how much to the changes in Tables 2 and 3 was not separated; only the budget fix was
+  shown to act on its own.
 - The four core files show as almost fully changed in the diff because of earlier documentation and renaming on
   `TEST`; `docs/changes_vs_main.md` lists the functional differences.
-- No performance work or restructuring was done; the settings of Algorithm 1 remain module-level names.
-- The profit DP needs integer profits; this is not checked at run time.
+- No performance work or restructuring was done. The profit DP needs integer profits; this is not checked at run time.
 
 ## Decisions requested
 
-1. **Which numbers accompany the paper**: the tables of `TEST` (exact, other iteration counts), the published tables
-   with a note on the early stop, or both.
+1. **Which numbers accompany the paper**: the tables of `TEST` (exact, other iteration counts and times), the
+   published tables with a note on the early stop, or both.
 2. **`MONOTONICITY_CUT`** (on by default on `main`) can exclude the optimum when tau0 > 0. It is off on `TEST` and in
    all reproduction scripts and was not changed. Remove, restrict to exact master solves, or keep as is?
 3. **Table 4 settings**: shift length per week (8, 10, 7 hours inferred from the Actual rows), tau0, tau1,
    inequalities, time limit, and which of the equally good schedules was reported.
 4. **Threads in Table 1**: should the table follow the manuscript (one thread) or the script (default)?
-5. **Data files that `main` removed and `TEST` still has**: `data/Department 13300_English_Lean.xlsx` (one row per
-   surgery case), `data/omega.rtf` (19 MB), a PDF and two PNG files. Merging brings them back. Keep or remove?
-6. **`results/`** holds about 1,300 files (26 MB), mostly logs of the study of October and November. Keep or move out?
-7. **Gurobi license number**: removed from all files, but 541 log files of the unpushed commit `7b74e85` contain it.
-   Push as is, or rewrite that commit first?

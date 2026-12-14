@@ -3,7 +3,24 @@
 Base: `main` at `25ef433`. `TEST` contains that commit. This report groups the differences, and for each bug states
 the trigger, the old behaviour, the fix, how it was verified, and what is known about its effect on the tables of the
 paper. "Unknown" means that the evidence at hand does not establish the effect. Results per row are in
-[reproduction.md](reproduction.md).
+[reproduction.md](reproduction.md) and, in the layout of the paper, in [results_tables.pdf](results_tables.pdf).
+
+## Summary
+
+| | `main` (`25ef433`) | `TEST` |
+|---|---|---|
+| Algorithm 1 stops at the exact worst case of the assignment it returns | 108 of 150 runs in Table 2, 114 of 150 in Table 3 | all 300 runs |
+| Error of the reported objective in the other runs | 0.14% to 0.77% (Table 2), 0.03% to 0.16% (Table 3) too low | none |
+| Runs at the 7200 s limit, Table 2 / Table 3 (published 4 / 9) | 2 / 8 | 14 / 8 |
+| Total time, Table 2 / Table 3 (published 29.5 h / 37.4 h) | 27.1 h / 35.3 h | 55.1 h / 39.8 h |
+| Table 1: values of SOS, profit DP, weight DP | agree on all instances | agree on all instances |
+| Table 1: profit DP time | within a few percent of the published | 12% to 16% more than `main` |
+| Table 4 | no code | script; Actual cells equal to the published |
+| Tests | none | 68, against enumeration |
+
+One defect explains the difference in Tables 2 and 3 (1.1). `main` reproduces the published iteration counts, so the
+published tables were made with that defect. The conclusions that the paper draws from the tables hold with `TEST`;
+the numbers in the tables do not stay the same. One known issue is left unchanged for the authors (section 2).
 
 ## How to read the diff
 
@@ -32,15 +49,26 @@ on `main` and `False` on `TEST`; the reproduction scripts set all of them explic
 - **Fix:** the range is `max(W - u, 0) .. W`.
 - **Verification:** `tests/test_two_piece_knapsack.py` (value against enumeration on 1,200 instances);
   the exact worst case of every returned assignment is recomputed in the table runs.
-- **Worked example** (`results/upstream_main/20261205_worked_case/`): Table 2, m = 20, tau0 = 0.4, tau1 = 0.05,
+- **Worked example** (`results/worked_case_early_stop/`): Table 2, m = 20, tau0 = 0.4, tau1 = 0.05,
   instance 4. V = 38, Omega = 10, c = 1.5/38. `main` stops after 26 iterations with 6 bins loaded 35, 35, 33, 37, 37,
   37 and Theta = 0.3158 (8 units of overtime). Bin 9 has load 37 and total deviation 16: with all 10 units of budget
   it runs 9 units over, cost 0.3553. The DP of `main` reports 0.3158, the test passes, and the run reports objective
   6.3158; the true cost of that assignment is 6.3553 (0.62% more).
-- **Effect on the tables:** on the 12 rows with tau1 = 0.05 and m = 20, 30, `main` stops early in 24 of 120 runs
-  (1 to 4 per row); the reported objective is 0.08% to 0.63% below the true cost and the number of bins is unchanged.
-  With the fix the iteration counts change (27.8 to 30.1 on average over these rows). Rows with m = 60, 90 and
-  tau1 = 0.01: unknown until the runs in progress finish.
+- **Effect on the tables** (serial runs of all 30 rows, `main` and `TEST` under the same conditions):
+  - Table 2: `main` stops early in 42 of 150 runs, in 13 of the 15 rows (up to 8 of 10 in the tau1 = 0.01 rows); the
+    reported objective is 0.14% to 0.77% below the true cost of the returned assignment. `TEST`: 0 of 150.
+  - Table 3: `main` 36 of 150 runs, in 13 rows, 0.03% to 0.16%. `TEST`: 0 of 150.
+  - Iterations: `TEST` needs 0.88 to 1.82 times those of `main` per row in Table 2 (more in 11 rows) and 0.82 to
+    1.21 times in Table 3. In the three Table 2 rows with tau1 = 0.01 the average goes from about 90-100 to about
+    160, the time from about 0.4 h to about 1.2 h per run, and the runs at the limit from 0, 0, 1 to 4, 4, 4,
+    because the master becomes slower with every scenario added.
+  - Runs at the limit: Table 2 `main` 2, `TEST` 14 (published 4); Table 3 both 8 (published 9).
+  - Quality of the returned assignments: row means of the true cost differ by at most 0.42% (Table 2) and 0.10%
+    (Table 3), and neither code is better throughout. The number of bins differs in 40 of the instances that both
+    codes finish in Table 2 and in none in Table 3; both are within the gaps tau0 and tau1.
+  - These differences are those of all fixes of section 1 together; 1.1 is the only one that was shown to act on
+    the benchmark rows on its own (at the merge, `TEST` with the weight DP of `main` gave the results of `main` in
+    120 of 120 runs).
 
 ### 1.2 Weight DP returns the solution of the wrong pivot
 
@@ -49,7 +77,7 @@ on `main` and `False` on `TEST`; the reproduction scripts set all of them explic
 - **Old behaviour:** the index `w_max` of the best split was reset for every pivot, so the "full" functions returned
   belonged to the last pivot. The value was right; the scenario built from the returned solution could cost less.
   Algorithm 1 then adds a scenario that is not a worst case. In the case study this made runs repeat an iteration
-  until the time limit (`results/test_verification`, bug 1).
+  until the time limit (study of November 2026, in the history of the branch before the clean-up).
 - **Fix:** the index is kept from the best pivot.
 - **Verification:** the returned solution attains the value on 1,200 test instances (42 of 400 failed before on the
   instances with different slopes); scenario checks in `tests/test_separation.py`.
@@ -89,8 +117,10 @@ on `main` and `False` on `TEST`; the reproduction scripts set all of them explic
   latter crashed the test process at exit in 3 of 6 runs.
 - **Verification:** 800 test instances against enumeration with array bounds checking.
 - **Effect on the tables:** none found. None of the conditions occurs on the 360 generated Table 1 instances, and the
-  profit DP and the weight DP agree on the 120 instances with n = 100, 250 and R = 100, 1000. Rows with R = 10^4 and
-  n = 500: values are compared in the runs in progress.
+  profit DP and the weight DP agree on all 270 instances of the table with both codes, and with SOS wherever it
+  finishes. Time: the profit DP of `TEST` takes 12% to 16% more than that of `main` in every row (for example 84.6 s
+  against 74.6 s for n = 500, R = 10^4; published 72.5 s). The likely cause is that it no longer skips the states in
+  which the other items leave more budget than the pivot can use; this was not isolated.
 
 ### 1.6 Inequality (5), symmetry constraints, unequal costs
 
@@ -107,8 +137,8 @@ on `main` and `False` on `TEST`; the reproduction scripts set all of them explic
 - **Old behaviour:** the Gurobi time limit could become zero or negative after the master was rebuilt, which aborts
   the run with an error; a run stopped by the elapsed-time check was not flagged as a time-limit run and reported 0
   bins; a failed master solve was ignored.
-- **Effect on the tables:** only runs at the 7200 s limit: they now end as time-limit runs instead of aborting. The
-  counts of time-limit runs: from the runs in progress.
+- **Effect on the tables:** only runs at the 7200 s limit: they now end as time-limit runs instead of aborting. No
+  run of the tables aborted with either code.
 
 ### 1.8 Variants not used for the tables
 
@@ -135,6 +165,8 @@ of `rebpp.py` use the default of the branch. The cut was not changed, because th
 - `run_paper_tables.py` (new): all rows of Tables 1-4, one process per instance, resumable, with Gurobi's log and
   the exact worst case of every returned assignment; runs the code of `TEST` or an export of `main`.
 - `make_paper_tables.py` (new): the tables from the records, next to the published values.
+- `make_results_report.py` (new): the tables in the layout of the paper (`docs/results_tables.tex`, `.pdf`, `.md`)
+  and the numbers quoted in the reports (`docs/results_summary.json`).
 
 ## 4. Tests
 
@@ -147,11 +179,13 @@ and the scripts. The compiled kernels are tested with array bounds checking. One
 ## 5. Documentation and organisation
 
 - `README.md` (the mathematical description, from earlier work on `TEST`), `docs/architecture.md`,
-  `docs/reproduction.md`, `docs/decisions.md`, this file, `AGENTS.md`, `CLAUDE.md`, `.github/pull_request_template.md`.
+  `docs/reproduction.md`, `docs/results_tables.pdf`, `docs/decisions.md`, this file, `AGENTS.md`, `CLAUDE.md`, `.github/pull_request_template.md`.
 - `.gitignore`, `requirements.txt`, `requirements-dev.txt`, `pytest.ini`; `.DS_Store` files removed.
-- `results/`: `test_verification` (study of October and November 2026, 1,256 files, 22.6 MB), `upstream_main`
-  (checks of 5 December, 3.4 MB), `paper_tables` (the runs of the tables).
-- `data/`: five files that `main` no longer has are still on `TEST`: `Department 13300_English_Lean.xlsx` (one row per
-  surgery case), `omega.rtf` (19 MB), `Distributions Sum Surgery Times for Rolling windows of Weeks.pdf`,
-  `decision_tree_V1.png`, `decision_tree_V2.png`. No code in `src/` reads them; `data/cart_v2.py` reads the
-  spreadsheet. Whether they are merged is the owner's decision.
+- `results/` (17 MB): `paper_tables/` with the records, packed logs and tables of the runs reported here, and
+  `worked_case_early_stop/`. Removed from the branch before the pull request: the study of October and November 2026
+  (`results/test_verification`, 1,256 files) and the checks of 5 December (`results/upstream_main`), both superseded
+  by the serial runs, and the unfinished parallel runs of Tables 1-3. They remain in the history of the branch.
+- `data/`: the same files as on `main`. Five files that `main` had removed were still on `TEST` and are removed:
+  `Department 13300_English_Lean.xlsx` (one row per surgery case), `omega.rtf` (19 MB),
+  `Distributions Sum Surgery Times for Rolling windows of Weeks.pdf`, `decision_tree_V1.png`, `decision_tree_V2.png`.
+  No code in `src/` reads them. `data/cart_v2.py`, which is also on `main`, reads the spreadsheet.

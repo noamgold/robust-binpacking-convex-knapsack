@@ -10,7 +10,8 @@ Research-code documentation for the paper:
 |---|---|
 | How do I install, test and run it? | [Section 11](#11-installation-and-execution) |
 | Which function implements which part of the paper, and how does a run proceed? | [docs/architecture.md](docs/architecture.md) |
-| What has been reproduced, with which code, and how long does it take? | [docs/reproduction.md](docs/reproduction.md) |
+| What has been reproduced, with which code, and how long does it take? | [docs/reproduction.md](docs/reproduction.md), tables in [docs/results_tables.pdf](docs/results_tables.pdf) |
+| What differs from `main`, and which bugs were fixed? | [docs/changes_vs_main.md](docs/changes_vs_main.md) |
 | Why does this branch differ from `main`, and what was decided? | [docs/decisions.md](docs/decisions.md) |
 | What must an AI coding agent know before changing something? | [AGENTS.md](AGENTS.md) |
 
@@ -77,8 +78,10 @@ src/
 	reproduce_table_4.py Case study of Table 4
 	run_paper_tables.py  All rows of Tables 1-4, one process per instance, resumable, with logs
 	make_paper_tables.py Tables 1-4 from the records of run_paper_tables.py, next to the published values
+	make_results_report.py  The same tables in the layout of the paper (docs/results_tables.pdf)
 tests/               Tests against enumeration on small instances (pytest)
-docs/                Architecture, reproduction status, decisions
+docs/                Architecture, reproduction report and tables, changes relative to main, decisions
+results/             Records, logs and tables of the runs behind docs/reproduction.md
 data/
 	30/, 60/, 90/    Song et al. benchmark instance families
 	...               Auxiliary benchmark and case-study resources
